@@ -28,6 +28,7 @@ export function Header() {
   }, []);
   const light = !solid;
   return (
+    <>
     <header className={cn("fixed inset-x-0 top-0 z-50 transition-all duration-300", solid ? "bg-background/90 shadow-soft backdrop-blur-md" : "bg-transparent")}>
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-5 py-4">
         <div className="flex items-center gap-5">
