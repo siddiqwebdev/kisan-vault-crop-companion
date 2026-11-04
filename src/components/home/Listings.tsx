@@ -1,15 +1,21 @@
 import { useState } from "react";
-import { Tractor, Home, Map, Wheat, Wrench, Grid3x3, Heart, MapPin, Clock, BadgeCheck, ArrowRight, Share2 } from "lucide-react";
+import { Tractor, Home, Map, Wheat, Wrench, Grid3x3, Heart, MapPin, Clock, BadgeCheck, ArrowRight, ArrowUpRight, Share2 } from "lucide-react";
 import { listings, formatINR } from "./data";
 import { cn } from "@/lib/utils";
+import tractorImg from "@/assets/tractor.jpg";
+import farmhouseImg from "@/assets/farmhouse.jpg";
+import landImg from "@/assets/land.jpg";
+import wheatImg from "@/assets/wheat.jpg";
+import jcbImg from "@/assets/jcb.png";
+import fieldBandImg from "@/assets/field-band.jpg";
 
 const categories = [
-  { icon: Tractor, label: "Equipment", count: "18.2K" },
-  { icon: Home, label: "Property", count: "4.1K" },
-  { icon: Map, label: "Land", count: "9.6K" },
-  { icon: Wheat, label: "Crops", count: "21K" },
-  { icon: Wrench, label: "Services", count: "3.4K" },
-  { icon: Grid3x3, label: "More", count: "1.2K" },
+  { icon: Tractor, label: "Equipment", count: "18.2K", image: tractorImg },
+  { icon: Home, label: "Property", count: "4.1K", image: farmhouseImg },
+  { icon: Map, label: "Land", count: "9.6K", image: landImg },
+  { icon: Wheat, label: "Crops", count: "21K", image: wheatImg },
+  { icon: Wrench, label: "Services", count: "3.4K", image: jcbImg },
+  { icon: Grid3x3, label: "More", count: "1.2K", image: fieldBandImg },
 ];
 
 const filters = ["All", "Equipment", "Property", "Land", "Crops"] as const;
@@ -17,14 +23,42 @@ const filters = ["All", "Equipment", "Property", "Land", "Crops"] as const;
 export function Categories() {
   return (
     <section className="mx-auto -mt-1 max-w-7xl px-5 py-16">
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-        {categories.map(({ icon: Icon, label, count }) => (
-          <a key={label} href="#latest" className="group rounded-2xl border border-border bg-card p-5 text-center transition-all hover:-translate-y-1 hover:border-leaf hover:shadow-lift">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-              <Icon className="h-6 w-6" />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-widest text-leaf">Browse by category</p>
+          <h2 className="mt-1 font-display text-4xl font-semibold">What does your farm need?</h2>
+        </div>
+        <a href="#latest" className="flex items-center gap-1 text-sm font-semibold text-primary transition-all hover:gap-2">
+          Explore everything <ArrowRight className="h-4 w-4" />
+        </a>
+      </div>
+      <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        {categories.map(({ icon: Icon, label, count, image }) => (
+          <a
+            key={label}
+            href="#latest"
+            className="group relative block aspect-[3/4] overflow-hidden rounded-3xl shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lift"
+          >
+            <img
+              src={image}
+              alt={label}
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-forest via-forest/25 to-transparent opacity-90 transition-opacity duration-300 group-hover:opacity-100" />
+            <span className="absolute left-4 top-4 grid h-11 w-11 place-items-center rounded-2xl border border-primary-foreground/25 bg-primary-foreground/15 text-primary-foreground backdrop-blur-md transition-colors duration-300 group-hover:bg-leaf group-hover:text-forest">
+              <Icon className="h-5 w-5" />
             </span>
-            <div className="mt-3 text-sm font-semibold">{label}</div>
-            <div className="text-xs text-muted-foreground">{count} listings</div>
+            <span className="absolute right-4 top-4 grid h-8 w-8 translate-y-1 place-items-center rounded-full bg-primary-foreground/15 text-primary-foreground opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
+            <div className="absolute inset-x-0 bottom-0 p-4">
+              <div className="font-display text-lg font-semibold text-primary-foreground">{label}</div>
+              <div className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-primary-foreground/80">
+                <span className="h-1.5 w-1.5 rounded-full bg-leaf" />
+                {count} listings
+              </div>
+            </div>
           </a>
         ))}
       </div>
