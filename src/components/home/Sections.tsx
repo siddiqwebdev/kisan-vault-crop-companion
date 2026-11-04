@@ -91,7 +91,7 @@ export function Testimonials() {
     const t = setInterval(() => setI((x) => (x + 1) % n), 6000);
     return () => clearInterval(t);
   }, [n]);
-  const visible = [0, 1, 2].map((k) => testimonials[(i + k) % n]);
+  const visible = [0, 1, 2].map((k) => testimonials[(i + k) % n]!);
   return (
     <section className="bg-secondary py-24">
       <div className="mx-auto max-w-7xl px-5">
