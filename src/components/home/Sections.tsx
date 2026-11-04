@@ -38,9 +38,9 @@ export function Ecosystem() {
           <p className="text-sm font-semibold uppercase tracking-widest text-leaf">One platform</p>
           <h2 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">Your complete agricultural ecosystem</h2>
         </div>
-        <div className="mt-12 grid gap-4 md:grid-cols-4 md:grid-rows-2">
-          {eco.map(({ icon: Icon, title, desc, big }) => (
-            <a key={title} href="#" className={cn("group flex flex-col justify-between rounded-3xl p-6 transition-all hover:-translate-y-1", big ? "bg-leaf text-forest md:col-span-2 md:row-span-2 md:p-10" : "border border-forest-foreground/15 bg-forest-foreground/5 hover:bg-forest-foreground/10")}>
+        <div className="mt-12 grid gap-4 md:grid-cols-4">
+          {eco.map(({ icon: Icon, title, desc, big }, idx) => (
+            <a key={title} href="#" className={cn("group flex flex-col justify-between rounded-3xl p-6 transition-all hover:-translate-y-1", big ? "bg-leaf text-forest md:col-span-2 md:row-span-2 md:p-10" : "border border-forest-foreground/15 bg-forest-foreground/5 hover:bg-forest-foreground/10", idx === eco.length - 1 && "md:col-span-4")}>
               <div className="flex items-start justify-between">
                 <span className={cn("grid place-items-center rounded-2xl", big ? "h-16 w-16 bg-forest text-leaf" : "h-12 w-12 bg-leaf/15 text-leaf")}><Icon className={big ? "h-8 w-8" : "h-6 w-6"} /></span>
                 <ArrowUpRight className="h-5 w-5 opacity-60 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
