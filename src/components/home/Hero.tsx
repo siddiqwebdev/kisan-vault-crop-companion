@@ -4,6 +4,11 @@ import hero from "@/assets/hero-farm.jpg";
 import { cn } from "@/lib/utils";
 
 const tabs = ["Buy", "Rent", "Sell"] as const;
+const tabConfig = {
+  Buy: { cats: ["All categories", "Tractors", "Land", "Crops", "Property", "Equipment"], q: "What do you want to buy?", cta: "Search" },
+  Rent: { cats: ["All rentals", "Tractors", "Harvesters", "JCB", "Land on lease", "Farm services"], q: "What do you want to rent?", cta: "Find rentals" },
+  Sell: { cats: ["What are you selling?", "Tractor", "Land", "Crops", "Property", "Equipment"], q: "Title, e.g. Mahindra 575 DI, 2019", cta: "Post listing" },
+} as const;
 const stats = [
   { icon: Users, value: "2.4L+", label: "Farmers" },
   { icon: Store, value: "58K+", label: "Live listings" },
@@ -33,14 +38,14 @@ export function Hero() {
         <div className="mt-10 max-w-4xl animate-rise rounded-3xl border border-forest-foreground/20 bg-forest-foreground/10 p-3 shadow-lift backdrop-blur-xl [animation-delay:150ms]">
           <div className="mb-3 flex gap-1 px-1">
             {tabs.map((t) => (
-              <button key={t} onClick={() => setTab(t)} className={cn("rounded-full px-5 py-2 text-sm font-semibold transition-colors", tab === t ? "bg-background text-foreground" : "text-forest-foreground hover:bg-forest-foreground/10")}>{t}</button>
+              <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className={cn("rounded-full px-5 py-2 text-sm font-semibold transition-colors", tab === t ? "bg-background text-foreground" : "text-forest-foreground hover:bg-forest-foreground/10")}>{t}</button>
             ))}
           </div>
-          <form onSubmit={(e) => e.preventDefault()} className="grid gap-2 rounded-2xl bg-background p-2 md:grid-cols-[1fr_1fr_1.4fr_auto]">
+          <form key={tab} onSubmit={(e) => { e.preventDefault(); const el = document.getElementById(tab === "Sell" ? "app" : "latest") ?? document.getElementById("latest"); el?.scrollIntoView({ behavior: "smooth" }); }} className="grid gap-2 rounded-2xl bg-background p-2 md:grid-cols-[1fr_1fr_1.4fr_auto]">
             <label className="flex items-center gap-2 rounded-xl px-3 py-3 hover:bg-muted">
               <LayoutGrid className="h-4 w-4 text-primary" />
               <select className="w-full bg-transparent text-sm font-medium outline-none">
-                <option>All categories</option><option>Tractors</option><option>Land</option><option>Crops</option><option>Services</option>
+                {tabConfig[tab].cats.map((c) => <option key={c}>{c}</option>)}
               </select>
             </label>
             <label className="flex items-center gap-2 rounded-xl px-3 py-3 hover:bg-muted">
@@ -49,10 +54,10 @@ export function Hero() {
             </label>
             <label className="flex items-center gap-2 rounded-xl px-3 py-3 hover:bg-muted">
               <Search className="h-4 w-4 text-primary" />
-              <input placeholder={`What do you want to ${tab.toLowerCase()}?`} className="w-full bg-transparent text-sm outline-none" />
+              <input placeholder={tabConfig[tab].q} className="w-full bg-transparent text-sm outline-none" />
             </label>
-            <button className="flex items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-forest">
-              <Search className="h-4 w-4" /> Search
+            <button type="submit" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-forest">
+              <Search className="h-4 w-4" /> {tabConfig[tab].cta}
             </button>
           </form>
         </div>
