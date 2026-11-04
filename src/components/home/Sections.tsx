@@ -4,6 +4,8 @@ import jcb from "@/assets/jcb.png";
 import field from "@/assets/field-band.jpg";
 import { testimonials } from "./data";
 import { cn } from "@/lib/utils";
+import wheat from "@/assets/wheat.jpg";
+import { Button } from "@/components/ui/button";
 
 export function Promo() {
   return (
@@ -22,35 +24,58 @@ export function Promo() {
 }
 
 const eco = [
-  { icon: ShoppingBasket, title: "Buy & sell produce", desc: "Sell crops straight to buyers at fair prices. No commission traps.", big: true },
-  { icon: Tractor, title: "Rent equipment", desc: "Tractors, harvesters and JCBs by the hour or day." },
-  { icon: Wrench, title: "Farm services", desc: "Spraying, ploughing, borewell and more." },
-  { icon: Map, title: "Land & lease", desc: "Verified titles and transparent lease terms." },
-  { icon: Landmark, title: "Loans & insurance", desc: "Compare Kisan credit and crop cover." },
-  { icon: GraduationCap, title: "Learn & grow", desc: "Expert tips in your own language." },
+  { icon: Tractor, title: "Rent equipment", desc: "Tractors, harvesters and JCBs by the hour or day.", label: "Equipment", tone: "bg-secondary text-primary" },
+  { icon: Wrench, title: "Farm services", desc: "Spraying, ploughing, borewell and more.", label: "Services", tone: "bg-ember/10 text-ember" },
+  { icon: Map, title: "Land & lease", desc: "Verified titles and transparent lease terms.", label: "Property", tone: "bg-primary/10 text-primary" },
+  { icon: Landmark, title: "Loans & insurance", desc: "Compare Kisan credit and crop cover.", label: "Finance", tone: "bg-accent/20 text-accent-foreground" },
 ];
 
 export function Ecosystem() {
   return (
-    <section className="bg-forest py-24 text-forest-foreground">
+    <section aria-labelledby="ecosystem-heading" className="bg-forest py-16 text-forest-foreground sm:py-20">
       <div className="mx-auto max-w-7xl px-5">
-        <div className="max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-widest text-leaf">One platform</p>
-          <h2 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">Your complete agricultural ecosystem</h2>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <p className="flex items-center gap-2 text-sm font-semibold text-leaf"><span className="h-2 w-2 rounded-full bg-leaf" /> One platform. Every possibility.</p>
+            <h2 id="ecosystem-heading" className="mt-3 font-display text-3xl font-semibold leading-tight sm:text-4xl">Your complete<br className="hidden sm:block" /> agricultural ecosystem</h2>
+          </div>
+          <p className="max-w-xs text-base leading-relaxed text-forest-foreground/70">From your first seed to your next harvest. Everything your farm needs, together.</p>
         </div>
-        <div className="mt-12 grid gap-4 md:grid-cols-4">
-          {eco.map(({ icon: Icon, title, desc, big }, idx) => (
-            <a key={title} href="#" className={cn("group flex flex-col justify-between rounded-3xl p-6 transition-all hover:-translate-y-1", big ? "bg-leaf text-forest md:col-span-2 md:row-span-2 md:p-10" : "border border-forest-foreground/15 bg-forest-foreground/5 hover:bg-forest-foreground/10", idx === eco.length - 1 && "md:col-span-4")}>
-              <div className="flex items-start justify-between">
-                <span className={cn("grid place-items-center rounded-2xl", big ? "h-16 w-16 bg-forest text-leaf" : "h-12 w-12 bg-leaf/15 text-leaf")}><Icon className={big ? "h-8 w-8" : "h-6 w-6"} /></span>
-                <ArrowUpRight className="h-5 w-5 opacity-60 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-              </div>
-              <div className="mt-8">
-                <h3 className={cn("font-display font-semibold", big ? "text-4xl" : "text-xl")}>{title}</h3>
-                <p className={cn("mt-2 text-sm", big ? "max-w-sm text-base text-forest/80" : "text-forest-foreground/70")}>{desc}</p>
-              </div>
-            </a>
-          ))}
+        <div className="mt-9 grid gap-4 lg:grid-cols-[1fr_1.2fr]">
+          <article className="group flex overflow-hidden rounded-lg bg-secondary text-secondary-foreground lg:flex-col">
+            <div className="relative hidden w-2/5 shrink-0 overflow-hidden sm:block lg:aspect-[2/1] lg:w-full">
+              <img src={wheat} alt="Golden wheat crop ready for harvest" loading="lazy" width={1024} height={1024} className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
+              <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-md bg-forest px-3 py-2 text-xs font-medium text-forest-foreground"><ShoppingBasket className="h-4 w-4" /> The marketplace</span>
+            </div>
+            <div className="flex flex-1 flex-col items-start p-6 sm:p-7">
+              <ShoppingBasket className="mb-4 h-7 w-7 text-primary sm:hidden" />
+              <h3 className="font-display text-2xl font-semibold sm:text-3xl">Buy & sell produce</h3>
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-secondary-foreground/80">Sell crops straight to buyers at fair prices. No commission traps.</p>
+              <Button asChild className="mt-6 gap-3 rounded-md px-4" size="lg"><a href="#latest">Explore marketplace <ArrowRight className="h-4 w-4" /></a></Button>
+            </div>
+          </article>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {eco.map(({ icon: Icon, title, desc, label, tone }) => (
+              <article key={title} className="rounded-lg border border-forest-foreground/15 bg-card p-6 text-card-foreground">
+                <div className="flex items-center justify-between gap-3">
+                  <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-lg", tone)}><Icon className="h-5 w-5" /></span>
+                  <span className="text-xs font-medium text-muted-foreground">{label}</span>
+                </div>
+                <h3 className="mt-6 font-display text-xl font-semibold">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{desc}</p>
+              </article>
+            ))}
+          </div>
+          <article className="flex items-center gap-5 overflow-hidden rounded-lg border border-forest-foreground/20 bg-forest-foreground/5 p-6 lg:col-span-2 sm:gap-6">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground"><GraduationCap className="h-7 w-7" /></span>
+            <div className="flex-1">
+              <h3 className="font-display text-xl font-semibold">Learn & grow</h3>
+              <p className="mt-1 text-sm leading-relaxed text-forest-foreground/70">Expert tips in your own language.</p>
+            </div>
+            <div className="hidden border-l border-forest-foreground/20 pl-6 text-sm font-medium text-accent sm:block">
+              Better knowledge.<br />Better harvests.
+            </div>
+          </article>
         </div>
       </div>
     </section>

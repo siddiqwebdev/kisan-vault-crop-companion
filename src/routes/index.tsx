@@ -12,6 +12,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "India's farmer marketplace for tractors, land, crops and farm services. Connect directly with verified farmers near you." },
       { property: "og:title", content: "KisanVault — Everything your farm needs" },
       { property: "og:description", content: "Buy, rent and sell tractors, land, crops and services directly with verified farmers." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
