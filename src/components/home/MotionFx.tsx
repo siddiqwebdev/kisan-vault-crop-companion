@@ -22,7 +22,7 @@ export function MotionFx() {
       let i = 0;
       items.forEach((el) => {
         if (el.closest("[data-fx]")) return;
-        el.dataset.fx = "";
+        el.dataset["fx"] = "";
         el.style.setProperty("--fx-delay", `${Math.min(i++ % 8, 7) * 70}ms`);
         targets.push(el);
       });
