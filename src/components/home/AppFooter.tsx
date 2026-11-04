@@ -2,6 +2,7 @@ import { Apple, Play, QrCode, Search, Tractor, Wheat, Map, Home, Mail, Phone, Ma
 import tractor from "@/assets/tractor.jpg";
 import wheat from "@/assets/wheat.jpg";
 import { Logo } from "./Header";
+import { useComingSoon } from "./ComingSoon";
 
 function PhoneMock() {
   return (
@@ -29,6 +30,7 @@ function PhoneMock() {
 }
 
 export function AppDownload() {
+  const { open: comingSoon } = useComingSoon();
   return (
     <section className="mx-auto max-w-7xl px-5 py-24">
       <div className="grid items-center gap-12 overflow-hidden rounded-[2rem] bg-card p-8 shadow-soft md:grid-cols-2 md:p-14">
@@ -37,8 +39,8 @@ export function AppDownload() {
           <h2 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">Grow smarter, securely — from your pocket.</h2>
           <p className="mt-4 text-lg text-muted-foreground">Instant alerts for new listings, chat with buyers, and mandi prices in Hindi, Telugu and English.</p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a href="#" className="flex items-center gap-3 rounded-xl bg-forest px-5 py-3 text-forest-foreground"><Play className="h-6 w-6 fill-current" /><span className="text-left leading-tight"><span className="block text-[10px] opacity-70">GET IT ON</span><b>Google Play</b></span></a>
-            <a href="#" className="flex items-center gap-3 rounded-xl bg-forest px-5 py-3 text-forest-foreground"><Apple className="h-6 w-6" /><span className="text-left leading-tight"><span className="block text-[10px] opacity-70">Download on the</span><b>App Store</b></span></a>
+            <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("Android app"); }} className="flex items-center gap-3 rounded-xl bg-forest px-5 py-3 text-forest-foreground"><Play className="h-6 w-6 fill-current" /><span className="text-left leading-tight"><span className="block text-[10px] opacity-70">GET IT ON</span><b>Google Play</b></span></a>
+            <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("iOS app"); }} className="flex items-center gap-3 rounded-xl bg-forest px-5 py-3 text-forest-foreground"><Apple className="h-6 w-6" /><span className="text-left leading-tight"><span className="block text-[10px] opacity-70">Download on the</span><b>App Store</b></span></a>
             <div className="flex items-center gap-2 rounded-xl border border-dashed border-border px-3 py-2 text-xs text-muted-foreground"><QrCode className="h-8 w-8 text-foreground" /> Scan to<br />download</div>
           </div>
         </div>
@@ -54,6 +56,7 @@ const cols = {
 };
 
 export function Footer() {
+  const { open: comingSoon } = useComingSoon();
   return (
     <footer className="bg-forest pt-20 text-forest-foreground">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 md:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
@@ -62,19 +65,19 @@ export function Footer() {
           <p className="mt-4 max-w-xs text-sm opacity-70">India's trusted marketplace connecting farmers with equipment, land, buyers and services.</p>
           <div className="mt-6 flex gap-2">
             {[Facebook, Instagram, Youtube, Twitter].map((I, k) => (
-              <a key={k} href="#" aria-label="Social link" className="grid h-10 w-10 place-items-center rounded-full border border-forest-foreground/20 hover:bg-leaf hover:text-forest"><I className="h-4 w-4" /></a>
+              <a key={k} href="#" onClick={(e) => { e.preventDefault(); comingSoon("Social profiles"); }} aria-label="Social link" className="grid h-10 w-10 place-items-center rounded-full border border-forest-foreground/20 hover:bg-leaf hover:text-forest"><I className="h-4 w-4" /></a>
             ))}
           </div>
         </div>
         {Object.entries(cols).map(([h, items]) => (
           <div key={h}>
             <h4 className="font-semibold">{h}</h4>
-            <ul className="mt-4 space-y-2.5 text-sm opacity-70">{items.map((i) => <li key={i}><a href="#" className="hover:text-leaf">{i}</a></li>)}</ul>
+            <ul className="mt-4 space-y-2.5 text-sm opacity-70">{items.map((i) => <li key={i}><a href="#" onClick={(e) => { e.preventDefault(); comingSoon(i); }} className="hover:text-leaf">{i}</a></li>)}</ul>
           </div>
         ))}
         <div>
           <h4 className="font-semibold">Stay in the loop</h4>
-          <form onSubmit={(e) => e.preventDefault()} className="mt-4 flex rounded-full bg-forest-foreground/10 p-1">
+          <form onSubmit={(e) => { e.preventDefault(); comingSoon("Newsletter"); }} className="mt-4 flex rounded-full bg-forest-foreground/10 p-1">
             <input type="email" placeholder="Your email" className="w-full bg-transparent px-4 text-sm outline-none placeholder:text-forest-foreground/50" />
             <button className="rounded-full bg-leaf px-4 py-2 text-sm font-semibold text-forest">Join</button>
           </form>

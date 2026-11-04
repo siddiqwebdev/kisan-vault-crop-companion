@@ -113,6 +113,10 @@ section:first-child > img {
   from { opacity: 0; filter: blur(8px); }
   to { opacity: 1; filter: none; }
 }
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   [data-fx] { opacity: 1; transform: none; }
 }
