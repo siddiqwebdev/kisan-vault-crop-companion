@@ -63,8 +63,8 @@
   --color-forest: var(--forest);
   --color-forest-foreground: var(--forest-foreground);
   --color-ember: var(--ember);
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
   --shadow-soft: var(--shadow-soft);
   --shadow-lift: var(--shadow-lift);
 }
