@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Tractor, Home, Map, Wheat, Wrench, Grid3x3, Heart, MapPin, Clock, BadgeCheck, ArrowRight, ArrowUpRight, Share2 } from "lucide-react";
 import { listings, formatINR } from "./data";
 import { cn } from "@/lib/utils";
+import { useComingSoon } from "./ComingSoon";
 import tractorImg from "@/assets/tractor.jpg";
 import farmhouseImg from "@/assets/farmhouse.jpg";
 import landImg from "@/assets/land.jpg";
@@ -69,6 +70,7 @@ export function Categories() {
 export function Listings() {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const [saved, setSaved] = useState<number[]>([]);
+  const { open: comingSoon } = useComingSoon();
   const shown = filter === "All" ? listings : listings.filter((l) => l.category === filter);
   return (
     <section id="latest" className="mx-auto max-w-7xl px-5 pb-20">
@@ -77,7 +79,7 @@ export function Listings() {
           <p className="text-sm font-semibold uppercase tracking-widest text-leaf">Fresh today</p>
           <h2 className="mt-1 font-display text-4xl font-semibold">Latest near you</h2>
         </div>
-        <a href="#" className="flex items-center gap-1 text-sm font-semibold text-primary hover:gap-2 transition-all">View all listings <ArrowRight className="h-4 w-4" /></a>
+        <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("All listings"); }} className="flex items-center gap-1 text-sm font-semibold text-primary hover:gap-2 transition-all">View all listings <ArrowRight className="h-4 w-4" /></a>
       </div>
       <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
         {filters.map((f) => (
@@ -100,7 +102,7 @@ export function Listings() {
                   )}
                 </div>
                 <div className="absolute right-3 top-3 flex gap-1.5">
-                  <button aria-label="Share" className="grid h-8 w-8 place-items-center rounded-full bg-background/90 backdrop-blur"><Share2 className="h-3.5 w-3.5" /></button>
+                  <button aria-label="Share" onClick={() => comingSoon("Sharing")} className="grid h-8 w-8 place-items-center rounded-full bg-background/90 backdrop-blur"><Share2 className="h-3.5 w-3.5" /></button>
                   <button aria-label={isSaved ? "Unsave" : "Save"} onClick={() => setSaved((s) => (isSaved ? s.filter((x) => x !== l.id) : [...s, l.id]))} className="grid h-8 w-8 place-items-center rounded-full bg-background/90 backdrop-blur">
                     <Heart className={cn("h-4 w-4 transition-colors", isSaved ? "fill-destructive text-destructive" : "")} />
                   </button>
@@ -117,7 +119,7 @@ export function Listings() {
                   <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{l.location}</span>
                   <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{l.posted}</span>
                 </div>
-                <button className="mt-4 w-full rounded-xl border border-primary py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">View details</button>
+                <button onClick={() => comingSoon("Listing details")} className="mt-4 w-full rounded-xl border border-primary py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">View details</button>
               </div>
             </article>
           );
