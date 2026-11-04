@@ -50,19 +50,20 @@ export function Header() {
           </button>
         </div>
       </div>
-      {open && (
-        <div className="fixed inset-0 z-50 bg-forest/95 p-6 backdrop-blur lg:hidden">
-          <div className="flex items-center justify-between">
-            <Logo light />
-            <button aria-label="Close menu" onClick={() => setOpen(false)} className="text-forest-foreground"><X className="h-7 w-7" /></button>
-          </div>
-          <nav className="mt-10 flex flex-col gap-6">
-            {links.map((l) => (
-              <a key={l} href="#" onClick={() => setOpen(false)} className="font-display text-3xl text-forest-foreground">{l}</a>
-            ))}
-          </nav>
-        </div>
-      )}
     </header>
+    {open && (
+      <div className="fixed inset-0 z-[60] bg-forest/95 p-6 backdrop-blur lg:hidden">
+        <div className="flex items-center justify-between">
+          <Logo light />
+          <button aria-label="Close menu" onClick={() => setOpen(false)} className="text-forest-foreground"><X className="h-7 w-7" /></button>
+        </div>
+        <nav className="mt-10 flex flex-col gap-6">
+          {links.map((l) => (
+            <a key={l} href="#" onClick={() => setOpen(false)} className="font-display text-3xl text-forest-foreground">{l}</a>
+          ))}
+        </nav>
+      </div>
+    )}
+    </>
   );
 }
