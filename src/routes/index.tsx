@@ -5,6 +5,7 @@ import { Categories, Listings } from "@/components/home/Listings";
 import { Promo, Ecosystem, HowItWorks, Testimonials, CtaBand } from "@/components/home/Sections";
 import { AppDownload, Footer } from "@/components/home/AppFooter";
 import { MotionFx } from "@/components/home/MotionFx";
+import { ComingSoonProvider } from "@/components/home/ComingSoon";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <div className="min-h-screen bg-background font-sans">
+      <ComingSoonProvider>
       <MotionFx />
       <Header />
       <main>
@@ -37,6 +39,7 @@ function Index() {
         <AppDownload />
       </main>
       <Footer />
+      </ComingSoonProvider>
     </div>
   );
 }
