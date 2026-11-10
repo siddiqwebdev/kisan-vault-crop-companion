@@ -11,7 +11,6 @@ import { useComingSoon } from "./ComingSoon";
 import { useLanguage } from "./LanguageProvider";
 
 export function Promo() {
-  const { open: comingSoon } = useComingSoon();
   const { t } = useLanguage();
   return (
     <section className="mx-auto max-w-7xl px-5 pb-20">
@@ -195,8 +194,6 @@ export function Testimonials() {
 }
 
 export function CtaBand() {
-  const { open: comingSoon } = useComingSoon();
-  const { t } = useLanguage();
   return (
     <section className="relative isolate overflow-hidden py-28">
       <img src={field} alt="Farmers walking through green paddy fields at sunset" loading="lazy" width={1920} height={800} className="absolute inset-0 -z-20 h-full w-full object-cover" />
