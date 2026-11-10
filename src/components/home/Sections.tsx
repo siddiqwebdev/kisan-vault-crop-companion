@@ -7,17 +7,19 @@ import { cn } from "@/lib/utils";
 import wheat from "@/assets/wheat.jpg";
 import { Button } from "@/components/ui/button";
 import { useComingSoon } from "./ComingSoon";
+import { useLanguage } from "./LanguageProvider";
 
 export function Promo() {
   const { open: comingSoon } = useComingSoon();
+  const { t } = useLanguage();
   return (
     <section className="mx-auto max-w-7xl px-5 pb-20">
       <div className="relative overflow-hidden rounded-[2rem] bg-promo p-8 sm:p-12">
         <div className="relative z-10 max-w-lg text-primary-foreground">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-3 py-1 text-xs font-semibold backdrop-blur"><Timer className="h-3.5 w-3.5" /> Offer ends in 6 days</span>
-          <h2 className="mt-4 font-display text-4xl font-semibold sm:text-5xl">JCB Monsoon Offer</h2>
-          <p className="mt-3 text-lg opacity-90">Flat <b className="text-accent">20% off</b> on all earth-moving equipment rentals this season.</p>
-          <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("JCB Monsoon Offer"); }} className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition-transform hover:scale-105">Claim offer <ArrowRight className="h-4 w-4" /></a>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-3 py-1 text-xs font-semibold backdrop-blur"><Timer className="h-3.5 w-3.5" /> {t("promo.ends")}</span>
+          <h2 className="mt-4 font-display text-4xl font-semibold sm:text-5xl">{t("promo.title")}</h2>
+          <p className="mt-3 text-lg opacity-90">{t("promo.desc")}</p>
+          <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("JCB Monsoon Offer"); }} className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition-transform hover:scale-105">{t("promo.claim")} <ArrowRight className="h-4 w-4" /></a>
         </div>
         <img src={jcb} alt="Yellow JCB backhoe loader" loading="lazy" width={1024} height={1024} className="pointer-events-none absolute -bottom-10 -right-10 w-72 opacity-40 sm:w-[26rem] sm:opacity-100" />
       </div>
@@ -26,56 +28,57 @@ export function Promo() {
 }
 
 const eco = [
-  { icon: Tractor, title: "Rent equipment", desc: "Tractors, harvesters and JCBs by the hour or day.", label: "Equipment", tone: "bg-secondary text-primary" },
-  { icon: Wrench, title: "Farm services", desc: "Spraying, ploughing, borewell and more.", label: "Services", tone: "bg-ember/10 text-ember" },
-  { icon: Map, title: "Land & lease", desc: "Verified titles and transparent lease terms.", label: "Property", tone: "bg-primary/10 text-primary" },
-  { icon: Landmark, title: "Loans & insurance", desc: "Compare Kisan credit and crop cover.", label: "Finance", tone: "bg-accent/20 text-accent-foreground" },
+  { icon: Tractor, titleKey: "eco.rent", descKey: "eco.rentdesc", labelKey: "cat.equipment", tone: "bg-secondary text-primary" },
+  { icon: Wrench, titleKey: "eco.services", descKey: "eco.servicesdesc", labelKey: "cat.services", tone: "bg-ember/10 text-ember" },
+  { icon: Map, titleKey: "eco.land", descKey: "eco.landdesc", labelKey: "cat.property", tone: "bg-primary/10 text-primary" },
+  { icon: Landmark, titleKey: "eco.loans", descKey: "eco.loansdesc", labelKey: "eco.loans", tone: "bg-accent/20 text-accent-foreground" },
 ];
 
 export function Ecosystem() {
+  const { t } = useLanguage();
   return (
     <section aria-labelledby="ecosystem-heading" className="bg-forest py-16 text-forest-foreground sm:py-20">
       <div className="mx-auto max-w-7xl px-5">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <p className="flex items-center gap-2 text-sm font-semibold text-leaf"><span className="h-2 w-2 rounded-full bg-leaf" /> One platform. Every possibility.</p>
-            <h2 id="ecosystem-heading" className="mt-3 font-display text-3xl font-semibold leading-tight sm:text-4xl">Your complete<br className="hidden sm:block" /> agricultural ecosystem</h2>
+            <p className="flex items-center gap-2 text-sm font-semibold text-leaf"><span className="h-2 w-2 rounded-full bg-leaf" /> {t("eco.eyebrow")}</p>
+            <h2 id="ecosystem-heading" className="mt-3 font-display text-3xl font-semibold leading-tight sm:text-4xl">{t("eco.heading")}</h2>
           </div>
-          <p className="max-w-xs text-base leading-relaxed text-forest-foreground/70">From your first seed to your next harvest. Everything your farm needs, together.</p>
+          <p className="max-w-xs text-base leading-relaxed text-forest-foreground/70">{t("eco.side")}</p>
         </div>
         <div className="mt-9 grid gap-4 lg:grid-cols-[1fr_1.2fr]">
           <article className="group flex overflow-hidden rounded-lg bg-secondary text-secondary-foreground lg:flex-col">
             <div className="relative hidden w-2/5 shrink-0 overflow-hidden sm:block lg:aspect-[2/1] lg:w-full">
               <img src={wheat} alt="Golden wheat crop ready for harvest" loading="lazy" width={1024} height={1024} className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
-              <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-md bg-forest px-3 py-2 text-xs font-medium text-forest-foreground"><ShoppingBasket className="h-4 w-4" /> The marketplace</span>
+              <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-md bg-forest px-3 py-2 text-xs font-medium text-forest-foreground"><ShoppingBasket className="h-4 w-4" /> {t("eco.marketplace")}</span>
             </div>
             <div className="flex flex-1 flex-col items-start p-6 sm:p-7">
               <ShoppingBasket className="mb-4 h-7 w-7 text-primary sm:hidden" />
-              <h3 className="font-display text-2xl font-semibold sm:text-3xl">Buy & sell produce</h3>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-secondary-foreground/80">Sell crops straight to buyers at fair prices. No commission traps.</p>
-              <Button asChild className="mt-6 gap-3 rounded-md px-4" size="lg"><a href="#latest">Explore marketplace <ArrowRight className="h-4 w-4" /></a></Button>
+              <h3 className="font-display text-2xl font-semibold sm:text-3xl">{t("eco.buysell")}</h3>
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-secondary-foreground/80">{t("eco.buyselldesc")}</p>
+              <Button asChild className="mt-6 gap-3 rounded-md px-4" size="lg"><a href="#latest">{t("eco.explore")} <ArrowRight className="h-4 w-4" /></a></Button>
             </div>
           </article>
           <div className="grid gap-4 sm:grid-cols-2">
-            {eco.map(({ icon: Icon, title, desc, label, tone }) => (
-              <article key={title} className="rounded-lg border border-forest-foreground/15 bg-card p-6 text-card-foreground">
+            {eco.map(({ icon: Icon, titleKey, descKey, labelKey, tone }) => (
+              <article key={titleKey} className="rounded-lg border border-forest-foreground/15 bg-card p-6 text-card-foreground">
                 <div className="flex items-center justify-between gap-3">
                   <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-lg", tone)}><Icon className="h-5 w-5" /></span>
-                  <span className="text-xs font-medium text-muted-foreground">{label}</span>
+                  <span className="text-xs font-medium text-muted-foreground">{t(labelKey)}</span>
                 </div>
-                <h3 className="mt-6 font-display text-xl font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{desc}</p>
+                <h3 className="mt-6 font-display text-xl font-semibold">{t(titleKey)}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(descKey)}</p>
               </article>
             ))}
           </div>
           <article className="flex items-center gap-5 overflow-hidden rounded-lg border border-forest-foreground/20 bg-forest-foreground/5 p-6 lg:col-span-2 sm:gap-6">
             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground"><GraduationCap className="h-7 w-7" /></span>
             <div className="flex-1">
-              <h3 className="font-display text-xl font-semibold">Learn & grow</h3>
-              <p className="mt-1 text-sm leading-relaxed text-forest-foreground/70">Expert tips in your own language.</p>
+              <h3 className="font-display text-xl font-semibold">{t("eco.learn")}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-forest-foreground/70">{t("eco.learndesc")}</p>
             </div>
             <div className="hidden border-l border-forest-foreground/20 pl-6 text-sm font-medium text-accent sm:block">
-              Better knowledge.<br />Better harvests.
+              {t("eco.learntag")}
             </div>
           </article>
         </div>
@@ -85,25 +88,26 @@ export function Ecosystem() {
 }
 
 const steps = [
-  { icon: Camera, title: "Post in 60 seconds", desc: "Snap a photo, set your price and go live. It's free." },
-  { icon: MessagesSquare, title: "Connect directly", desc: "Chat or call verified buyers and sellers near you." },
-  { icon: Handshake, title: "Close the deal", desc: "Meet, inspect and agree on your own terms." },
+  { icon: Camera, titleKey: "how.step1", descKey: "how.step1desc" },
+  { icon: MessagesSquare, titleKey: "how.step2", descKey: "how.step2desc" },
+  { icon: Handshake, titleKey: "how.step3", descKey: "how.step3desc" },
 ];
 
 export function HowItWorks() {
+  const { t } = useLanguage();
   return (
     <section className="mx-auto max-w-7xl px-5 py-24">
       <div className="text-center">
-        <p className="text-sm font-semibold uppercase tracking-widest text-leaf">Simple by design</p>
-        <h2 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">How KisanVault works</h2>
+        <p className="text-sm font-semibold uppercase tracking-widest text-leaf">{t("how.eyebrow")}</p>
+        <h2 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">{t("how.heading")}</h2>
       </div>
       <div className="mt-14 grid gap-8 md:grid-cols-3">
-        {steps.map(({ icon: Icon, title, desc }, i) => (
-          <div key={title} className="relative rounded-3xl bg-card p-8 shadow-soft">
+        {steps.map(({ icon: Icon, titleKey, descKey }, i) => (
+          <div key={titleKey} className="relative rounded-3xl bg-card p-8 shadow-soft">
             <span className="absolute right-6 top-4 font-display text-7xl font-semibold text-secondary">0{i + 1}</span>
             <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-primary text-primary-foreground"><Icon className="h-6 w-6" /></span>
-            <h3 className="relative mt-6 text-xl font-bold">{title}</h3>
-            <p className="relative mt-2 text-muted-foreground">{desc}</p>
+            <h3 className="relative mt-6 text-xl font-bold">{t(titleKey)}</h3>
+            <p className="relative mt-2 text-muted-foreground">{t(descKey)}</p>
           </div>
         ))}
       </div>
@@ -112,6 +116,7 @@ export function HowItWorks() {
 }
 
 export function Testimonials() {
+  const { t } = useLanguage();
   const [i, setI] = useState(0);
   const n = testimonials.length;
   useEffect(() => {
@@ -124,8 +129,8 @@ export function Testimonials() {
       <div className="mx-auto max-w-7xl px-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-widest text-primary">Real stories</p>
-            <h2 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">Voices from the field</h2>
+            <p className="text-sm font-semibold uppercase tracking-widest text-primary">{t("testi.eyebrow")}</p>
+            <h2 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">{t("testi.heading")}</h2>
           </div>
           <div className="flex gap-2">
             <button aria-label="Previous" onClick={() => setI((x) => (x - 1 + n) % n)} className="grid h-11 w-11 place-items-center rounded-full border border-primary text-primary hover:bg-primary hover:text-primary-foreground"><ChevronLeft className="h-5 w-5" /></button>
@@ -162,16 +167,17 @@ export function Testimonials() {
 
 export function CtaBand() {
   const { open: comingSoon } = useComingSoon();
+  const { t } = useLanguage();
   return (
     <section className="relative isolate overflow-hidden py-28">
       <img src={field} alt="Farmers walking through green paddy fields at sunset" loading="lazy" width={1920} height={800} className="absolute inset-0 -z-20 h-full w-full object-cover" />
       <div className="absolute inset-0 -z-10 bg-forest/60" />
       <div className="mx-auto max-w-4xl px-5 text-center text-forest-foreground">
-        <h2 className="font-display text-4xl font-semibold sm:text-6xl">Ready to transform your farming?</h2>
-        <p className="mx-auto mt-4 max-w-xl text-lg opacity-90">Join lakhs of farmers already growing smarter with KisanVault.</p>
+        <h2 className="font-display text-4xl font-semibold sm:text-6xl">{t("cta.heading")}</h2>
+        <p className="mx-auto mt-4 max-w-xl text-lg opacity-90">{t("cta.sub")}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("Post a listing"); }} className="rounded-full bg-accent px-7 py-3.5 font-semibold text-accent-foreground transition-transform hover:scale-105">Post a listing</a>
-          <a href="#latest" className="rounded-full border border-forest-foreground/50 px-7 py-3.5 font-semibold backdrop-blur hover:bg-forest-foreground/10">Explore marketplace</a>
+          <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("Post a listing"); }} className="rounded-full bg-accent px-7 py-3.5 font-semibold text-accent-foreground transition-transform hover:scale-105">{t("cta.post")}</a>
+          <a href="#latest" className="rounded-full border border-forest-foreground/50 px-7 py-3.5 font-semibold backdrop-blur hover:bg-forest-foreground/10">{t("eco.explore")}</a>
         </div>
       </div>
     </section>
