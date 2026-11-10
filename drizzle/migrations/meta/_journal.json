@@ -8,6 +8,13 @@
       "when": 1794307798999,
       "tag": "0000_create_languages_and_translations",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794308021827,
+      "tag": "0001_create_testimonial_videos",
+      "breakpoints": true
     }
   ]
 }
