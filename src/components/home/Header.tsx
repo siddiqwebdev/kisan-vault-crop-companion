@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
-import { Menu, MapPin, Sprout, X } from "lucide-react";
+import { Menu, MapPin, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useComingSoon } from "./ComingSoon";
+import { BrandMark } from "./BrandMark";
 
 const links = ["Buy", "Rent", "Sell", "Services", "About", "Contact"];
 
 export function Logo({ light }: { light?: boolean }) {
   return (
-    <a href="/" className="flex items-center gap-2">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-leaf text-forest">
-        <Sprout className="h-5 w-5" />
-      </span>
-      <span className={cn("font-display text-xl font-semibold tracking-tight", light ? "text-forest-foreground" : "text-foreground")}>
-        Kisan<span className="text-leaf">Vault</span>
+    <a href="/" className="flex items-center gap-2.5">
+      <BrandMark className="h-9 w-9 shrink-0" />
+      <span className={cn("font-display text-xl font-bold tracking-tight", light ? "text-forest-foreground" : "text-foreground")}>
+        Kisan<span className="text-brand-green">Vault</span>
       </span>
     </a>
   );
