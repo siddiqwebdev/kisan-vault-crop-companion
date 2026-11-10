@@ -3,6 +3,7 @@ import { Tractor, Home, Map, Wheat, Wrench, Grid3x3, Heart, MapPin, Clock, Badge
 import { listings, formatINR } from "./data";
 import { cn } from "@/lib/utils";
 import { useComingSoon } from "./ComingSoon";
+import { useLanguage } from "./LanguageProvider";
 import tractorImg from "@/assets/tractor.jpg";
 import farmhouseImg from "@/assets/farmhouse.jpg";
 import landImg from "@/assets/land.jpg";
@@ -11,38 +12,45 @@ import jcbImg from "@/assets/jcb.png";
 import fieldBandImg from "@/assets/field-band.jpg";
 
 const categories = [
-  { icon: Tractor, label: "Equipment", count: "18.2K", image: tractorImg },
-  { icon: Home, label: "Property", count: "4.1K", image: farmhouseImg },
-  { icon: Map, label: "Land", count: "9.6K", image: landImg },
-  { icon: Wheat, label: "Crops", count: "21K", image: wheatImg },
-  { icon: Wrench, label: "Services", count: "3.4K", image: jcbImg },
-  { icon: Grid3x3, label: "More", count: "1.2K", image: fieldBandImg },
+  { icon: Tractor, labelKey: "cat.equipment", en: "Equipment", count: "18.2K", image: tractorImg },
+  { icon: Home, labelKey: "cat.property", en: "Property", count: "4.1K", image: farmhouseImg },
+  { icon: Map, labelKey: "cat.land", en: "Land", count: "9.6K", image: landImg },
+  { icon: Wheat, labelKey: "cat.crops", en: "Crops", count: "21K", image: wheatImg },
+  { icon: Wrench, labelKey: "cat.services", en: "Services", count: "3.4K", image: jcbImg },
+  { icon: Grid3x3, labelKey: "cat.more", en: "More", count: "1.2K", image: fieldBandImg },
 ];
 
-const filters = ["All", "Equipment", "Property", "Land", "Crops"] as const;
+const filters = [
+  { key: "list.all", en: "All" },
+  { key: "cat.equipment", en: "Equipment" },
+  { key: "cat.property", en: "Property" },
+  { key: "cat.land", en: "Land" },
+  { key: "cat.crops", en: "Crops" },
+] as const;
 
 export function Categories() {
+  const { t } = useLanguage();
   return (
     <section className="mx-auto -mt-1 max-w-7xl px-5 py-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-widest text-leaf">Browse by category</p>
-          <h2 className="mt-1 font-display text-4xl font-semibold">What does your farm need?</h2>
+          <p className="text-sm font-semibold uppercase tracking-widest text-leaf">{t("cat.eyebrow")}</p>
+          <h2 className="mt-1 font-display text-4xl font-semibold">{t("cat.heading")}</h2>
         </div>
         <a href="#latest" className="flex items-center gap-1 text-sm font-semibold text-primary transition-all hover:gap-2">
-          Explore everything <ArrowRight className="h-4 w-4" />
+          {t("cat.explore")} <ArrowRight className="h-4 w-4" />
         </a>
       </div>
       <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        {categories.map(({ icon: Icon, label, count, image }) => (
+        {categories.map(({ icon: Icon, labelKey, en, count, image }) => (
           <a
-            key={label}
+            key={labelKey}
             href="#latest"
             className="group relative block aspect-[3/4] overflow-hidden rounded-3xl shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lift"
           >
             <img
               src={image}
-              alt={label}
+              alt={en}
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
             />
@@ -54,10 +62,10 @@ export function Categories() {
               <ArrowUpRight className="h-4 w-4" />
             </span>
             <div className="absolute inset-x-0 bottom-0 p-4">
-              <div className="font-display text-lg font-semibold text-primary-foreground">{label}</div>
+              <div className="font-display text-lg font-semibold text-primary-foreground">{t(labelKey)}</div>
               <div className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-primary-foreground/80">
                 <span className="h-1.5 w-1.5 rounded-full bg-leaf" />
-                {count} listings
+                {count} {t("cat.listings")}
               </div>
             </div>
           </a>
@@ -68,22 +76,23 @@ export function Categories() {
 }
 
 export function Listings() {
-  const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+  const [filter, setFilter] = useState<(typeof filters)[number]["en"]>("All");
   const [saved, setSaved] = useState<number[]>([]);
   const { open: comingSoon } = useComingSoon();
+  const { t } = useLanguage();
   const shown = filter === "All" ? listings : listings.filter((l) => l.category === filter);
   return (
     <section id="latest" className="mx-auto max-w-7xl px-5 pb-20">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-widest text-leaf">Fresh today</p>
-          <h2 className="mt-1 font-display text-4xl font-semibold">Latest near you</h2>
+          <p className="text-sm font-semibold uppercase tracking-widest text-leaf">{t("list.eyebrow")}</p>
+          <h2 className="mt-1 font-display text-4xl font-semibold">{t("list.heading")}</h2>
         </div>
-        <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("All listings"); }} className="flex items-center gap-1 text-sm font-semibold text-primary hover:gap-2 transition-all">View all listings <ArrowRight className="h-4 w-4" /></a>
+        <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("All listings"); }} className="flex items-center gap-1 text-sm font-semibold text-primary hover:gap-2 transition-all">{t("list.viewall")} <ArrowRight className="h-4 w-4" /></a>
       </div>
       <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
         {filters.map((f) => (
-          <button key={f} onClick={() => setFilter(f)} className={cn("shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors", filter === f ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary")}>{f}</button>
+          <button key={f.key} onClick={() => setFilter(f.en)} className={cn("shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors", filter === f.en ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary")}>{t(f.key)}</button>
         ))}
       </div>
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -119,7 +128,7 @@ export function Listings() {
                   <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{l.location}</span>
                   <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{l.posted}</span>
                 </div>
-                <button onClick={() => comingSoon("Listing details")} className="mt-4 w-full rounded-xl border border-primary py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">View details</button>
+                <button onClick={() => comingSoon("Listing details")} className="mt-4 w-full rounded-xl border border-primary py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{t("list.details")}</button>
               </div>
             </article>
           );
