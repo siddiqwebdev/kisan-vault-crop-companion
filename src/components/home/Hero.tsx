@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Search, MapPin, LayoutGrid, ShieldCheck, Users, Store, Star } from "lucide-react";
+import { Search, MapPin, LayoutGrid, ShieldCheck, Users, Store, Star, Layers, Globe, Building2, Home } from "lucide-react";
+import { categoryTree, locationTree } from "./filters";
 import hero from "@/assets/hero-farm.jpg";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,60 @@ const stats = [
   { icon: MapPin, value: "12K+", label: "Villages" },
   { icon: Star, value: "4.8", label: "App rating" },
 ];
+
+function Field({ icon: Icon, label, value, onChange, options, placeholder, disabled }: { icon: typeof MapPin; label: string; value: string; onChange: (v: string) => void; options: string[]; placeholder: string; disabled?: boolean }) {
+  return (
+    <label className={cn("flex flex-col gap-0.5 rounded-xl border border-border/60 px-3 py-2 transition-colors hover:bg-muted", disabled && "opacity-50")}>
+      <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
+      <span className="flex items-center gap-2">
+        <Icon className="h-4 w-4 shrink-0 text-primary" />
+        <select aria-label={label} disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} className="w-full min-w-0 bg-transparent text-sm font-medium outline-none disabled:cursor-not-allowed">
+          <option value="">{placeholder}</option>
+          {options.map((o) => <option key={o} value={o}>{o}</option>)}
+        </select>
+      </span>
+    </label>
+  );
+}
+
+function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
+  const [cat, setCat] = useState("");
+  const [sub, setSub] = useState("");
+  const [country, setCountry] = useState("India");
+  const [state, setState] = useState("");
+  const [district, setDistrict] = useState("");
+  const [town, setTown] = useState("");
+  const [village, setVillage] = useState("");
+  const states = country ? locationTree[country] ?? {} : {};
+  const districts = state ? states[state] ?? {} : {};
+  const towns = district ? districts[district] ?? {} : {};
+  const villages = town ? towns[town] ?? [] : [];
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); const el = document.getElementById(tab === "Sell" ? "app" : "latest") ?? document.getElementById("latest"); el?.scrollIntoView({ behavior: "smooth" }); }} className="grid gap-2 rounded-2xl bg-background p-2">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr]">
+        <Field icon={LayoutGrid} label="Category" value={cat} onChange={(v) => { setCat(v); setSub(""); }} options={Object.keys(categoryTree)} placeholder={tabConfig[tab].cats[0]} />
+        <Field icon={Layers} label="Sub category" value={sub} onChange={setSub} options={cat ? categoryTree[cat] ?? [] : []} placeholder={cat ? "All sub categories" : "Pick a category first"} disabled={!cat} />
+        <label className="flex flex-col gap-0.5 rounded-xl border border-border/60 px-3 py-2 hover:bg-muted sm:col-span-2 lg:col-span-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Keyword</span>
+          <span className="flex items-center gap-2">
+            <Search className="h-4 w-4 shrink-0 text-primary" />
+            <input placeholder={tabConfig[tab].q} className="w-full bg-transparent text-sm outline-none" />
+          </span>
+        </label>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+        <Field icon={Globe} label="Country" value={country} onChange={(v) => { setCountry(v); setState(""); setDistrict(""); setTown(""); setVillage(""); }} options={Object.keys(locationTree)} placeholder="Any country" />
+        <Field icon={MapPin} label="State" value={state} onChange={(v) => { setState(v); setDistrict(""); setTown(""); setVillage(""); }} options={Object.keys(states)} placeholder="All states" disabled={!country} />
+        <Field icon={MapPin} label="District" value={district} onChange={(v) => { setDistrict(v); setTown(""); setVillage(""); }} options={Object.keys(districts)} placeholder="All districts" disabled={!state} />
+        <Field icon={Building2} label="Nearest town" value={town} onChange={(v) => { setTown(v); setVillage(""); }} options={Object.keys(towns)} placeholder="All towns" disabled={!district} />
+        <Field icon={Home} label="Village" value={village} onChange={setVillage} options={villages} placeholder="All villages" disabled={!town} />
+      </div>
+      <button type="submit" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-forest">
+        <Search className="h-4 w-4" /> {tabConfig[tab].cta}
+      </button>
+    </form>
+  );
+}
 
 export function Hero() {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Buy");
@@ -35,31 +90,13 @@ export function Hero() {
           </p>
         </div>
 
-        <div className="mt-10 max-w-4xl animate-rise rounded-3xl border border-forest-foreground/20 bg-forest-foreground/10 p-3 shadow-lift backdrop-blur-xl [animation-delay:150ms]">
+        <div className="mt-10 max-w-5xl animate-rise rounded-3xl border border-forest-foreground/20 bg-forest-foreground/10 p-3 shadow-lift backdrop-blur-xl [animation-delay:150ms]">
           <div className="mb-3 flex gap-1 px-1">
             {tabs.map((t) => (
               <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className={cn("rounded-full px-5 py-2 text-sm font-semibold transition-colors", tab === t ? "bg-background text-foreground" : "text-forest-foreground hover:bg-forest-foreground/10")}>{t}</button>
             ))}
           </div>
-          <form key={tab} onSubmit={(e) => { e.preventDefault(); const el = document.getElementById(tab === "Sell" ? "app" : "latest") ?? document.getElementById("latest"); el?.scrollIntoView({ behavior: "smooth" }); }} className="grid gap-2 rounded-2xl bg-background p-2 md:grid-cols-[1fr_1fr_1.4fr_auto]">
-            <label className="flex items-center gap-2 rounded-xl px-3 py-3 hover:bg-muted">
-              <LayoutGrid className="h-4 w-4 text-primary" />
-              <select className="w-full bg-transparent text-sm font-medium outline-none">
-                {tabConfig[tab].cats.map((c) => <option key={c}>{c}</option>)}
-              </select>
-            </label>
-            <label className="flex items-center gap-2 rounded-xl px-3 py-3 hover:bg-muted">
-              <MapPin className="h-4 w-4 text-primary" />
-              <input placeholder="Village or district" className="w-full bg-transparent text-sm outline-none" />
-            </label>
-            <label className="flex items-center gap-2 rounded-xl px-3 py-3 hover:bg-muted">
-              <Search className="h-4 w-4 text-primary" />
-              <input placeholder={tabConfig[tab].q} className="w-full bg-transparent text-sm outline-none" />
-            </label>
-            <button type="submit" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-forest">
-              <Search className="h-4 w-4" /> {tabConfig[tab].cta}
-            </button>
-          </form>
+          <SearchForm key={tab} tab={tab} />
         </div>
 
         <div className="mt-8 grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-4">
