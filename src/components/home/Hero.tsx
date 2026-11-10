@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Search, MapPin, LayoutGrid, ShieldCheck, Users, Store, Star, Layers, Globe, Building2, Home, Lock } from "lucide-react";
-import { categoryTree, locationTree } from "./filters";
+import { Search, MapPin, ShieldCheck, Users, Store, Star, Lock } from "lucide-react";
+import { CategoryFields, LocationFields, emptyLoc, type LocValue } from "@/components/market/ui";
 import { useLanguage } from "./LanguageProvider";
 import { useSession } from "@/lib/use-session";
 import heroAsset from "@/assets/kisanvault-hero-banner.jpg.asset.json";
@@ -20,74 +20,47 @@ const stats = [
   { icon: Star, value: "4.8", labelKey: "stats.rating" },
 ];
 
-function Field({ icon: Icon, label, value, onChange, options, placeholder, disabled }: { icon: typeof MapPin; label: string; value: string; onChange: (v: string) => void; options: string[]; placeholder: string; disabled?: boolean }) {
-  return (
-    <label className={cn("flex flex-col gap-0.5 rounded-xl border border-border/60 px-3 py-2 transition-colors hover:bg-muted", disabled && "opacity-50")}>
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
-      <span className="flex items-center gap-2">
-        <Icon className="h-4 w-4 shrink-0 text-primary" />
-        <select aria-label={label} disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} className="w-full min-w-0 bg-transparent text-sm font-medium outline-none disabled:cursor-not-allowed">
-          <option value="">{placeholder}</option>
-          {options.map((o) => <option key={o} value={o}>{o}</option>)}
-        </select>
-      </span>
-    </label>
-  );
-}
-
 function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
   const { t } = useLanguage();
   const { user } = useSession();
   const navigate = useNavigate();
   const [cat, setCat] = useState("");
   const [sub, setSub] = useState("");
-  const [country, setCountry] = useState("India");
-  const [state, setState] = useState("");
-  const [district, setDistrict] = useState("");
-  const [town, setTown] = useState("");
-  const [village, setVillage] = useState("");
-  const states = country ? locationTree[country] ?? {} : {};
-  const districts = state ? states[state] ?? {} : {};
-  const towns = district ? districts[district] ?? {} : {};
-  const villages = town ? towns[town] ?? [] : [];
+  const [q, setQ] = useState("");
+  const [loc, setLoc] = useState<LocValue>(emptyLoc);
   return (
     <form onSubmit={(e) => {
       e.preventDefault();
-      // Searching queries platform data — require a signed-in account first.
-      if (!user) {
-        navigate({ to: "/auth", search: { redirect: "/" } });
+      if (tab === "Sell") {
+        navigate({ to: "/post-ad" });
         return;
       }
-      const el = document.getElementById(tab === "Sell" ? "app" : "latest") ?? document.getElementById("latest");
-      el?.scrollIntoView({ behavior: "smooth" });
+      const search = {
+        type: tab === "Rent" ? ("rent" as const) : ("sale" as const),
+        cat: cat || undefined, sub: sub || undefined, q: q.trim() || undefined,
+        country: loc.country || undefined, state: loc.state || undefined, district: loc.district || undefined,
+        town: loc.town || undefined, village: loc.village || undefined,
+      };
+      navigate({ to: "/listings", search });
     }} className="grid gap-2 rounded-2xl bg-background p-2">
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr]">
-        <Field icon={LayoutGrid} label={t("search.category")} value={cat} onChange={(v) => { setCat(v); setSub(""); }} options={Object.keys(categoryTree)} placeholder={tabConfig[tab].cats[0]} />
-        <Field icon={Layers} label={t("search.subcategory")} value={sub} onChange={setSub} options={cat ? categoryTree[cat] ?? [] : []} placeholder={cat ? "All sub categories" : "Pick a category first"} disabled={!cat} />
-        <label className="flex flex-col gap-0.5 rounded-xl border border-border/60 px-3 py-2 hover:bg-muted sm:col-span-2 lg:col-span-1">
+        <CategoryFields bySlug cat={cat} sub={sub} onChange={(c, s2) => { setCat(c); setSub(s2); }} />
+        <label className="flex flex-col gap-0.5 rounded-xl border border-border px-3 py-2 hover:bg-muted sm:col-span-2 lg:col-span-1">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t("search.keyword")}</span>
           <span className="flex items-center gap-2">
             <Search className="h-4 w-4 shrink-0 text-primary" />
-            <input placeholder={tabConfig[tab].q} className="w-full bg-transparent text-sm outline-none" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={100} placeholder={tabConfig[tab].q} className="w-full bg-transparent text-sm outline-none" />
           </span>
         </label>
       </div>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-        <Field icon={Globe} label={t("search.country")} value={country} onChange={(v) => { setCountry(v); setState(""); setDistrict(""); setTown(""); setVillage(""); }} options={Object.keys(locationTree)} placeholder="Any country" />
-        <Field icon={MapPin} label={t("search.state")} value={state} onChange={(v) => { setState(v); setDistrict(""); setTown(""); setVillage(""); }} options={Object.keys(states)} placeholder="All states" disabled={!country} />
-        <Field icon={MapPin} label={t("search.district")} value={district} onChange={(v) => { setDistrict(v); setTown(""); setVillage(""); }} options={Object.keys(districts)} placeholder="All districts" disabled={!state} />
-        <Field icon={Building2} label={t("search.town")} value={town} onChange={(v) => { setTown(v); setVillage(""); }} options={Object.keys(towns)} placeholder="All towns" disabled={!district} />
-        <Field icon={Home} label={t("search.village")} value={village} onChange={setVillage} options={villages} placeholder="All villages" disabled={!town} />
-      </div>
+      {tab !== "Sell" && <LocationFields value={loc} onChange={setLoc} />}
       <button type="submit" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-forest">
-        {user ? <Search className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-        {user
-          ? tab === "Buy" ? t("search.cta") : tabConfig[tab].cta
-          : `Sign in to ${tab === "Buy" ? "search" : tab === "Rent" ? "find rentals" : "post a listing"}`}
+        {user || tab === "Sell" ? <Search className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+        {tab === "Buy" ? t("search.cta") : tabConfig[tab].cta}
       </button>
       {!user && (
         <p className="text-center text-xs text-muted-foreground">
-          You need a free KisanVault account to search listings and contact farmers.
+          You'll be asked to sign in with a free Kisan Vault account to see results.
         </p>
       )}
     </form>
