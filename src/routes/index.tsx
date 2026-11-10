@@ -1,21 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/home/Header";
 import { Hero } from "@/components/home/Hero";
-import { Categories, Listings } from "@/components/home/Listings";
+import { Categories, Listings, latestQuery, countsQuery } from "@/components/home/Listings";
 import { Promo, Ecosystem, HowItWorks, Testimonials, CtaBand } from "@/components/home/Sections";
 import { AppDownload, Footer } from "@/components/home/AppFooter";
 import { MotionFx } from "@/components/home/MotionFx";
-import { ComingSoonProvider } from "@/components/home/ComingSoon";
-import { LanguageProvider, languageQueryOptions } from "@/components/home/LanguageProvider";
+import { taxonomyQuery } from "@/lib/market/hooks";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(languageQueryOptions),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(taxonomyQuery),
+      context.queryClient.ensureQueryData(latestQuery),
+      context.queryClient.ensureQueryData(countsQuery),
+    ]),
   head: () => ({
     meta: [
-      { title: "KisanVault — Buy, Rent & Sell Everything for Your Farm" },
-      { name: "description", content: "India's farmer marketplace for tractors, land, crops and farm services. Connect directly with verified farmers near you." },
-      { property: "og:title", content: "KisanVault — Everything your farm needs" },
-      { property: "og:description", content: "Buy, rent and sell tractors, land, crops and services directly with verified farmers." },
+      { title: "Kisan Vault — Buy, Rent & Sell Everything for Your Farm" },
+      { name: "description", content: "India's farmer marketplace for tractors, land, crops and farm services. Connect directly with farmers near you." },
+      { property: "og:title", content: "Kisan Vault — Everything your farm needs" },
+      { property: "og:description", content: "Buy, rent and sell tractors, land, crops and services directly with farmers." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -26,10 +30,8 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <div className="min-h-screen bg-background font-sans">
-      <ComingSoonProvider>
-      <LanguageProvider>
       <MotionFx />
-      <Header />
+      <Header overlay />
       <main>
         <Hero />
         <Categories />
@@ -42,8 +44,6 @@ function Index() {
         <AppDownload />
       </main>
       <Footer />
-      </LanguageProvider>
-      </ComingSoonProvider>
     </div>
   );
 }

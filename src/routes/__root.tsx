@@ -13,6 +13,9 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
+import { Toaster } from "@/components/ui/sonner";
+import { ComingSoonProvider } from "@/components/home/ComingSoon";
+import { LanguageProvider, languageQueryOptions } from "@/components/home/LanguageProvider";
 
 function NotFoundComponent() {
   return (
@@ -75,6 +78,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: ({ context }) => context.queryClient.ensureQueryData(languageQueryOptions),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -125,14 +129,20 @@ function RootComponent() {
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
+      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
     return () => sub.subscription.unsubscribe();
-  }, [router]);
+  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <ComingSoonProvider>
+        <LanguageProvider>
+          <Outlet />
+          <Toaster richColors position="top-center" />
+        </LanguageProvider>
+      </ComingSoonProvider>
     </QueryClientProvider>
   );
 }
