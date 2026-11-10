@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { toCards, resolvePhotos, CARD_SELECT } from "./server-client";
+import { toCards, resolvePhotos, CARD_SELECT, type CardRow } from "./server-client";
 import { PAGE_SIZE, type ListingDetail } from "./shared";
 
 const uuid = z.string().uuid();
@@ -56,7 +56,7 @@ export const searchListings = createServerFn({ method: "POST" })
     q = q.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
     const { data: rows, count, error } = await q;
     if (error) throw new Error("Search failed. Please try again.");
-    return { items: await toCards(sb, rows ?? []), total: count ?? 0, page };
+    return { items: await toCards(sb, (rows ?? []) as unknown as CardRow[]), total: count ?? 0, page };
   });
 
 export const getMe = createServerFn({ method: "GET" })
@@ -125,7 +125,7 @@ export const getFavorites = createServerFn({ method: "GET" })
     const ids = (favs ?? []).map((f) => f.listing_id);
     if (!ids.length) return [];
     const { data: rows } = await sb.from("listings").select(CARD_SELECT).in("id", ids);
-    return toCards(sb, rows ?? []);
+    return toCards(sb, (rows ?? []) as unknown as CardRow[]);
   });
 
 // ---------- My listings ----------
@@ -134,7 +134,7 @@ export const getMyListings = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const sb = context.supabase;
     const { data: rows } = await sb.from("listings").select(CARD_SELECT + ",reject_reason").eq("user_id", context.userId).order("created_at", { ascending: false });
-    const cards = await toCards(sb, rows ?? []);
+    const cards = await toCards(sb, (rows ?? []) as unknown as CardRow[]);
     return cards.map((c, i) => ({ ...c, reject_reason: (rows?.[i] as { reject_reason?: string } | undefined)?.reject_reason ?? "" }));
   });
 

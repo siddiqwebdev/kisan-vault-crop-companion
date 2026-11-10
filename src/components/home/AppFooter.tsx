@@ -1,6 +1,7 @@
 import { Apple, Play, QrCode, Search, Tractor, Wheat, Map, Home, Mail, Phone, MapPin, Facebook, Instagram, Youtube, Twitter } from "lucide-react";
 import tractor from "@/assets/tractor.jpg";
 import wheat from "@/assets/wheat.jpg";
+import { Link } from "@tanstack/react-router";
 import { Logo } from "./Header";
 import { useComingSoon } from "./ComingSoon";
 import { LanguagePicker, useLanguage } from "./LanguageProvider";
@@ -52,9 +53,21 @@ export function AppDownload() {
   );
 }
 
-const cols = [
-  { headingKey: "footer.marketplace", items: ["Tractors", "Land & property", "Crops", "Services", "Equipment rental"] },
-  { headingKey: "footer.company", items: ["About us", "Careers", "Blog", "Safety tips", "Privacy policy"] },
+type FootLink = { label: string; to: "/listings" | "/services" | "/about" | "/how-it-works" | "/contact" | "/post-ad"; search?: { cat?: string; type?: "rent" } };
+const cols: { headingKey: string; items: FootLink[] }[] = [
+  { headingKey: "footer.marketplace", items: [
+    { label: "Tractors & equipment", to: "/listings", search: { cat: "equipment" } },
+    { label: "Land", to: "/listings", search: { cat: "land" } },
+    { label: "Crops", to: "/listings", search: { cat: "crops" } },
+    { label: "Services", to: "/services" },
+    { label: "Equipment rental", to: "/listings", search: { cat: "equipment", type: "rent" } },
+  ] },
+  { headingKey: "footer.company", items: [
+    { label: "About us", to: "/about" },
+    { label: "How it works", to: "/how-it-works" },
+    { label: "Post a free ad", to: "/post-ad" },
+    { label: "Contact us", to: "/contact" },
+  ] },
 ];
 
 export function Footer() {
@@ -75,7 +88,7 @@ export function Footer() {
         {cols.map(({ headingKey, items }) => (
           <div key={headingKey}>
             <h4 className="font-semibold">{t(headingKey)}</h4>
-            <ul className="mt-4 space-y-2.5 text-sm opacity-70">{items.map((i) => <li key={i}><a href="#" onClick={(e) => { e.preventDefault(); comingSoon(i); }} className="hover:text-leaf">{i}</a></li>)}</ul>
+            <ul className="mt-4 space-y-2.5 text-sm opacity-70">{items.map((i) => <li key={i.label}><Link to={i.to} search={i.search ?? {}} className="hover:text-leaf">{i.label}</Link></li>)}</ul>
           </div>
         ))}
         <div>

@@ -26,6 +26,43 @@ const look: Record<string, { icon: typeof Tractor; labelKey: string; image: stri
   livestock: { icon: Beef, labelKey: "cat.livestock", image: fieldBandImg },
 };
 
+export function Categories() {
+  const { t } = useLanguage();
+  const { data: tax } = useSuspenseQuery(taxonomyQuery);
+  const { data: counts } = useSuspenseQuery(countsQuery);
+  return (
+    <section id="categories" className="mx-auto max-w-7xl px-5 py-20">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-widest text-leaf">{t("cat.eyebrow")}</p>
+          <h2 className="mt-1 font-display text-4xl font-semibold">{t("cat.heading")}</h2>
+        </div>
+        <Link to="/listings" className="flex items-center gap-1 text-sm font-semibold text-primary transition-all hover:gap-2">{t("list.viewall")} <ArrowRight className="h-4 w-4" /></Link>
+      </div>
+      <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+        {tax.categories.map((c) => {
+          const lk = look[c.slug];
+          const Icon = lk?.icon ?? Wrench;
+          const tr = lk ? t(lk.labelKey) : "";
+          const label = !tr || tr === lk?.labelKey ? c.name : tr;
+          return (
+            <Link key={c.id} to="/listings" search={{ cat: c.slug }} className="group relative block aspect-[3/4] overflow-hidden rounded-3xl shadow-soft transition-all duration-500 hover:-translate-y-1.5 hover:shadow-lift">
+              <img src={lk?.image ?? fieldBandImg} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+              <div className="absolute inset-0 bg-gradient-to-t from-forest via-forest/40 to-transparent" />
+              <span className="absolute left-4 top-4 grid h-10 w-10 place-items-center rounded-2xl bg-background/25 text-primary-foreground backdrop-blur-md"><Icon className="h-5 w-5" /></span>
+              <ArrowUpRight className="absolute right-4 top-4 h-5 w-5 text-primary-foreground opacity-0 transition-all group-hover:opacity-100" />
+              <div className="absolute inset-x-4 bottom-4 text-primary-foreground">
+                <div className="font-display text-lg font-semibold leading-tight">{label}</div>
+                <div className="mt-0.5 text-xs opacity-80">{counts[c.id] ?? 0} ads</div>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 const tabs = [
   { key: "list.all", en: "All", type: undefined },
   { key: "nav.buy", en: "For sale", type: "sale" },
