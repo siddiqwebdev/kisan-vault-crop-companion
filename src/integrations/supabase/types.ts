@@ -14,7 +14,62 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      languages: {
+        Row: {
+          code: string
+          id: string
+          is_active: boolean
+          name_english: string
+          name_native: string
+          sort_order: number
+        }
+        Insert: {
+          code: string
+          id?: string
+          is_active?: boolean
+          name_english: string
+          name_native: string
+          sort_order?: number
+        }
+        Update: {
+          code?: string
+          id?: string
+          is_active?: boolean
+          name_english?: string
+          name_native?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      translations: {
+        Row: {
+          id: string
+          key: string
+          language_code: string
+          value: string
+        }
+        Insert: {
+          id?: string
+          key: string
+          language_code: string
+          value: string
+        }
+        Update: {
+          id?: string
+          key?: string
+          language_code?: string
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "translations_language_code_fkey"
+            columns: ["language_code"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
