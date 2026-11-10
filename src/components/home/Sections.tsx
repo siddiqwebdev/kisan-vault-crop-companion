@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, ShoppingBasket, Tractor, Wrench, Map, Landmark, GraduationCap, Timer, Camera, MessagesSquare, Handshake, Star, ChevronLeft, ChevronRight, Quote } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ShoppingBasket, Tractor, Wrench, Map, Landmark, GraduationCap, Timer, Camera, MessagesSquare, Handshake, Play, ChevronLeft, ChevronRight } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { getTestimonialVideos } from "./language.functions";
 import jcb from "@/assets/jcb.png";
 import field from "@/assets/field-band.jpg";
 import { testimonials } from "./data";
@@ -117,13 +119,20 @@ export function HowItWorks() {
 
 export function Testimonials() {
   const { t } = useLanguage();
+  const { data: videos = [] } = useQuery({
+    queryKey: ["testimonial-videos"],
+    queryFn: () => getTestimonialVideos(),
+    staleTime: 5 * 60 * 1000,
+  });
   const [i, setI] = useState(0);
-  const n = testimonials.length;
-  useEffect(() => {
-    const t = setInterval(() => setI((x) => (x + 1) % n), 6000);
-    return () => clearInterval(t);
-  }, [n]);
-  const visible = [0, 1, 2].map((k) => testimonials[(i + k) % n]!);
+  const [playing, setPlaying] = useState<string | null>(null);
+  const n = videos.length;
+  if (n === 0) return null;
+  const visible = [0, 1, 2].map((k) => videos[(i + k) % n]!);
+  const go = (next: number) => {
+    setPlaying(null);
+    setI(((next % n) + n) % n);
+  };
   return (
     <section className="bg-secondary py-24">
       <div className="mx-auto max-w-7xl px-5">
@@ -133,31 +142,52 @@ export function Testimonials() {
             <h2 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">{t("testi.heading")}</h2>
           </div>
           <div className="flex gap-2">
-            <button aria-label="Previous" onClick={() => setI((x) => (x - 1 + n) % n)} className="grid h-11 w-11 place-items-center rounded-full border border-primary text-primary hover:bg-primary hover:text-primary-foreground"><ChevronLeft className="h-5 w-5" /></button>
-            <button aria-label="Next" onClick={() => setI((x) => (x + 1) % n)} className="grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground hover:bg-forest"><ChevronRight className="h-5 w-5" /></button>
+            <button aria-label="Previous" onClick={() => go(i - 1)} className="grid h-11 w-11 place-items-center rounded-full border border-primary text-primary hover:bg-primary hover:text-primary-foreground"><ChevronLeft className="h-5 w-5" /></button>
+            <button aria-label="Next" onClick={() => go(i + 1)} className="grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground hover:bg-forest"><ChevronRight className="h-5 w-5" /></button>
           </div>
         </div>
         <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {visible.map((t, k) => (
-            <figure key={t.name} className={cn("flex flex-col justify-between rounded-3xl p-8 transition-all duration-500", k === 1 ? "bg-primary text-primary-foreground shadow-lift md:-translate-y-4" : "bg-card", k > 0 && "hidden md:flex", k === 0 && "flex")}>
-              <div>
-                <Quote className={cn("h-8 w-8", k === 1 ? "text-accent" : "text-leaf")} />
-                <div className="mt-4 flex gap-0.5">{Array.from({ length: 5 }).map((_, s) => <Star key={s} className="h-4 w-4 fill-accent text-accent" />)}</div>
-                <blockquote className="mt-4 text-lg leading-relaxed">"{t.quote}"</blockquote>
+          {visible.map((v, k) => (
+            <figure key={v.id} className={cn("overflow-hidden rounded-3xl bg-card shadow-soft transition-all duration-500", k === 1 && "shadow-lift md:-translate-y-4", k > 0 && "hidden md:block", k === 0 && "block")}>
+              <div className="relative aspect-video bg-forest">
+                {playing === v.id ? (
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${v.youtube_id}?autoplay=1&rel=0`}
+                    title={v.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="absolute inset-0 h-full w-full"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={`Play video: ${v.title}`}
+                    onClick={() => setPlaying(v.id)}
+                    className="group absolute inset-0 h-full w-full"
+                  >
+                    <img
+                      src={`https://i.ytimg.com/vi/${v.youtube_id}/hqdefault.jpg`}
+                      alt={v.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute inset-0 bg-forest/30 transition-colors group-hover:bg-forest/20" />
+                    <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-accent-foreground shadow-lift transition-transform group-hover:scale-110">
+                      <Play className="ml-1 h-7 w-7 fill-current" />
+                    </span>
+                  </button>
+                )}
               </div>
-              <figcaption className="mt-8 flex items-center gap-3">
-                <span className={cn("grid h-12 w-12 place-items-center rounded-full font-bold", k === 1 ? "bg-accent text-accent-foreground" : "bg-secondary text-primary")}>{t.initials}</span>
-                <div>
-                  <div className="font-semibold">{t.name}</div>
-                  <div className={cn("text-sm", k === 1 ? "opacity-75" : "text-muted-foreground")}>{t.crop} · {t.place}</div>
-                </div>
+              <figcaption className="p-5">
+                <div className="font-semibold">{v.speaker_name}</div>
+                <div className="text-sm text-muted-foreground">{v.speaker_role}</div>
               </figcaption>
             </figure>
           ))}
         </div>
         <div className="mt-8 flex justify-center gap-2">
-          {testimonials.map((_, d) => (
-            <button key={d} aria-label={`Go to story ${d + 1}`} onClick={() => setI(d)} className={cn("h-2 rounded-full transition-all", d === i ? "w-8 bg-primary" : "w-2 bg-primary/30")} />
+          {videos.map((v, d) => (
+            <button key={v.id} aria-label={`Go to story ${d + 1}`} onClick={() => go(d)} className={cn("h-2 rounded-full transition-all", d === i ? "w-8 bg-primary" : "w-2 bg-primary/30")} />
           ))}
         </div>
       </div>
