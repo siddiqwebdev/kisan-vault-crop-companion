@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Homepage sections live in src/components/home/ with sample data in data.ts; no backend yet, so the homepage stays static and fast to iterate.
+- Homepage sections live in src/components/home/ with sample data in data.ts; language and testimonial data come from the Supabase backend (see language.functions.ts).
 - The Kisan Vault logo is the trademark vector in src/components/home/BrandMark.tsx (interlocking green house outlines) plus live "KISAN VAULT™ / IT’S OURS" text in Logo; keep it vector for HD and as the site icon instead of raster logo art.
 - Marketplace server logic lives in src/lib/market/*.functions.ts (public / user / admin); signed-in pages go under src/routes/_authenticated/. Why: keeps public reads, user-auth calls and admin checks separate.
 - Admin functions must verify has_role server-side in every handler; never trust the UI's Admin link. Why: server functions are directly callable.
