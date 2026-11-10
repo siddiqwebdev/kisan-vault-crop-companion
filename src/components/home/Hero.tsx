@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Search, MapPin, LayoutGrid, ShieldCheck, Users, Store, Star, Layers, Globe, Building2, Home } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { Search, MapPin, LayoutGrid, ShieldCheck, Users, Store, Star, Layers, Globe, Building2, Home, Lock } from "lucide-react";
 import { categoryTree, locationTree } from "./filters";
 import { useLanguage } from "./LanguageProvider";
+import { useSession } from "@/lib/use-session";
 import hero from "@/assets/hero-farm.jpg";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +37,8 @@ function Field({ icon: Icon, label, value, onChange, options, placeholder, disab
 
 function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
   const { t } = useLanguage();
+  const { user } = useSession();
+  const navigate = useNavigate();
   const [cat, setCat] = useState("");
   const [sub, setSub] = useState("");
   const [country, setCountry] = useState("India");
@@ -47,7 +51,16 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
   const towns = district ? districts[district] ?? {} : {};
   const villages = town ? towns[town] ?? [] : [];
   return (
-    <form onSubmit={(e) => { e.preventDefault(); const el = document.getElementById(tab === "Sell" ? "app" : "latest") ?? document.getElementById("latest"); el?.scrollIntoView({ behavior: "smooth" }); }} className="grid gap-2 rounded-2xl bg-background p-2">
+    <form onSubmit={(e) => {
+      e.preventDefault();
+      // Searching queries platform data — require a signed-in account first.
+      if (!user) {
+        navigate({ to: "/auth", search: { redirect: "/" } });
+        return;
+      }
+      const el = document.getElementById(tab === "Sell" ? "app" : "latest") ?? document.getElementById("latest");
+      el?.scrollIntoView({ behavior: "smooth" });
+    }} className="grid gap-2 rounded-2xl bg-background p-2">
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr]">
         <Field icon={LayoutGrid} label={t("search.category")} value={cat} onChange={(v) => { setCat(v); setSub(""); }} options={Object.keys(categoryTree)} placeholder={tabConfig[tab].cats[0]} />
         <Field icon={Layers} label={t("search.subcategory")} value={sub} onChange={setSub} options={cat ? categoryTree[cat] ?? [] : []} placeholder={cat ? "All sub categories" : "Pick a category first"} disabled={!cat} />
@@ -67,8 +80,16 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
         <Field icon={Home} label={t("search.village")} value={village} onChange={setVillage} options={villages} placeholder="All villages" disabled={!town} />
       </div>
       <button type="submit" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-forest">
-        <Search className="h-4 w-4" /> {tab === "Buy" ? t("search.cta") : tabConfig[tab].cta}
+        {user ? <Search className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+        {user
+          ? tab === "Buy" ? t("search.cta") : tabConfig[tab].cta
+          : `Sign in to ${tab === "Buy" ? "search" : tab === "Rent" ? "find rentals" : "post a listing"}`}
       </button>
+      {!user && (
+        <p className="text-center text-xs text-muted-foreground">
+          You need a free KisanVault account to search listings and contact farmers.
+        </p>
+      )}
     </form>
   );
 }
