@@ -20,7 +20,7 @@ export function Promo() {
           <span className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-3 py-1 text-xs font-semibold backdrop-blur"><Timer className="h-3.5 w-3.5" /> {t("promo.ends")}</span>
           <h2 className="mt-4 font-display text-4xl font-semibold sm:text-5xl">{t("promo.title")}</h2>
           <p className="mt-3 text-lg opacity-90">{t("promo.desc")}</p>
-          <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("JCB Monsoon Offer"); }} className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition-transform hover:scale-105">{t("promo.claim")} <ArrowRight className="h-4 w-4" /></a>
+          <Link to="/listings" search={{ type: "rent", cat: "equipment" }} className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition-transform hover:scale-105">{t("promo.claim")} <ArrowRight className="h-4 w-4" /></Link>
         </div>
         <img src={jcb} alt="Yellow JCB backhoe loader" loading="lazy" width={1024} height={1024} className="pointer-events-none absolute -bottom-10 -right-10 w-72 opacity-40 sm:w-[26rem] sm:opacity-100" />
       </div>
@@ -205,7 +205,7 @@ export function CtaBand() {
         <h2 className="font-display text-4xl font-semibold sm:text-6xl">{t("cta.heading")}</h2>
         <p className="mx-auto mt-4 max-w-xl text-lg opacity-90">{t("cta.sub")}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("Post a listing"); }} className="rounded-full bg-accent px-7 py-3.5 font-semibold text-accent-foreground transition-transform hover:scale-105">{t("cta.post")}</a>
+          <Link to="/post-ad" className="rounded-full bg-accent px-7 py-3.5 font-semibold text-accent-foreground transition-transform hover:scale-105">{t("cta.post")}</Link>
           <a href="#latest" className="rounded-full border border-forest-foreground/50 px-7 py-3.5 font-semibold backdrop-blur hover:bg-forest-foreground/10">{t("eco.explore")}</a>
         </div>
       </div>
