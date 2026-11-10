@@ -36,6 +36,13 @@
       "when": 1794309391888,
       "tag": "0004_marketplace_core",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794310373326,
+      "tag": "0005_newsletter_subscribers",
+      "breakpoints": true
     }
   ]
 }
