@@ -1,6 +1,4 @@
-import { Apple, Play, QrCode, Search, Tractor, Wheat, Map, Home, Mail, Phone, MapPin, Facebook, Instagram, Youtube, Twitter } from "lucide-react";
-import tractor from "@/assets/tractor.jpg";
-import wheat from "@/assets/wheat.jpg";
+import { Mail, Phone, MapPin, Facebook, Instagram, Youtube, Twitter } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Logo } from "./Header";
 import { useState } from "react";
