@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, ArrowUpRight, ShoppingBasket, Tractor, Wrench, Map, Landmark, GraduationCap, Timer, Camera, MessagesSquare, Handshake, Play, ChevronLeft, ChevronRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getTestimonialVideos } from "./language.functions";
 import jcb from "@/assets/jcb.png";
 import field from "@/assets/field-band.jpg";
-import { testimonials } from "./data";
 import { cn } from "@/lib/utils";
 import wheat from "@/assets/wheat.jpg";
 import { Button } from "@/components/ui/button";
