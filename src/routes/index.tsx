@@ -6,8 +6,10 @@ import { Promo, Ecosystem, HowItWorks, Testimonials, CtaBand } from "@/component
 import { AppDownload, Footer } from "@/components/home/AppFooter";
 import { MotionFx } from "@/components/home/MotionFx";
 import { ComingSoonProvider } from "@/components/home/ComingSoon";
+import { LanguageProvider, languageQueryOptions } from "@/components/home/LanguageProvider";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(languageQueryOptions),
   head: () => ({
     meta: [
       { title: "KisanVault — Buy, Rent & Sell Everything for Your Farm" },
@@ -25,6 +27,7 @@ function Index() {
   return (
     <div className="min-h-screen bg-background font-sans">
       <ComingSoonProvider>
+      <LanguageProvider>
       <MotionFx />
       <Header />
       <main>
@@ -39,6 +42,7 @@ function Index() {
         <AppDownload />
       </main>
       <Footer />
+      </LanguageProvider>
       </ComingSoonProvider>
     </div>
   );
