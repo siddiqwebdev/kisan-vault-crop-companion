@@ -9,30 +9,6 @@ import { subscribeNewsletter } from "@/lib/market/public.functions";
 import { SOCIAL_LINKS } from "@/lib/site";
 import { LanguagePicker, useLanguage } from "./LanguageProvider";
 
-function PhoneMock() {
-  return (
-    <div className="relative mx-auto w-64 animate-float rounded-[2.5rem] border-[10px] border-forest bg-background p-3 shadow-lift">
-      <div className="mx-auto mb-3 h-5 w-24 rounded-full bg-forest" />
-      <div className="rounded-2xl bg-primary p-3 text-primary-foreground">
-        <div className="font-display text-sm font-semibold">Namaste, Ramesh 👋</div>
-        <div className="mt-2 flex items-center gap-2 rounded-lg bg-background px-2 py-1.5 text-[10px] text-muted-foreground"><Search className="h-3 w-3" /> Search tractors, crops…</div>
-      </div>
-      <div className="mt-3 grid grid-cols-4 gap-1.5">
-        {[Tractor, Wheat, Map, Home].map((I, k) => (
-          <span key={k} className="grid aspect-square place-items-center rounded-xl bg-secondary text-primary"><I className="h-4 w-4" /></span>
-        ))}
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        {[tractor, wheat].map((src, k) => (
-          <div key={k} className="overflow-hidden rounded-xl border border-border">
-            <img src={src} alt="" loading="lazy" width={944} height={704} className="aspect-square w-full object-cover" />
-            <div className="p-1.5 text-[10px] font-bold text-primary">{k ? "₹2,650/q" : "₹2,800/day"}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 
 type FootLink = { label: string; to: "/listings" | "/services" | "/about" | "/how-it-works" | "/contact" | "/post-ad"; search?: { cat?: string; type?: "rent" } };
