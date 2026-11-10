@@ -1,4 +1,4 @@
-import { Apple, Play, QrCode, Search, Tractor, Wheat, Map, Home, Mail, Phone, MapPin, Facebook, Instagram, Youtube, Twitter, Globe } from "lucide-react";
+import { Apple, Play, QrCode, Search, Tractor, Wheat, Map, Home, Mail, Phone, MapPin, Facebook, Instagram, Youtube, Twitter } from "lucide-react";
 import tractor from "@/assets/tractor.jpg";
 import wheat from "@/assets/wheat.jpg";
 import { Logo } from "./Header";
