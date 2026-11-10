@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/post-ad")({
 });
 
 const steps = ["What", "Details", "Location", "Photos & contact"] as const;
-type Photo = { path: string; url: string };
+type Photo = { path: string; url?: string | undefined };
 
 function PostAd() {
   const { edit } = Route.useSearch();
@@ -100,7 +100,7 @@ function PostAd() {
     setSaving(true);
     try {
       const specObj = Object.fromEntries(specs.filter((s) => s.k.trim() && s.v.trim()).map((s) => [s.k.trim(), s.v.trim()]));
-      const r = await saveListing({
+      await saveListing({
         data: {
           id: edit, listing_type: type, category_id: cat, subcategory_id: sub || null,
           title, description, price: Number(price), price_unit: unit as "",
@@ -112,7 +112,6 @@ function PostAd() {
       await qc.invalidateQueries({ queryKey: ["my-listings"] });
       toast.success(edit ? "Ad updated and sent for review" : "Ad submitted! It will go live after a quick review.");
       navigate({ to: "/dashboard", search: { tab: "ads" } });
-      return r;
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not save your ad");
     } finally { setSaving(false); }

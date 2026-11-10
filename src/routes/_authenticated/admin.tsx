@@ -172,7 +172,7 @@ function Locations() {
                 </li>
               ))}
             </ul>
-            <div className="mt-2"><AddRow placeholder={`Add ${lvl}`} onAdd={async (name) => { await adminAddLocation({ data: { name, level: lvl, parentId: parent ?? undefined } }); refresh(); }} /></div>
+            <div className="mt-2"><AddRow placeholder={`Add ${lvl}`} onAdd={async (name) => { await adminAddLocation({ data: { name, level: lvl, ...(parent ? { parentId: parent } : {}) } }); refresh(); }} /></div>
           </div>
         );
       })}

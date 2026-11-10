@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { toCards, CARD_SELECT } from "./server-client";
+import { toCards, CARD_SELECT, type CardRow } from "./server-client";
 
 type Ctx = { supabase: import("@supabase/supabase-js").SupabaseClient<import("@/integrations/supabase/types").Database>; userId: string };
 
@@ -17,7 +17,7 @@ export const adminListings = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { data: rows } = await context.supabase.from("listings").select(CARD_SELECT + ",contact_name,description").eq("status", data.status).order("created_at", { ascending: false }).limit(100);
-    const cards = await toCards(context.supabase, rows ?? []);
+    const cards = await toCards(context.supabase, (rows ?? []) as unknown as CardRow[]);
     return cards.map((c, i) => {
       const r = rows?.[i] as { contact_name?: string; description?: string } | undefined;
       return { ...c, contact_name: r?.contact_name ?? "", description: r?.description ?? "" };

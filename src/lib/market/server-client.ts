@@ -34,7 +34,7 @@ export async function resolvePhotos(client: SupabaseClient<Database>, paths: str
 export const CARD_SELECT =
   "id,title,listing_type,price,price_unit,location_label,category_id,subcategory_id,status,created_at,listing_images(path,sort_order)";
 
-type CardRow = {
+export type CardRow = {
   id: string; title: string; listing_type: string; price: number; price_unit: string; location_label: string;
   category_id: string; subcategory_id: string | null; status: string; created_at: string;
   listing_images: { path: string; sort_order: number }[] | null;
@@ -55,6 +55,6 @@ export async function toCards(client: SupabaseClient<Database>, rows: CardRow[])
     subcategory_id: r.subcategory_id,
     status: r.status as "pending" | "approved" | "rejected" | "sold",
     created_at: r.created_at,
-    image: map.get(firsts[i]) || null,
+    image: (firsts[i] && map.get(firsts[i])) || null,
   }));
 }

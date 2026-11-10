@@ -124,7 +124,7 @@ function Messages() {
   );
 }
 
-function Thread({ id, listingId }: { id: string; listingId?: string }) {
+function Thread({ id, listingId }: { id: string; listingId?: string | undefined }) {
   const qc = useQueryClient();
   const [body, setBody] = useState("");
   const end = useRef<HTMLDivElement>(null);
