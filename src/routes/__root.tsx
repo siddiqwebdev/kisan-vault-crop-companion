@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { LanguageProvider, languageQueryOptions } from "@/components/home/LanguageProvider";
+import { RouteLoader } from "@/components/home/RouteLoader";
 
 function NotFoundComponent() {
   return (
@@ -138,6 +139,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <LanguageProvider>
           <Outlet />
+          <RouteLoader />
           <Toaster richColors position="top-center" />
         </LanguageProvider>
     </QueryClientProvider>
