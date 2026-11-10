@@ -3,7 +3,7 @@ import { Header } from "@/components/home/Header";
 import { Hero } from "@/components/home/Hero";
 import { Categories, Listings, latestQuery, countsQuery } from "@/components/home/Listings";
 import { Promo, Ecosystem, HowItWorks, Testimonials, CtaBand } from "@/components/home/Sections";
-import { AppDownload, Footer } from "@/components/home/AppFooter";
+import { Footer } from "@/components/home/AppFooter";
 import { MotionFx } from "@/components/home/MotionFx";
 import { taxonomyQuery } from "@/lib/market/hooks";
 
@@ -41,7 +41,6 @@ function Index() {
         <HowItWorks />
         <Testimonials />
         <CtaBand />
-        <AppDownload />
       </main>
       <Footer />
     </div>

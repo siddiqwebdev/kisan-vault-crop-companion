@@ -14,7 +14,6 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
-import { ComingSoonProvider } from "@/components/home/ComingSoon";
 import { LanguageProvider, languageQueryOptions } from "@/components/home/LanguageProvider";
 
 function NotFoundComponent() {
@@ -137,12 +136,10 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <ComingSoonProvider>
         <LanguageProvider>
           <Outlet />
           <Toaster richColors position="top-center" />
         </LanguageProvider>
-      </ComingSoonProvider>
     </QueryClientProvider>
   );
 }
