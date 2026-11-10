@@ -1,26 +1,15 @@
-import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { BrandMark } from "./BrandMark";
 
 /**
  * Site-wide loading indicator: whenever a route navigation or loader is
  * pending, the KisanVault trademark pulses in the center of the screen.
- * A small delay avoids flashing on instant navigations.
+ * The fade-in softens the flash on very fast navigations.
  */
 export function RouteLoader() {
   const isLoading = useRouterState({ select: (s) => s.isLoading });
-  const [visible, setVisible] = useState(false);
 
-  useEffect(() => {
-    if (!isLoading) {
-      setVisible(false);
-      return;
-    }
-    const t = window.setTimeout(() => setVisible(true), 120);
-    return () => window.clearTimeout(t);
-  }, [isLoading]);
-
-  if (!visible) return null;
+  if (!isLoading) return null;
 
   return (
     <div
