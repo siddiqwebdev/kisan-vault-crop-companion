@@ -20,10 +20,13 @@ const links = [
 
 export function Logo({ light }: { light?: boolean }) {
   return (
-    <a href="/" className="flex items-center gap-2.5">
-      <BrandMark className="h-9 w-9 shrink-0" />
-      <span className={cn("font-display text-xl font-bold tracking-tight", light ? "text-forest-foreground" : "text-foreground")}>
-        Kisan<span className="text-brand-green">Vault</span>
+    <a href="/" aria-label="Kisan Vault home" className="flex items-center gap-2.5">
+      <BrandMark className="h-10 w-12 shrink-0" />
+      <span className={cn("flex flex-col leading-none", light ? "text-forest-foreground" : "text-foreground")}>
+        <span className="font-display text-lg font-extrabold tracking-wide">
+          KISAN VAULT<sup className="ml-0.5 text-[0.5em] font-bold">™</sup>
+        </span>
+        <span className="mt-1 text-[0.62rem] font-semibold tracking-[0.42em]">IT’S OURS</span>
       </span>
     </a>
   );
