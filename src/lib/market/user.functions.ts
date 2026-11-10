@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { toCards, resolvePhotos, CARD_SELECT } from "./server-client";
+import { toCards, resolvePhotos, CARD_SELECT, type CardRow } from "./server-client";
 import { PAGE_SIZE, type ListingDetail } from "./shared";
 
 const uuid = z.string().uuid();
