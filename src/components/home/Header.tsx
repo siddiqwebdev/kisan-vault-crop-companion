@@ -3,8 +3,16 @@ import { Menu, MapPin, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useComingSoon } from "./ComingSoon";
 import { BrandMark } from "./BrandMark";
+import { LanguagePicker, useLanguage } from "./LanguageProvider";
 
-const links = ["Buy", "Rent", "Sell", "Services", "About", "Contact"];
+const links = [
+  { key: "nav.buy", en: "Buy" },
+  { key: "nav.rent", en: "Rent" },
+  { key: "nav.sell", en: "Sell" },
+  { key: "nav.services", en: "Services" },
+  { key: "nav.about", en: "About" },
+  { key: "nav.contact", en: "Contact" },
+];
 
 export function Logo({ light }: { light?: boolean }) {
   return (
@@ -21,6 +29,7 @@ export function Header() {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   const { open: comingSoon } = useComingSoon();
+  const { t } = useLanguage();
   useEffect(() => {
     const on = () => setSolid(window.scrollY > 40);
     on();
@@ -40,12 +49,13 @@ export function Header() {
         </div>
         <nav className="hidden items-center gap-7 lg:flex">
           {links.map((l) => (
-            <a key={l} href="#" onClick={(e) => { e.preventDefault(); comingSoon(`${l} page`); }} className={cn("text-sm font-medium transition-colors hover:text-leaf", light ? "text-forest-foreground/90" : "text-foreground/80")}>{l}</a>
+            <a key={l.key} href="#" onClick={(e) => { e.preventDefault(); comingSoon(`${l.en} page`); }} className={cn("text-sm font-medium transition-colors hover:text-leaf", light ? "text-forest-foreground/90" : "text-foreground/80")}>{t(l.key)}</a>
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("Sign in"); }} className={cn("hidden text-sm font-semibold sm:block", light ? "text-forest-foreground" : "text-foreground")}>Sign in</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("Post free ad"); }} className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-transform hover:scale-105">Post free ad</a>
+          <LanguagePicker light={light} className="hidden md:block" />
+          <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("Sign in"); }} className={cn("hidden text-sm font-semibold sm:block", light ? "text-forest-foreground" : "text-foreground")}>{t("header.signin")}</a>
+          <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("Post free ad"); }} className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-transform hover:scale-105">{t("header.postad")}</a>
           <button aria-label="Open menu" onClick={() => setOpen(true)} className={cn("lg:hidden", light ? "text-forest-foreground" : "text-foreground")}>
             <Menu className="h-6 w-6" />
           </button>
@@ -60,9 +70,12 @@ export function Header() {
         </div>
         <nav className="mt-10 flex flex-col gap-6">
           {links.map((l) => (
-            <a key={l} href="#" onClick={(e) => { e.preventDefault(); setOpen(false); comingSoon(`${l} page`); }} className="font-display text-3xl text-forest-foreground">{l}</a>
+            <a key={l.key} href="#" onClick={(e) => { e.preventDefault(); setOpen(false); comingSoon(`${l.en} page`); }} className="font-display text-3xl text-forest-foreground">{t(l.key)}</a>
           ))}
         </nav>
+        <div className="mt-10">
+          <LanguagePicker light />
+        </div>
       </div>
     )}
     </>
