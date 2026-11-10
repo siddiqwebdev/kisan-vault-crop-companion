@@ -149,3 +149,20 @@ export const adminDeleteMessage = createServerFn({ method: "POST" })
     await context.supabase.from("contact_messages").delete().eq("id", data.id);
     return { ok: true };
   });
+
+export const adminSubscribers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data } = await context.supabase.from("newsletter_subscribers").select("id,email,created_at").order("created_at", { ascending: false }).limit(1000);
+    return data ?? [];
+  });
+
+export const adminDeleteSubscriber = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    await context.supabase.from("newsletter_subscribers").delete().eq("id", data.id);
+    return { ok: true };
+  });

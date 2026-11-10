@@ -10,12 +10,12 @@ import { getMe } from "@/lib/market/user.functions";
 import { getTaxonomy } from "@/lib/market/public.functions";
 import {
   adminListings, setListingStatus, adminOverview, adminAddCategory, adminDeleteCategory,
-  adminAddLocation, adminDeleteLocation, adminToggleLanguage, adminAddVideo, adminDeleteVideo, adminDeleteMessage,
+  adminAddLocation, adminDeleteLocation, adminToggleLanguage, adminAddVideo, adminDeleteVideo, adminDeleteMessage, adminSubscribers, adminDeleteSubscriber,
 } from "@/lib/market/admin.functions";
 import { formatPrice, timeAgo } from "@/lib/market/shared";
 import { cn } from "@/lib/utils";
 
-const sections = ["ads", "categories", "locations", "languages", "videos", "messages"] as const;
+const sections = ["ads", "categories", "locations", "languages", "videos", "messages", "subscribers"] as const;
 
 export const Route = createFileRoute("/_authenticated/admin")({
   validateSearch: zodValidator(z.object({ s: z.enum(sections).catch("ads").default("ads") })),
@@ -59,6 +59,7 @@ function Admin() {
           {s === "languages" && <Languages />}
           {s === "videos" && <Videos />}
           {s === "messages" && <ContactMessages />}
+          {s === "subscribers" && <Subscribers />}
         </div>
       </div>
     </PageShell>
@@ -253,5 +254,25 @@ function ContactMessages() {
         </li>
       ))}
     </ul>
+  );
+}
+
+function Subscribers() {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["admin-subscribers"], queryFn: () => adminSubscribers() });
+  if (q.isLoading) return <Loader2 className="mx-auto h-6 w-6 animate-spin" />;
+  if (!q.data?.length) return <EmptyState title="No subscribers yet" />;
+  return (
+    <div>
+      <p className="mb-3 text-sm text-muted-foreground">{q.data.length} subscribers</p>
+      <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
+        {q.data.map((x) => (
+          <li key={x.id} className="flex items-center justify-between px-4 py-3 text-sm">
+            <span>{x.email}</span>
+            <span className="flex items-center gap-3 text-xs text-muted-foreground">{timeAgo(x.created_at)}<DelBtn onDel={async () => { await adminDeleteSubscriber({ data: { id: x.id } }); qc.invalidateQueries({ queryKey: ["admin-subscribers"] }); }} /></span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -105,3 +105,11 @@ export const sendContactMessage = createServerFn({ method: "POST" })
     if (error) throw new Error("Could not send your message. Please try again.");
     return { ok: true };
   });
+
+export const subscribeNewsletter = createServerFn({ method: "POST" })
+  .inputValidator((d: { email: string }) => ({ email: z.string().trim().toLowerCase().email().max(255).parse(d.email) }))
+  .handler(async ({ data }) => {
+    const { error } = await publicClient().from("newsletter_subscribers").insert(data);
+    if (error && error.code !== "23505") throw new Error("Could not subscribe. Please try again.");
+    return { ok: true };
+  });
