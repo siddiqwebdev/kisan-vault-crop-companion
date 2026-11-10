@@ -7,7 +7,7 @@ import field from "@/assets/field-band.jpg";
 import { cn } from "@/lib/utils";
 import wheat from "@/assets/wheat.jpg";
 import { Button } from "@/components/ui/button";
-import { useComingSoon } from "./ComingSoon";
+import { Link } from "@tanstack/react-router";
 import { useLanguage } from "./LanguageProvider";
 
 export function Promo() {
@@ -194,6 +194,7 @@ export function Testimonials() {
 }
 
 export function CtaBand() {
+  const { t } = useLanguage();
   return (
     <section className="relative isolate overflow-hidden py-28">
       <img src={field} alt="Farmers walking through green paddy fields at sunset" loading="lazy" width={1920} height={800} className="absolute inset-0 -z-20 h-full w-full object-cover" />
