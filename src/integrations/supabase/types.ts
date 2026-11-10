@@ -41,6 +41,36 @@ export type Database = {
         }
         Relationships: []
       }
+      testimonial_videos: {
+        Row: {
+          id: string
+          is_active: boolean
+          sort_order: number
+          speaker_name: string
+          speaker_role: string
+          title: string
+          youtube_id: string
+        }
+        Insert: {
+          id?: string
+          is_active?: boolean
+          sort_order?: number
+          speaker_name: string
+          speaker_role?: string
+          title: string
+          youtube_id: string
+        }
+        Update: {
+          id?: string
+          is_active?: boolean
+          sort_order?: number
+          speaker_name?: string
+          speaker_role?: string
+          title?: string
+          youtube_id?: string
+        }
+        Relationships: []
+      }
       translations: {
         Row: {
           id: string
