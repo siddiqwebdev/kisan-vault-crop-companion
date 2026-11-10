@@ -96,7 +96,7 @@ function ResetPasswordPage() {
               <p className="mt-2 text-sm text-muted-foreground">
                 This password reset link didn't work. Request a fresh one from the sign-in page.
               </p>
-              <Link to="/auth" className="mt-6 inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-forest">
+              <Link to="/auth" search={{ redirect: "/" }} className="mt-6 inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-forest">
                 Go to sign in
               </Link>
             </div>

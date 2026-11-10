@@ -9,7 +9,7 @@ type Mode = "signin" | "signup" | "forgot";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>) => {
-    const r = search.redirect;
+    const r = search['redirect'];
     return {
       redirect:
         typeof r === "string" && r.startsWith("/") && !r.startsWith("//") ? r : "/",

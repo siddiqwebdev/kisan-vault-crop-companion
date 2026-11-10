@@ -54,7 +54,7 @@ export function Header() {
   }
 
   const displayName =
-    (user?.user_metadata?.full_name as string | undefined)?.trim() || user?.email?.split("@")[0] || "";
+    (user?.user_metadata?.['full_name'] as string | undefined)?.trim() || user?.email?.split("@")[0] || "";
   const initial = (displayName || "K").charAt(0).toUpperCase();
   return (
     <>
@@ -74,7 +74,7 @@ export function Header() {
         <div className="flex items-center gap-2">
           <LanguagePicker light={light} className="hidden md:block" />
           {!loading && !user && (
-            <Link to="/auth" className={cn("hidden text-sm font-semibold sm:block", light ? "text-forest-foreground" : "text-foreground")}>{t("header.signin")}</Link>
+            <Link to="/auth" search={{ redirect: "/" }} className={cn("hidden text-sm font-semibold sm:block", light ? "text-forest-foreground" : "text-foreground")}>{t("header.signin")}</Link>
           )}
           {!loading && user && (
             <span className="hidden items-center gap-2 sm:flex">
@@ -117,7 +117,7 @@ export function Header() {
               <LogOut className="h-6 w-6" /> Sign out
             </button>
           ) : (
-            <Link to="/auth" onClick={() => setOpen(false)} className="font-display text-2xl text-forest-foreground">
+            <Link to="/auth" search={{ redirect: "/" }} onClick={() => setOpen(false)} className="font-display text-2xl text-forest-foreground">
               {t("header.signin")}
             </Link>
           )}
