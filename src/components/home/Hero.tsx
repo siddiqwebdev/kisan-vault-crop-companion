@@ -4,7 +4,7 @@ import { Search, MapPin, LayoutGrid, ShieldCheck, Users, Store, Star, Layers, Gl
 import { categoryTree, locationTree } from "./filters";
 import { useLanguage } from "./LanguageProvider";
 import { useSession } from "@/lib/use-session";
-import hero from "@/assets/hero-farm.jpg";
+import heroAsset from "@/assets/kisanvault-hero-banner.jpg.asset.json";
 import { cn } from "@/lib/utils";
 
 const tabs = ["Buy", "Rent", "Sell"] as const;
@@ -99,7 +99,7 @@ export function Hero() {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Buy");
   return (
     <section className="relative isolate min-h-[92vh] overflow-hidden">
-      <img src={hero} alt="Farmer standing beside his tractor at sunset" width={1920} height={1088} className="absolute inset-0 -z-20 h-full w-full object-cover" />
+      <img src={heroAsset.url} alt="Farmer using the KisanVault app beside his tractor in a green field" width={4320} height={2100} className="absolute inset-0 -z-20 h-full w-full object-cover" />
       <div className="absolute inset-0 -z-10 bg-hero-overlay" />
       <div className="mx-auto flex min-h-[92vh] max-w-7xl flex-col justify-end px-5 pb-14 pt-32">
         <div className="max-w-3xl animate-rise">
