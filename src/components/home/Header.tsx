@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
-import { Menu, MapPin, X } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Menu, MapPin, X, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { useSession } from "@/lib/use-session";
 import { useComingSoon } from "./ComingSoon";
 import { BrandMark } from "./BrandMark";
 import { LanguagePicker, useLanguage } from "./LanguageProvider";
@@ -30,6 +34,9 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const { open: comingSoon } = useComingSoon();
   const { t } = useLanguage();
+  const { user, loading } = useSession();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   useEffect(() => {
     const on = () => setSolid(window.scrollY > 40);
     on();
@@ -37,6 +44,18 @@ export function Header() {
     return () => window.removeEventListener("scroll", on);
   }, []);
   const light = !solid;
+
+  async function handleSignOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    setOpen(false);
+    navigate({ to: "/", replace: true });
+  }
+
+  const displayName =
+    (user?.user_metadata?.['full_name'] as string | undefined)?.trim() || user?.email?.split("@")[0] || "";
+  const initial = (displayName || "K").charAt(0).toUpperCase();
   return (
     <>
     <header className={cn("fixed inset-x-0 top-0 z-50 transition-all duration-300", solid ? "bg-background/90 shadow-soft backdrop-blur-md" : "bg-transparent")}>
@@ -54,8 +73,24 @@ export function Header() {
         </nav>
         <div className="flex items-center gap-2">
           <LanguagePicker light={light} className="hidden md:block" />
-          <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("Sign in"); }} className={cn("hidden text-sm font-semibold sm:block", light ? "text-forest-foreground" : "text-foreground")}>{t("header.signin")}</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("Post free ad"); }} className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-transform hover:scale-105">{t("header.postad")}</a>
+          {!loading && !user && (
+            <Link to="/auth" search={{ redirect: "/" }} className={cn("hidden text-sm font-semibold sm:block", light ? "text-forest-foreground" : "text-foreground")}>{t("header.signin")}</Link>
+          )}
+          {!loading && user && (
+            <span className="hidden items-center gap-2 sm:flex">
+              <span className={cn("flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold", light ? "bg-forest-foreground/20 text-forest-foreground" : "bg-primary/15 text-primary")} title={user.email ?? undefined}>
+                {initial}
+              </span>
+              <button onClick={handleSignOut} aria-label="Sign out" className={cn("flex items-center gap-1 text-sm font-semibold transition-colors hover:text-leaf", light ? "text-forest-foreground" : "text-foreground")}>
+                <LogOut className="h-4 w-4" /> Sign out
+              </button>
+            </span>
+          )}
+          {user ? (
+            <a href="#" onClick={(e) => { e.preventDefault(); comingSoon("Post free ad"); }} className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-transform hover:scale-105">{t("header.postad")}</a>
+          ) : (
+            <Link to="/auth" search={{ redirect: "/" }} className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-transform hover:scale-105">{t("header.postad")}</Link>
+          )}
           <button aria-label="Open menu" onClick={() => setOpen(true)} className={cn("lg:hidden", light ? "text-forest-foreground" : "text-foreground")}>
             <Menu className="h-6 w-6" />
           </button>
@@ -75,6 +110,17 @@ export function Header() {
         </nav>
         <div className="mt-10">
           <LanguagePicker light />
+        </div>
+        <div className="mt-8 border-t border-forest-foreground/20 pt-6">
+          {user ? (
+            <button onClick={handleSignOut} className="flex items-center gap-2 font-display text-2xl text-forest-foreground">
+              <LogOut className="h-6 w-6" /> Sign out
+            </button>
+          ) : (
+            <Link to="/auth" search={{ redirect: "/" }} onClick={() => setOpen(false)} className="font-display text-2xl text-forest-foreground">
+              {t("header.signin")}
+            </Link>
+          )}
         </div>
       </div>
     )}
