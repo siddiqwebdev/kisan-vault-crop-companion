@@ -50,10 +50,16 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
+const fallback: LanguageContextValue = {
+  languages: [],
+  lang: "en",
+  setLang: () => {},
+  t: (key: string) => key,
+};
+
 export function useLanguage() {
-  const ctx = useContext(LanguageContext);
-  if (!ctx) throw new Error("useLanguage must be used within LanguageProvider");
-  return ctx;
+  // Tolerate a missing provider (e.g. during hot reload) instead of crashing the page.
+  return useContext(LanguageContext) ?? fallback;
 }
 
 export function LanguagePicker({ light, className }: { light?: boolean; className?: string }) {
