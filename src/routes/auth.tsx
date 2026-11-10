@@ -136,7 +136,7 @@ function AuthPage() {
     <div className="flex min-h-screen flex-col bg-background font-sans">
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5">
         <Link to="/" className="flex items-center gap-2.5">
-          <BrandMark className="h-9 w-9" />
+          <BrandMark className="h-9 w-11" />
           <span className="font-display text-xl font-bold tracking-tight text-foreground">
             Kisan<span className="text-brand-green">Vault</span>
           </span>

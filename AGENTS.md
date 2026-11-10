@@ -10,4 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Homepage sections live in src/components/home/ with sample data in data.ts; no backend yet, so the homepage stays static and fast to iterate.
-- The KisanVault brand mark is the trademark vector in src/components/home/BrandMark.tsx (green circle + outlined seedling), coloured from the --brand-green / --brand-ink tokens; keep it as the logo and site icon instead of generating raster logo art.
+- The Kisan Vault logo is the trademark vector in src/components/home/BrandMark.tsx (interlocking green house outlines) plus live "KISAN VAULT™ / IT’S OURS" text in Logo; keep it vector for HD and as the site icon instead of raster logo art.
