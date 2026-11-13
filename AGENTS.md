@@ -20,3 +20,4 @@
 - Listing uploads share photo limits and validation in market/photos.ts; the photo gallery handles thumbnails, swiping and full-size viewing. Why: keep multi-photo behavior consistent and reject repeated file content before upload.
 - Pre-optimize the shared gallery dialog and query dependencies in Vite. Why: prevent late gallery discovery from changing React dependency generations during preview navigation.
 - Contact messages and newsletter subscriptions use validated create-only public server functions with explicit insert fields; client INSERT grants are revoked. Why: prevent direct writes from bypassing validation while preserving public forms.
+- Customer profile editing uses a dedicated form and shared validation; address IDs must follow the country/state/district/mandal/village hierarchy, with Mandal distinct from town. Why: prevent mislabeled address data and invalid parent selections.

@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 const locationId = z.string().uuid().nullable();
+export const genderSchema = z.enum(["", "male", "female", "other", "prefer_not_to_say"]);
 export const profileSchema = z.object({
   full_name: z.string().trim().min(1, "Enter your full name").max(100),
-  gender: z.enum(["", "male", "female", "other", "prefer_not_to_say"]),
+  gender: genderSchema,
   profession: z.string().trim().max(100),
   phone: z.string().trim().max(30),
   village: z.string().trim().max(100),

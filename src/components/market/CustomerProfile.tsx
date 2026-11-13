@@ -7,7 +7,7 @@ import { SelectField } from "./ui";
 import { useLanguage } from "@/components/home/LanguageProvider";
 import { taxonomyQuery } from "@/lib/market/hooks";
 import { getMe, updateProfile } from "@/lib/market/user.functions";
-import { changeProfileAddress, emptyProfile, profileAddressFields, profileSchema, type CustomerProfile } from "@/lib/market/profile";
+import { changeProfileAddress, emptyProfile, genderSchema, profileAddressFields, profileSchema, type CustomerProfile } from "@/lib/market/profile";
 
 export function CustomerProfile({ user }: { user: { id: string; email?: string } }) {
   const qc = useQueryClient();
@@ -15,7 +15,7 @@ export function CustomerProfile({ user }: { user: { id: string; email?: string }
   const me = useQuery({ queryKey: ["me", user.id], queryFn: () => getMe() });
   const taxonomy = useQuery(taxonomyQuery);
   const [f, setF] = useState<CustomerProfile>(emptyProfile);
-  useEffect(() => { if (me.data) setF({ ...emptyProfile, ...me.data.profile, gender: profileSchema.shape?.gender ? "" : "" }); }, [me.data]);
+  useEffect(() => { if (me.data) setF({ ...emptyProfile, ...me.data.profile, gender: genderSchema.parse(me.data.profile.gender) }); }, [me.data]);
   const save = useMutation({
     mutationFn: () => updateProfile({ data: profileSchema.parse(f) }),
     onSuccess: () => { setLang(f.preferred_language); toast.success("Profile saved"); qc.invalidateQueries({ queryKey: ["me"] }); },

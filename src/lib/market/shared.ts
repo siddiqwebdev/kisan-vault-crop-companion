@@ -5,7 +5,7 @@ export type ListingStatus = "pending" | "approved" | "rejected" | "sold";
 
 export type Category = { id: string; slug: string; name: string; icon: string; sort_order: number };
 export type Subcategory = { id: string; category_id: string; slug: string; name: string; sort_order: number };
-export type LocationNode = { id: string; parent_id: string | null; level: "country" | "state" | "district" | "town" | "village"; name: string; sort_order: number };
+export type LocationNode = { id: string; parent_id: string | null; level: "country" | "state" | "district" | "mandal" | "town" | "village"; name: string; sort_order: number };
 
 export type ListingCard = {
   id: string;

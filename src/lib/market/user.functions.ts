@@ -5,6 +5,7 @@ import { toCards, resolvePhotos, CARD_SELECT, type CardRow } from "./server-clie
 import { PAGE_SIZE, type ListingDetail } from "./shared";
 
 import { photoPathsSchema } from "./photos";
+import { emptyProfile, profileSchema, validProfileAddress } from "./profile";
 
 const uuid = z.string().uuid();
 const optUuid = uuid.optional().or(z.literal("").transform(() => undefined));
@@ -66,27 +67,29 @@ export const getMe = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase: sb, userId } = context;
     const [{ data: profile }, { data: admin }] = await Promise.all([
-      sb.from("profiles").select("full_name,phone,village,preferred_language").eq("id", userId).maybeSingle(),
+      sb.from("profiles").select("full_name,phone,village,preferred_language,gender,profession,address,country_id,state_id,district_id,mandal_id,village_id").eq("id", userId).maybeSingle(),
       sb.rpc("has_role", { _user_id: userId, _role: "admin" }),
     ]);
     return {
       userId,
       isAdmin: Boolean(admin),
-      profile: profile ?? { full_name: "", phone: "", village: "", preferred_language: "en" },
+      profile: profile ?? emptyProfile,
     };
   });
 
-const profileSchema = z.object({
-  full_name: z.string().trim().max(100),
-  phone: z.string().trim().max(30),
-  village: z.string().trim().max(100),
-  preferred_language: z.string().trim().max(10),
-});
 export const updateProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: z.input<typeof profileSchema>) => profileSchema.parse(d))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("profiles").upsert({ id: context.userId, ...data, updated_at: new Date().toISOString() });
+    const sb = context.supabase;
+    const [{ data: locations, error: locError }, { data: language, error: langError }] = await Promise.all([
+      sb.from("locations").select("id,parent_id,level,name"),
+      sb.from("languages").select("code").eq("code", data.preferred_language).eq("is_active", true).maybeSingle(),
+    ]);
+    if (locError || !validProfileAddress(data, locations ?? [])) throw new Error("Select a valid address hierarchy");
+    if (langError || !language) throw new Error("Select an available language");
+    const village = data.village_id ? locations?.find((l) => l.id === data.village_id)?.name ?? "" : data.village;
+    const { error } = await sb.from("profiles").upsert({ id: context.userId, ...data, village, updated_at: new Date().toISOString() });
     if (error) throw new Error("Could not save your profile");
     return { ok: true };
   });
