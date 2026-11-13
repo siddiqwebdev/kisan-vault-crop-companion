@@ -71,6 +71,13 @@
       "when": 1794549856915,
       "tag": "0009_restrict_public_form_inserts",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794550091432,
+      "tag": "0010_offer_category_location_targeting",
+      "breakpoints": true
     }
   ]
 }
