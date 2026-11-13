@@ -18,4 +18,5 @@
 - Offer search requires an authenticated server function; promotion targeting uses taxonomy IDs and linked offers inherit current listing targeting. Why: keep filters consistent with listings and preserve the sign-in requirement.
 - Direct listing-photo downloads are owner-scoped; shared photos use 15-minute signed URLs only after caller-scoped listing_images visibility and listing-owner folder checks. Why: preserve marketplace photos without exposing unrelated stored files.
 - Listing uploads share photo limits and validation in market/photos.ts; the photo gallery handles thumbnails, swiping and full-size viewing. Why: keep multi-photo behavior consistent and reject repeated file content before upload.
+- Pre-optimize the shared gallery dialog and query dependencies in Vite. Why: prevent late gallery discovery from changing React dependency generations during preview navigation.
 - Contact messages and newsletter subscriptions use validated create-only public server functions with explicit insert fields; client INSERT grants are revoked. Why: prevent direct writes from bypassing validation while preserving public forms.
