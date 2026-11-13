@@ -6,9 +6,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { adminOffers, saveOffer, deleteOffer } from "@/lib/market/offers.functions";
 import { adminListings } from "@/lib/market/admin.functions";
+import { CategoryFields, LocationFields } from "./ui";
+import { emptyOfferTarget } from "@/lib/market/offers";
 import type { OfferInput } from "@/lib/market/offers";
 
-const blank: OfferInput = { title: "", description: "", badge: "", image_url: "", link_url: "", listing_id: null, is_active: true, starts_at: null, ends_at: null, sort_order: 0 };
+const blank: OfferInput = { ...emptyOfferTarget, title: "", description: "", badge: "", image_url: "", link_url: "", listing_id: null, is_active: true, starts_at: null, ends_at: null, sort_order: 0 };
 const input = "w-full min-w-0 rounded-md border border-input bg-background px-3 py-2 text-sm";
 function localDate(iso: string | null) {
   if (!iso) return "";
@@ -36,6 +38,11 @@ export function OffersAdmin() {
       <label className="space-y-1 text-sm">Badge<input className={input} maxLength={40} value={form.badge} onChange={(e) => setForm({ ...form, badge: e.target.value })} /></label>
       <label className="space-y-1 text-sm sm:col-span-2">Offer details<textarea className={input} maxLength={1000} rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
       <label className="space-y-1 text-sm">Listing<select className={input} value={form.listing_id ?? ""} onChange={(e) => setForm({ ...form, listing_id: e.target.value || null })}><option value="">Dedicated promotion</option>{listings.data?.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
+      {!form.listing_id && <fieldset className="space-y-3 sm:col-span-2">
+        <legend className="mb-2 text-sm font-semibold">Category & location</legend>
+        <div className="grid gap-2 sm:grid-cols-2"><CategoryFields cat={form.category_id ?? ""} sub={form.subcategory_id ?? ""} onChange={(cat, sub) => setForm({ ...form, category_id: cat || null, subcategory_id: sub || null })} /></div>
+        <LocationFields townLabel="City / Town" value={{ country: form.country_id ?? "", state: form.state_id ?? "", district: form.district_id ?? "", town: form.town_id ?? "", village: form.village_id ?? "" }} onChange={(loc) => setForm({ ...form, country_id: loc.country || null, state_id: loc.state || null, district_id: loc.district || null, town_id: loc.town || null, village_id: loc.village || null })} />
+      </fieldset>}
       <label className="space-y-1 text-sm">Offer link<input className={input} type="url" required={!form.listing_id} placeholder="https://" value={form.link_url} onChange={(e) => setForm({ ...form, link_url: e.target.value })} /></label>
       <label className="space-y-1 text-sm">Image link<input className={input} type="url" placeholder="https://" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} /></label>
       <label className="space-y-1 text-sm">Display order<input className={input} type="number" min={0} max={999} value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })} /></label>
