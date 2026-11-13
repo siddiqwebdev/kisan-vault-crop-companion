@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "View photos of visible listings" ON storage.objects;

@@ -57,6 +57,13 @@
       "when": 1794549054450,
       "tag": "0007_offers_window",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794549318781,
+      "tag": "0008_owner_bound_listing_photo_downloads",
+      "breakpoints": true
     }
   ]
 }

@@ -25,8 +25,26 @@ export async function resolvePhotos(client: SupabaseClient<Database>, paths: str
   const toSign = paths.filter((p) => !p.startsWith("/") && !p.startsWith("http"));
   const signed = new Map<string, string>();
   if (toSign.length) {
-    const { data } = await client.storage.from(BUCKET).createSignedUrls(toSign, 60 * 60 * 6);
+    const { data } = await client.storage.from(BUCKET).createSignedUrls(toSign, 15 * 60);
     for (const row of data ?? []) if (row.path && row.signedUrl) signed.set(row.path, row.signedUrl);
+    // Authorize against listing metadata using the caller's RLS-scoped client
+    // before privileged signing. Never sign an arbitrary caller-supplied path.
+    const missing = toSign.filter((p) => !signed.has(p));
+    if (missing.length) {
+      const { data: visible, error } = await client.from("listing_images")
+        .select("path,listings!inner(user_id)").in("path", missing);
+      if (!error) {
+        const allowed = [...new Set((visible ?? []).filter((row) => {
+          const listing = row.listings as unknown as { user_id: string };
+          return row.path.split("/")[0] === listing.user_id;
+        }).map((row) => row.path))];
+        if (allowed.length) {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data: links } = await supabaseAdmin.storage.from(BUCKET).createSignedUrls(allowed, 15 * 60);
+          for (const row of links ?? []) if (row.path && row.signedUrl) signed.set(row.path, row.signedUrl);
+        }
+      }
+    }
   }
   return paths.map((p) => signed.get(p) ?? (toSign.includes(p) ? "" : p));
 }
