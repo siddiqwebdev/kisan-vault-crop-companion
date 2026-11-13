@@ -1,0 +1,3 @@
+- [ ] Add Offers Window for promotions and selected listings.
+- [ ] Add admin offer creation, editing, scheduling, visibility and deletion.
+- [ ] Verify offer publishing and homepage display.
