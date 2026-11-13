@@ -71,15 +71,15 @@ export function Hero() {
   const { t } = useLanguage();
   const [tab, setTab] = useState<(typeof tabs)[number]>("Buy");
   return (
-    <section className="relative isolate min-h-[92vh] overflow-hidden">
-      <img src={heroAsset.url} alt="Farmer using the KisanVault app beside his tractor in a green field" width={4320} height={2100} className="absolute inset-0 -z-20 h-full w-full object-cover" />
+    <section className="relative isolate min-h-[min(92vh,960px)] overflow-hidden bg-forest">
+      <img src={heroAsset.url} alt="Farmer using the KisanVault app beside his tractor in a green field" width={4320} height={2100} className="absolute inset-0 -z-20 h-[420px] w-full object-cover object-right-top sm:h-[600px] lg:h-full" />
       <div className="absolute inset-0 -z-10 bg-hero-overlay" />
-      <div className="mx-auto flex min-h-[92vh] max-w-7xl flex-col justify-end px-5 pb-14 pt-32">
-        <div className="max-w-3xl animate-rise">
+      <div className="mx-auto flex min-h-[min(92vh,960px)] max-w-7xl flex-col justify-end px-5 pb-14 pt-[350px] sm:pt-32">
+        <div className="max-w-3xl animate-rise sm:max-w-[60%] lg:max-w-[64%]">
           <span className="inline-flex items-center gap-2 rounded-full bg-forest-foreground/15 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-forest-foreground backdrop-blur">
             <ShieldCheck className="h-3.5 w-3.5 text-leaf" /> {t("hero.badge")}
           </span>
-          <h1 className="mt-5 font-display text-5xl font-semibold leading-[1.02] text-forest-foreground sm:text-7xl">
+          <h1 className="mt-5 font-display text-5xl font-semibold leading-[1.02] text-forest-foreground sm:text-6xl xl:text-7xl">
             {t("hero.title")}
           </h1>
           <p className="mt-5 max-w-xl text-lg text-forest-foreground/85">
@@ -87,7 +87,7 @@ export function Hero() {
           </p>
         </div>
 
-        <div className="mt-10 max-w-5xl animate-rise rounded-3xl border border-forest-foreground/20 bg-forest-foreground/10 p-3 shadow-lift backdrop-blur-xl [animation-delay:150ms]">
+        <div className="mt-10 w-full animate-rise rounded-3xl border border-forest-foreground/20 bg-forest-foreground/10 p-3 shadow-lift backdrop-blur-xl [animation-delay:150ms] lg:max-w-[66%]">
           <div className="mb-3 flex gap-1 px-1">
             {tabs.map((tabName) => (
               <button key={tabName} type="button" aria-pressed={tab === tabName} onClick={() => setTab(tabName)} className={cn("rounded-full px-5 py-2 text-sm font-semibold transition-colors", tab === tabName ? "bg-background text-foreground" : "text-forest-foreground hover:bg-forest-foreground/10")}>{t(`nav.${tabName.toLowerCase()}`)}</button>
@@ -96,7 +96,7 @@ export function Hero() {
           <SearchForm key={tab} tab={tab} />
         </div>
 
-        <div className="mt-8 grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="mt-8 grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-4 lg:max-w-[66%]">
           {stats.map(({ icon: Icon, value, labelKey }) => (
             <div key={labelKey} className="flex items-center gap-3 text-forest-foreground">
               <Icon className="h-5 w-5 text-accent" />
