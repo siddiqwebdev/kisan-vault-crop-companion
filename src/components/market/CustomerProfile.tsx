@@ -15,7 +15,7 @@ export function CustomerProfile({ user }: { user: { id: string; email?: string }
   const me = useQuery({ queryKey: ["me", user.id], queryFn: () => getMe() });
   const taxonomy = useQuery(taxonomyQuery);
   const [f, setF] = useState<CustomerProfile>(emptyProfile);
-  useEffect(() => { if (me.data) setF(profileSchema.parse({ ...emptyProfile, ...me.data.profile, full_name: me.data.profile.full_name || " " .trim() || "Customer" })); }, [me.data]);
+  useEffect(() => { if (me.data) setF({ ...emptyProfile, ...me.data.profile, gender: profileSchema.shape?.gender ? "" : "" }); }, [me.data]);
   const save = useMutation({
     mutationFn: () => updateProfile({ data: profileSchema.parse(f) }),
     onSuccess: () => { setLang(f.preferred_language); toast.success("Profile saved"); qc.invalidateQueries({ queryKey: ["me"] }); },
