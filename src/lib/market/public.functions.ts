@@ -3,6 +3,7 @@ import { notFound } from "@tanstack/react-router";
 import { z } from "zod";
 import { publicClient, resolvePhotos, toCards, CARD_SELECT } from "./server-client";
 import type { Category, Subcategory, LocationNode, ListingDetail } from "./shared";
+import { contactSchema, newsletterSchema } from "./submissions";
 
 export const getTaxonomy = createServerFn({ method: "GET" }).handler(async () => {
   const sb = publicClient();
@@ -91,25 +92,24 @@ export const getListing = createServerFn({ method: "GET" })
     return { listing: detail, similar: await toCards(sb, similarRows ?? []) };
   });
 
-const contactSchema = z.object({
-  name: z.string().trim().min(1, "Please enter your name").max(100),
-  email: z.string().trim().email("Please enter a valid email").max(255).or(z.literal("")),
-  phone: z.string().trim().max(30),
-  message: z.string().trim().min(5, "Please write a short message").max(2000),
-});
-
 export const sendContactMessage = createServerFn({ method: "POST" })
   .inputValidator((d: z.input<typeof contactSchema>) => contactSchema.parse(d))
   .handler(async ({ data }) => {
-    const { error } = await publicClient().from("contact_messages").insert(data);
+    // Intentionally public, create-only operation. The validator strips unknown
+    // fields before privileged insertion; direct client INSERT grants are revoked.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("contact_messages").insert({
+      name: data.name, email: data.email, phone: data.phone, message: data.message,
+    });
     if (error) throw new Error("Could not send your message. Please try again.");
     return { ok: true };
   });
 
 export const subscribeNewsletter = createServerFn({ method: "POST" })
-  .inputValidator((d: { email: string }) => ({ email: z.string().trim().toLowerCase().email().max(255).parse(d.email) }))
+  .inputValidator((d: { email: string }) => newsletterSchema.parse(d))
   .handler(async ({ data }) => {
-    const { error } = await publicClient().from("newsletter_subscribers").insert(data);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("newsletter_subscribers").insert({ email: data.email });
     if (error && error.code !== "23505") throw new Error("Could not subscribe. Please try again.");
     return { ok: true };
   });
