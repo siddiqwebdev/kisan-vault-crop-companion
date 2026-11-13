@@ -50,6 +50,13 @@
       "when": 1794547434752,
       "tag": "0006_scope_listing_photo_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794549054450,
+      "tag": "0007_offers_window",
+      "breakpoints": true
     }
   ]
 }
