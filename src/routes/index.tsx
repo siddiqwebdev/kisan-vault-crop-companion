@@ -6,6 +6,7 @@ import { Promo, Ecosystem, HowItWorks, Testimonials, CtaBand } from "@/component
 import { Footer } from "@/components/home/AppFooter";
 import { MotionFx } from "@/components/home/MotionFx";
 import { taxonomyQuery } from "@/lib/market/hooks";
+import { OffersWindow, offersQuery } from "@/components/home/OffersWindow";
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) =>
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/")({
       context.queryClient.ensureQueryData(taxonomyQuery),
       context.queryClient.ensureQueryData(latestQuery),
       context.queryClient.ensureQueryData(countsQuery),
+      context.queryClient.ensureQueryData(offersQuery),
     ]),
   head: () => ({
     meta: [
@@ -35,6 +37,7 @@ function Index() {
       <main>
         <Hero />
         <Categories />
+        <OffersWindow />
         <Listings />
         <Promo />
         <Ecosystem />
