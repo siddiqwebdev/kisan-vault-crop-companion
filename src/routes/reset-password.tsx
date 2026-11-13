@@ -10,6 +10,8 @@ export const Route = createFileRoute("/reset-password")({
     meta: [
       { title: "Reset password — KisanVault" },
       { name: "description", content: "Set a new password for your KisanVault account." },
+      { property: "og:title", content: "Reset password — KisanVault" },
+      { property: "og:description", content: "Set a new password for your KisanVault account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

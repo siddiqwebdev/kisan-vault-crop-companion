@@ -20,7 +20,7 @@ export const Route = createFileRoute("/listings/$id")({
   },
   head: ({ loaderData }) => {
     const l = loaderData?.listing;
-    if (!l) return { meta: [{ title: "Ad unavailable — Kisan Vault" }, { name: "robots", content: "noindex" }] };
+    if (!l) return { meta: [{ title: "Ad unavailable — Kisan Vault" }, { name: "description", content: "This farm listing is currently unavailable on Kisan Vault." }, { property: "og:title", content: "Ad unavailable — Kisan Vault" }, { property: "og:description", content: "This farm listing is currently unavailable on Kisan Vault." }, { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] };
     const title = `${l.title} — ${formatPrice(l.price, l.price_unit)} | Kisan Vault`;
     const desc = `${typeLabel(l.listing_type)} in ${l.location_label}. ${l.description.slice(0, 120)}`;
     return {
