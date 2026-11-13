@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Heart, MapPin, Clock, ImageOff, Globe, Building2, Home, LayoutGrid, Layers } from "lucide-react";
+import { Heart, MapPin, Clock, ImageOff, Globe, Building2, Home, LayoutGrid, Layers, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Header } from "@/components/home/Header";
@@ -118,12 +118,15 @@ export function SelectField({ icon: Icon, label, value, onChange, options, place
   icon: typeof MapPin; label: string; value: string; onChange: (v: string) => void;
   options: { value: string; label: string }[]; placeholder: string; disabled?: boolean;
 }) {
+  const selectedLabel = options.find((option) => option.value === value)?.label ?? placeholder;
   return (
-    <label className={cn("flex flex-col gap-0.5 rounded-xl border border-border bg-background px-3 py-2 transition-colors hover:bg-muted", disabled && "opacity-50")}>
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
-      <span className="flex items-center gap-2">
+    <label className={cn("flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-background px-3 py-2 transition-colors hover:bg-muted focus-within:ring-2 focus-within:ring-ring", disabled && "text-muted-foreground")}>
+      <span className="break-words text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
+      <span className="relative flex min-h-7 min-w-0 items-center gap-2">
         <Icon className="h-4 w-4 shrink-0 text-primary" />
-        <select aria-label={label} disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} className="w-full min-w-0 bg-transparent text-sm font-medium outline-none disabled:cursor-not-allowed">
+        <span aria-hidden="true" className="min-w-0 flex-1 break-words text-sm font-medium [overflow-wrap:anywhere]">{selectedLabel}</span>
+        <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <select aria-label={label} title={selectedLabel} disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 h-full w-full min-w-0 cursor-pointer opacity-0 disabled:cursor-not-allowed">
           <option value="">{placeholder}</option>
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
@@ -142,7 +145,7 @@ export function LocationFields({ value, onChange, className, townLabel }: { valu
   const opts = (level: Parameters<typeof childrenOf>[2], parent: string | null) =>
     childrenOf(data.locations, parent, level).map((l) => ({ value: l.id, label: l.name }));
   return (
-    <div className={cn("grid gap-2 sm:grid-cols-2 lg:grid-cols-5", className)}>
+    <div className={cn("grid min-w-0 gap-2 sm:grid-cols-2 lg:grid-cols-3", className)}>
       <SelectField icon={Globe} label={t("search.country")} value={value.country} onChange={(v) => onChange({ ...emptyLoc, country: v })} options={opts("country", null)} placeholder={t("search.anyCountry")} />
       <SelectField icon={MapPin} label={t("search.state")} value={value.state} onChange={(v) => onChange({ ...emptyLoc, country: value.country, state: v })} options={opts("state", value.country)} placeholder={t("search.allStates")} disabled={!value.country} />
       <SelectField icon={MapPin} label={t("search.district")} value={value.district} onChange={(v) => onChange({ ...value, district: v, town: "", village: "" })} options={opts("district", value.state)} placeholder={t("search.allDistricts")} disabled={!value.state} />
