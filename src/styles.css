@@ -73,6 +73,9 @@
 
 @utility bg-hero-overlay {
   background: var(--gradient-hero);
+  @media (width < 1024px) {
+    background: var(--gradient-hero-compact);
+  }
 }
 @utility bg-promo {
   background: var(--gradient-promo);
@@ -163,7 +166,8 @@ section:first-child > img {
   --ember: oklch(0.62 0.16 50);
   --brand-green: #0F965F;
   --brand-ink: #14170F;
-  --gradient-hero: linear-gradient(180deg, oklch(0.15 0.03 150 / 0.55) 0%, oklch(0.15 0.03 150 / 0.25) 40%, oklch(0.15 0.03 150 / 0.85) 100%);
+  --gradient-hero: linear-gradient(90deg, oklch(0.15 0.03 150 / 0.65) 0%, oklch(0.15 0.03 150 / 0.3) 55%, oklch(0.15 0.03 150 / 0.02) 78%);
+  --gradient-hero-compact: linear-gradient(180deg, oklch(0.24 0.05 155 / 0.02) 0px, oklch(0.24 0.05 155 / 0.08) 280px, oklch(0.24 0.05 155 / 0.85) 400px, var(--forest) 600px);
   --gradient-promo: linear-gradient(120deg, oklch(0.35 0.08 45), oklch(0.55 0.15 55));
   --shadow-soft: 0 10px 30px -12px oklch(0.3 0.06 150 / 0.25);
   --shadow-lift: 0 24px 50px -20px oklch(0.3 0.06 150 / 0.4);
