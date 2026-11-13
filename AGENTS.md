@@ -14,3 +14,4 @@
 - Marketplace server logic lives in src/lib/market/*.functions.ts (public / user / admin); signed-in pages go under src/routes/_authenticated/. Why: keeps public reads, user-auth calls and admin checks separate.
 - Admin functions must verify has_role server-side in every handler; never trust the UI's Admin link. Why: server functions are directly callable.
 - Shared search controls resolve labels through LanguageProvider, with browser-safe search translation fallbacks after database overrides; keep taxonomy IDs/slugs unchanged so localization never changes filtering.
+- Offers Window reads scheduled promotions and selected approved listings from public.offers; all offer writes verify admin role server-side. Why: visibility and management must remain consistent across direct calls and the homepage.

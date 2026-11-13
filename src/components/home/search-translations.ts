@@ -1,6 +1,7 @@
 // UI fallbacks; database translations take precedence. Taxonomy IDs and slugs stay unchanged.
 export const searchTranslations: Record<string, Record<string, string>> = {
   "en": {
+    "offers.heading": "Offers Window", "offers.eyebrow": "Selected for your farm", "offers.all": "All", "offers.promotions": "Promotions", "offers.listings": "Featured listings", "offers.empty": "No active offers right now.", "offers.view": "View offer", "offers.until": "Valid until",
     "search.allCategories": "All categories",
     "search.allSubcategories": "All sub categories",
     "search.pickCategory": "Pick a category first",
@@ -50,6 +51,7 @@ export const searchTranslations: Record<string, Record<string, string>> = {
     "subcategory.fruits": "Fruits"
   },
   "te": {
+    "offers.heading": "ఆఫర్ల విండో", "offers.eyebrow": "మీ వ్యవసాయం కోసం ఎంపిక చేసినవి", "offers.all": "అన్నీ", "offers.promotions": "ప్రత్యేక ఆఫర్లు", "offers.listings": "ఎంపిక చేసిన ప్రకటనలు", "offers.empty": "ప్రస్తుతం ఆఫర్లు లేవు.", "offers.view": "ఆఫర్ చూడండి", "offers.until": "చెల్లుబాటు తేదీ",
     "search.allCategories": "అన్ని వర్గాలు",
     "search.allSubcategories": "అన్ని ఉపవర్గాలు",
     "search.pickCategory": "ముందుగా వర్గాన్ని ఎంచుకోండి",
@@ -99,6 +101,7 @@ export const searchTranslations: Record<string, Record<string, string>> = {
     "subcategory.fruits": "పండ్లు"
   },
   "kn": {
+    "offers.heading": "ಕೊಡುಗೆಗಳ ಕಿಟಕಿ", "offers.eyebrow": "ನಿಮ್ಮ ಕೃಷಿಗಾಗಿ ಆಯ್ಕೆ ಮಾಡಿದವು", "offers.all": "ಎಲ್ಲಾ", "offers.promotions": "ವಿಶೇಷ ಕೊಡುಗೆಗಳು", "offers.listings": "ಆಯ್ದ ಜಾಹೀರಾತುಗಳು", "offers.empty": "ಪ್ರಸ್ತುತ ಯಾವುದೇ ಕೊಡುಗೆಗಳಿಲ್ಲ.", "offers.view": "ಕೊಡುಗೆ ನೋಡಿ", "offers.until": "ಮಾನ್ಯತೆ ದಿನಾಂಕ",
     "search.allCategories": "ಎಲ್ಲಾ ವರ್ಗಗಳು",
     "search.allSubcategories": "ಎಲ್ಲಾ ಉಪವರ್ಗಗಳು",
     "search.pickCategory": "ಮೊದಲು ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
@@ -148,6 +151,7 @@ export const searchTranslations: Record<string, Record<string, string>> = {
     "subcategory.fruits": "ಹಣ್ಣುಗಳು"
   },
   "ta": {
+    "offers.heading": "சலுகைகள் சாளரம்", "offers.eyebrow": "உங்கள் பண்ணைக்காக தேர்ந்தெடுக்கப்பட்டவை", "offers.all": "அனைத்தும்", "offers.promotions": "சிறப்பு சலுகைகள்", "offers.listings": "தேர்ந்தெடுக்கப்பட்ட விளம்பரங்கள்", "offers.empty": "தற்போது சலுகைகள் இல்லை.", "offers.view": "சலுகையைப் பார்க்க", "offers.until": "செல்லுபடியாகும் தேதி",
     "search.allCategories": "அனைத்து வகைகள்",
     "search.allSubcategories": "அனைத்து துணை வகைகள்",
     "search.pickCategory": "முதலில் வகையைத் தேர்ந்தெடுக்கவும்",
@@ -197,6 +201,7 @@ export const searchTranslations: Record<string, Record<string, string>> = {
     "subcategory.fruits": "பழங்கள்"
   },
   "hi": {
+    "offers.heading": "ऑफ़र्स विंडो", "offers.eyebrow": "आपके खेत के लिए चुने गए", "offers.all": "सभी", "offers.promotions": "विशेष ऑफ़र", "offers.listings": "चुनिंदा विज्ञापन", "offers.empty": "अभी कोई ऑफ़र उपलब्ध नहीं है।", "offers.view": "ऑफ़र देखें", "offers.until": "मान्य तिथि",
     "search.allCategories": "सभी श्रेणियाँ",
     "search.allSubcategories": "सभी उपश्रेणियाँ",
     "search.pickCategory": "पहले श्रेणी चुनें",

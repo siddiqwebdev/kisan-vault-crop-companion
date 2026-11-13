@@ -14,8 +14,9 @@ import {
 } from "@/lib/market/admin.functions";
 import { formatPrice, timeAgo } from "@/lib/market/shared";
 import { cn } from "@/lib/utils";
+import { OffersAdmin } from "@/components/market/OffersAdmin";
 
-const sections = ["ads", "categories", "locations", "languages", "videos", "messages", "subscribers"] as const;
+const sections = ["ads", "offers", "categories", "locations", "languages", "videos", "messages", "subscribers"] as const;
 
 export const Route = createFileRoute("/_authenticated/admin")({
   validateSearch: zodValidator(z.object({ s: z.enum(sections).catch("ads").default("ads") })),
@@ -54,6 +55,7 @@ function Admin() {
         </div>
         <div className="mt-8">
           {s === "ads" && <Ads />}
+          {s === "offers" && <OffersAdmin />}
           {s === "categories" && <Categories />}
           {s === "locations" && <Locations />}
           {s === "languages" && <Languages />}

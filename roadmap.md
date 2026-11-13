@@ -1,0 +1,4 @@
+- [x] Add Offers Window for promotions and selected listings.
+- [x] Add admin offer creation, editing, scheduling, visibility and deletion.
+- [x] Verify public tabs, empty state, mobile layout and offer validation tests.
+- [ ] Verify publishing and populated homepage display; blocked until an admin signs in to the preview.
