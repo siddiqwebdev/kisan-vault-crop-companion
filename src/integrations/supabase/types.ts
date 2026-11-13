@@ -421,8 +421,11 @@ export type Database = {
       offers: {
         Row: {
           badge: string
+          category_id: string | null
+          country_id: string | null
           created_at: string
           description: string
+          district_id: string | null
           ends_at: string | null
           id: string
           image_url: string
@@ -431,12 +434,19 @@ export type Database = {
           listing_id: string | null
           sort_order: number
           starts_at: string | null
+          state_id: string | null
+          subcategory_id: string | null
           title: string
+          town_id: string | null
+          village_id: string | null
         }
         Insert: {
           badge?: string
+          category_id?: string | null
+          country_id?: string | null
           created_at?: string
           description?: string
+          district_id?: string | null
           ends_at?: string | null
           id?: string
           image_url?: string
@@ -445,12 +455,19 @@ export type Database = {
           listing_id?: string | null
           sort_order?: number
           starts_at?: string | null
+          state_id?: string | null
+          subcategory_id?: string | null
           title: string
+          town_id?: string | null
+          village_id?: string | null
         }
         Update: {
           badge?: string
+          category_id?: string | null
+          country_id?: string | null
           created_at?: string
           description?: string
+          district_id?: string | null
           ends_at?: string | null
           id?: string
           image_url?: string
@@ -459,14 +476,67 @@ export type Database = {
           listing_id?: string | null
           sort_order?: number
           starts_at?: string | null
+          state_id?: string | null
+          subcategory_id?: string | null
           title?: string
+          town_id?: string | null
+          village_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "offers_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_country_id_fkey"
+            columns: ["country_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_district_id_fkey"
+            columns: ["district_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "offers_listing_id_fkey"
             columns: ["listing_id"]
             isOneToOne: false
             referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_state_id_fkey"
+            columns: ["state_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_subcategory_id_fkey"
+            columns: ["subcategory_id"]
+            isOneToOne: false
+            referencedRelation: "subcategories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_town_id_fkey"
+            columns: ["town_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_village_id_fkey"
+            columns: ["village_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
             referencedColumns: ["id"]
           },
         ]

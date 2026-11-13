@@ -1,9 +1,13 @@
-import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Tag } from "lucide-react";
+import { ArrowUpRight, Tag, Search, RotateCcw, Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getOffers } from "@/lib/market/offers.functions";
+import { getOffers, searchOffers } from "@/lib/market/offers.functions";
+import { emptyOfferFilters, offerFiltersSchema, type OfferFilters } from "@/lib/market/offers";
+import { CategoryFields, LocationFields, SelectField } from "@/components/market/ui";
+import { useSession } from "@/lib/use-session";
 import { formatPrice } from "@/lib/market/shared";
 import { useLanguage } from "./LanguageProvider";
 
@@ -11,18 +15,53 @@ export const offersQuery = queryOptions({ queryKey: ["offers"], queryFn: () => g
 export function OffersWindow() {
   const { data } = useSuspenseQuery(offersQuery);
   const { t } = useLanguage();
-  const [tab, setTab] = useState("all");
-  const shown = data.filter((o) => tab === "all" || (tab === "listings" ? !!o.listing_id : !o.listing_id));
+  const { user } = useSession();
+  const navigate = useNavigate();
+  const search = useServerFn(searchOffers);
+  const [filters, setFilters] = useState<OfferFilters>(emptyOfferFilters);
+  const [results, setResults] = useState<typeof data | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("offer-search-draft");
+      if (saved) { const parsed = offerFiltersSchema.safeParse(JSON.parse(saved)); if (parsed.success) setFilters(parsed.data); sessionStorage.removeItem("offer-search-draft"); }
+    } catch { /* Ignore invalid or unavailable storage. */ }
+  }, []);
+  useEffect(() => { setResults(null); setError(false); }, [user?.id]);
+  const shown = results ?? data;
   return <section id="offers" className="border-y border-border bg-secondary/40 py-16">
     <div className="mx-auto max-w-7xl px-5">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
         <div className="min-w-0"><p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary"><Tag className="h-4 w-4 shrink-0" />{t("offers.eyebrow")}</p><h2 className="mt-2 text-3xl font-semibold sm:text-4xl">{t("offers.heading")}</h2></div>
         <Tag className="h-10 w-10 shrink-0 text-accent" />
       </div>
-      <div className="mt-6 flex gap-2 overflow-x-auto" role="group" aria-label={t("offers.heading")}>
-        {["all", "promotions", "listings"].map((key) => <Button key={key} variant={tab === key ? "default" : "outline"} aria-pressed={tab === key} onClick={() => setTab(key)}>{t(`offers.${key}`)}</Button>)}
-      </div>
-      {!shown.length ? <div className="py-12 text-center text-muted-foreground"><Tag className="mx-auto mb-3 h-7 w-7" /><p>{t("offers.empty")}</p></div> : <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <form className="mt-6 border-y border-border py-5" onSubmit={async (e) => {
+        e.preventDefault();
+        if (!user) {
+          try { sessionStorage.setItem("offer-search-draft", JSON.stringify(filters)); } catch { /* Storage is optional. */ }
+          navigate({ to: "/auth", search: { redirect: "/#offers" } }); return;
+        }
+        setBusy(true); setError(false);
+        try { setResults(await search({ data: filters })); } catch { setError(true); } finally { setBusy(false); }
+      }}>
+        <fieldset disabled={busy} className="min-w-0 space-y-3">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <CategoryFields cat={filters.category_id ?? ""} sub={filters.subcategory_id ?? ""} onChange={(cat, sub) => setFilters({ ...filters, category_id: cat || null, subcategory_id: sub || null })} />
+            <SelectField icon={Tag} label={t("offers.type")} value={filters.offer_type === "all" ? "" : filters.offer_type} onChange={(v) => setFilters({ ...filters, offer_type: v === "promotions" || v === "listings" ? v : "all" })} placeholder={t("offers.allTypes")} options={[{ value: "promotions", label: t("offers.promotions") }, { value: "listings", label: t("offers.listings") }]} />
+          </div>
+          <LocationFields townLabel={t("offers.cityTown")} value={{ country: filters.country_id ?? "", state: filters.state_id ?? "", district: filters.district_id ?? "", town: filters.town_id ?? "", village: filters.village_id ?? "" }} onChange={(loc) => setFilters({ ...filters, country_id: loc.country || null, state_id: loc.state || null, district_id: loc.district || null, town_id: loc.town || null, village_id: loc.village || null })} />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" className="flex-1 sm:flex-none">{busy ? <Loader2 className="animate-spin" /> : user ? <Search /> : <Lock />}{t(busy ? "offers.searching" : "offers.search")}</Button>
+            <Button type="button" variant="outline" onClick={() => { setFilters(emptyOfferFilters); setResults(null); setError(false); }}><RotateCcw />{t("offers.reset")}</Button>
+            {!user && <p className="w-full text-xs text-muted-foreground">{t("search.signinHint")}</p>}
+          </div>
+        </fieldset>
+      </form>
+      <div aria-live="polite" aria-busy={busy}>
+      {error && <p role="alert" className="mt-4 text-sm text-destructive">{t("offers.searchError")}</p>}
+      {results && <p className="mt-4 text-sm text-muted-foreground">{t("offers.results")} · {shown.length}</p>}
+      {!shown.length ? <div className="py-12 text-center text-muted-foreground"><Tag className="mx-auto mb-3 h-7 w-7" /><p>{t(results ? "offers.noMatches" : "offers.empty")}</p></div> : <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((o) => <article key={o.id} className="overflow-hidden rounded-lg border border-border bg-card">
           <div className="relative aspect-[16/10] bg-secondary">{o.image_url || o.listing?.image ? <img src={o.image_url || o.listing?.image || ""} alt={o.title} loading="lazy" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-primary"><Tag className="h-16 w-16" /></div>}{o.badge && <span className="absolute left-3 top-3 max-w-[calc(100%-24px)] rounded-md bg-accent px-3 py-1 text-sm font-semibold text-accent-foreground">{o.badge}</span>}</div>
           <div className="p-5"><p className="text-xs font-semibold text-primary">{t(o.listing_id ? "offers.listings" : "offers.promotions")}</p><h3 className="mt-2 text-xl font-semibold">{o.title}</h3>{o.description && <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">{o.description}</p>}{o.listing && <p className="mt-3 font-semibold text-primary">{formatPrice(o.listing.price, o.listing.price_unit)}</p>}{o.ends_at && <p className="mt-3 text-xs text-muted-foreground">{t("offers.until")} {new Date(o.ends_at).toLocaleDateString()}</p>}
@@ -30,6 +69,7 @@ export function OffersWindow() {
           </div>
         </article>)}
       </div>}
+      </div>
     </div>
   </section>;
 }

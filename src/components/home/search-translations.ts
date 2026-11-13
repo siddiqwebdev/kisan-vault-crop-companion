@@ -1,6 +1,15 @@
 // UI fallbacks; database translations take precedence. Taxonomy IDs and slugs stay unchanged.
 export const searchTranslations: Record<string, Record<string, string>> = {
   "en": {
+    "offers.type": "Offer type",
+    "offers.allTypes": "All offer types",
+    "offers.cityTown": "City / Town",
+    "offers.search": "Search offers",
+    "offers.searching": "Searching…",
+    "offers.reset": "Reset",
+    "offers.results": "Matching offers",
+    "offers.noMatches": "No offers match your filters.",
+    "offers.searchError": "Could not search offers. Please try again.",
     "offers.heading": "Offers Window", "offers.eyebrow": "Selected for your farm", "offers.all": "All", "offers.promotions": "Promotions", "offers.listings": "Featured listings", "offers.empty": "No active offers right now.", "offers.view": "View offer", "offers.until": "Valid until",
     "search.allCategories": "All categories",
     "search.allSubcategories": "All sub categories",
@@ -51,6 +60,15 @@ export const searchTranslations: Record<string, Record<string, string>> = {
     "subcategory.fruits": "Fruits"
   },
   "te": {
+    "offers.type": "ఆఫర్ రకం",
+    "offers.allTypes": "అన్ని ఆఫర్ రకాలు",
+    "offers.cityTown": "నగరం / పట్టణం",
+    "offers.search": "ఆఫర్లను వెతకండి",
+    "offers.searching": "వెతుకుతోంది…",
+    "offers.reset": "రీసెట్",
+    "offers.results": "సరిపోలే ఆఫర్లు",
+    "offers.noMatches": "మీ ఫిల్టర్లకు సరిపోలే ఆఫర్లు లేవు.",
+    "offers.searchError": "ఆఫర్లను వెతకలేకపోయాము. మళ్లీ ప్రయత్నించండి.",
     "offers.heading": "ఆఫర్ల విండో", "offers.eyebrow": "మీ వ్యవసాయం కోసం ఎంపిక చేసినవి", "offers.all": "అన్నీ", "offers.promotions": "ప్రత్యేక ఆఫర్లు", "offers.listings": "ఎంపిక చేసిన ప్రకటనలు", "offers.empty": "ప్రస్తుతం ఆఫర్లు లేవు.", "offers.view": "ఆఫర్ చూడండి", "offers.until": "చెల్లుబాటు తేదీ",
     "search.allCategories": "అన్ని వర్గాలు",
     "search.allSubcategories": "అన్ని ఉపవర్గాలు",
@@ -101,6 +119,15 @@ export const searchTranslations: Record<string, Record<string, string>> = {
     "subcategory.fruits": "పండ్లు"
   },
   "kn": {
+    "offers.type": "ಕೊಡುಗೆಯ ಪ್ರಕಾರ",
+    "offers.allTypes": "ಎಲ್ಲಾ ಕೊಡುಗೆ ಪ್ರಕಾರಗಳು",
+    "offers.cityTown": "ನಗರ / ಪಟ್ಟಣ",
+    "offers.search": "ಕೊಡುಗೆಗಳನ್ನು ಹುಡುಕಿ",
+    "offers.searching": "ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
+    "offers.reset": "ಮರುಹೊಂದಿಸಿ",
+    "offers.results": "ಹೊಂದಿಕೆಯಾಗುವ ಕೊಡುಗೆಗಳು",
+    "offers.noMatches": "ನಿಮ್ಮ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಹೊಂದುವ ಕೊಡುಗೆಗಳಿಲ್ಲ.",
+    "offers.searchError": "ಕೊಡುಗೆಗಳನ್ನು ಹುಡುಕಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     "offers.heading": "ಕೊಡುಗೆಗಳ ಕಿಟಕಿ", "offers.eyebrow": "ನಿಮ್ಮ ಕೃಷಿಗಾಗಿ ಆಯ್ಕೆ ಮಾಡಿದವು", "offers.all": "ಎಲ್ಲಾ", "offers.promotions": "ವಿಶೇಷ ಕೊಡುಗೆಗಳು", "offers.listings": "ಆಯ್ದ ಜಾಹೀರಾತುಗಳು", "offers.empty": "ಪ್ರಸ್ತುತ ಯಾವುದೇ ಕೊಡುಗೆಗಳಿಲ್ಲ.", "offers.view": "ಕೊಡುಗೆ ನೋಡಿ", "offers.until": "ಮಾನ್ಯತೆ ದಿನಾಂಕ",
     "search.allCategories": "ಎಲ್ಲಾ ವರ್ಗಗಳು",
     "search.allSubcategories": "ಎಲ್ಲಾ ಉಪವರ್ಗಗಳು",
@@ -151,6 +178,15 @@ export const searchTranslations: Record<string, Record<string, string>> = {
     "subcategory.fruits": "ಹಣ್ಣುಗಳು"
   },
   "ta": {
+    "offers.type": "சலுகை வகை",
+    "offers.allTypes": "அனைத்து சலுகை வகைகள்",
+    "offers.cityTown": "நகரம் / பேரூர்",
+    "offers.search": "சலுகைகளைத் தேடுங்கள்",
+    "offers.searching": "தேடுகிறது…",
+    "offers.reset": "மீட்டமை",
+    "offers.results": "பொருந்தும் சலுகைகள்",
+    "offers.noMatches": "உங்கள் வடிப்பான்களுக்கு பொருந்தும் சலுகைகள் இல்லை.",
+    "offers.searchError": "சலுகைகளைத் தேட முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
     "offers.heading": "சலுகைகள் சாளரம்", "offers.eyebrow": "உங்கள் பண்ணைக்காக தேர்ந்தெடுக்கப்பட்டவை", "offers.all": "அனைத்தும்", "offers.promotions": "சிறப்பு சலுகைகள்", "offers.listings": "தேர்ந்தெடுக்கப்பட்ட விளம்பரங்கள்", "offers.empty": "தற்போது சலுகைகள் இல்லை.", "offers.view": "சலுகையைப் பார்க்க", "offers.until": "செல்லுபடியாகும் தேதி",
     "search.allCategories": "அனைத்து வகைகள்",
     "search.allSubcategories": "அனைத்து துணை வகைகள்",
@@ -201,6 +237,15 @@ export const searchTranslations: Record<string, Record<string, string>> = {
     "subcategory.fruits": "பழங்கள்"
   },
   "hi": {
+    "offers.type": "ऑफ़र प्रकार",
+    "offers.allTypes": "सभी ऑफ़र प्रकार",
+    "offers.cityTown": "शहर / कस्बा",
+    "offers.search": "ऑफ़र खोजें",
+    "offers.searching": "खोज रहे हैं…",
+    "offers.reset": "रीसेट",
+    "offers.results": "मिलते-जुलते ऑफ़र",
+    "offers.noMatches": "आपके फ़िल्टर से कोई ऑफ़र मेल नहीं खाता।",
+    "offers.searchError": "ऑफ़र खोज नहीं पाए। कृपया फिर से कोशिश करें।",
     "offers.heading": "ऑफ़र्स विंडो", "offers.eyebrow": "आपके खेत के लिए चुने गए", "offers.all": "सभी", "offers.promotions": "विशेष ऑफ़र", "offers.listings": "चुनिंदा विज्ञापन", "offers.empty": "अभी कोई ऑफ़र उपलब्ध नहीं है।", "offers.view": "ऑफ़र देखें", "offers.until": "मान्य तिथि",
     "search.allCategories": "सभी श्रेणियाँ",
     "search.allSubcategories": "सभी उपश्रेणियाँ",

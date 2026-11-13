@@ -2,3 +2,7 @@
 - [x] Add admin offer creation, editing, scheduling, visibility and deletion.
 - [x] Verify public tabs, empty state, mobile layout and offer validation tests.
 - [ ] Verify publishing and populated homepage display; blocked until an admin signs in to the preview.
+- [x] Add Offers Window category, subcategory, offer type and cascading location search.
+- [x] Add offer targeting fields to admin management and validate filter relationships.
+- [x] Test offer matching, sign-in gate and desktop/mobile search controls.
+- [ ] Verify signed-in offer search with published offers; blocked by no matching user session and no offers yet.

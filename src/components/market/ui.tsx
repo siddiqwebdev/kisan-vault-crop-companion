@@ -136,7 +136,7 @@ export type LocValue = { country: string; state: string; district: string; town:
 export const emptyLoc: LocValue = { country: "", state: "", district: "", town: "", village: "" };
 
 /** Cascading Country > State > District > Nearest town > Village selects backed by the database. */
-export function LocationFields({ value, onChange, className }: { value: LocValue; onChange: (v: LocValue) => void; className?: string }) {
+export function LocationFields({ value, onChange, className, townLabel }: { value: LocValue; onChange: (v: LocValue) => void; className?: string; townLabel?: string }) {
   const { t } = useLanguage();
   const { data } = useSuspenseQuery(taxonomyQuery);
   const opts = (level: Parameters<typeof childrenOf>[2], parent: string | null) =>
@@ -146,7 +146,7 @@ export function LocationFields({ value, onChange, className }: { value: LocValue
       <SelectField icon={Globe} label={t("search.country")} value={value.country} onChange={(v) => onChange({ ...emptyLoc, country: v })} options={opts("country", null)} placeholder={t("search.anyCountry")} />
       <SelectField icon={MapPin} label={t("search.state")} value={value.state} onChange={(v) => onChange({ ...emptyLoc, country: value.country, state: v })} options={opts("state", value.country)} placeholder={t("search.allStates")} disabled={!value.country} />
       <SelectField icon={MapPin} label={t("search.district")} value={value.district} onChange={(v) => onChange({ ...value, district: v, town: "", village: "" })} options={opts("district", value.state)} placeholder={t("search.allDistricts")} disabled={!value.state} />
-      <SelectField icon={Building2} label={t("search.town")} value={value.town} onChange={(v) => onChange({ ...value, town: v, village: "" })} options={opts("town", value.district)} placeholder={t("search.allTowns")} disabled={!value.district} />
+      <SelectField icon={Building2} label={townLabel ?? t("search.town")} value={value.town} onChange={(v) => onChange({ ...value, town: v, village: "" })} options={opts("town", value.district)} placeholder={t("search.allTowns")} disabled={!value.district} />
       <SelectField icon={Home} label={t("search.village")} value={value.village} onChange={(v) => onChange({ ...value, village: v })} options={opts("village", value.town)} placeholder={t("search.allVillages")} disabled={!value.town} />
     </div>
   );
