@@ -43,13 +43,13 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
       };
       navigate({ to: "/listings", search });
     }} className="grid gap-2 rounded-2xl bg-background p-2">
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr]">
+      <div className="grid min-w-0 gap-2 sm:grid-cols-2">
         <CategoryFields bySlug cat={cat} sub={sub} onChange={(c, s2) => { setCat(c); setSub(s2); }} />
-        <label className="flex flex-col gap-0.5 rounded-xl border border-border px-3 py-2 hover:bg-muted sm:col-span-2 lg:col-span-1">
+        <label className="flex min-w-0 flex-col gap-1 rounded-xl border border-border px-3 py-2 hover:bg-muted sm:col-span-2">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t("search.keyword")}</span>
-          <span className="flex items-center gap-2">
+          <span className="flex min-w-0 items-center gap-2">
             <Search className="h-4 w-4 shrink-0 text-primary" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={100} placeholder={t(tabConfig[tab].q)} className="w-full bg-transparent text-sm outline-none" />
+            <input aria-label={t("search.keyword")} title={t(tabConfig[tab].q)} value={q} onChange={(e) => setQ(e.target.value)} maxLength={100} placeholder={t(tabConfig[tab].q)} className="w-full min-w-0 bg-transparent text-sm outline-none" />
           </span>
         </label>
       </div>
