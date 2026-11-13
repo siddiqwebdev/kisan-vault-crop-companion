@@ -15,5 +15,6 @@
 - Admin functions must verify has_role server-side in every handler; never trust the UI's Admin link. Why: server functions are directly callable.
 - Shared search controls resolve labels through LanguageProvider, with browser-safe search translation fallbacks after database overrides; keep taxonomy IDs/slugs unchanged so localization never changes filtering.
 - Offers Window reads scheduled promotions and selected approved listings from public.offers; all offer writes verify admin role server-side. Why: visibility and management must remain consistent across direct calls and the homepage.
+- Offer search requires an authenticated server function; promotion targeting uses taxonomy IDs and linked offers inherit current listing targeting. Why: keep filters consistent with listings and preserve the sign-in requirement.
 - Direct listing-photo downloads are owner-scoped; shared photos use 15-minute signed URLs only after caller-scoped listing_images visibility and listing-owner folder checks. Why: preserve marketplace photos without exposing unrelated stored files.
 - Contact messages and newsletter subscriptions use validated create-only public server functions with explicit insert fields; client INSERT grants are revoked. Why: prevent direct writes from bypassing validation while preserving public forms.
