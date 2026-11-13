@@ -88,9 +88,9 @@ export function Hero() {
         </div>
 
         <div className="mt-10 w-full animate-rise rounded-3xl border border-forest-foreground/20 bg-forest-foreground/10 p-3 shadow-lift backdrop-blur-xl [animation-delay:150ms] lg:max-w-[66%]">
-          <div className="mb-3 flex gap-1 px-1">
+          <div className="mb-3 grid grid-cols-3 gap-1 px-1 sm:flex">
             {tabs.map((tabName) => (
-              <button key={tabName} type="button" aria-pressed={tab === tabName} onClick={() => setTab(tabName)} className={cn("rounded-full px-5 py-2 text-sm font-semibold transition-colors", tab === tabName ? "bg-background text-foreground" : "text-forest-foreground hover:bg-forest-foreground/10")}>{t(`nav.${tabName.toLowerCase()}`)}</button>
+              <button key={tabName} type="button" aria-pressed={tab === tabName} onClick={() => setTab(tabName)} className={cn("min-w-0 truncate rounded-full px-3 py-2 text-sm sm:px-5 font-semibold transition-colors", tab === tabName ? "bg-background text-foreground" : "text-forest-foreground hover:bg-forest-foreground/10")}>{t(`nav.${tabName.toLowerCase()}`)}</button>
             ))}
           </div>
           <SearchForm key={tab} tab={tab} />
