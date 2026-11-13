@@ -9,7 +9,7 @@ import { getContact, startConversation } from "@/lib/market/user.functions";
 import { taxonomyQuery } from "@/lib/market/hooks";
 import { useSession } from "@/lib/use-session";
 import { formatPrice, timeAgo, typeLabel, whatsappLink } from "@/lib/market/shared";
-import { cn } from "@/lib/utils";
+import { PhotoGallery } from "@/components/market/PhotoGallery";
 
 const listingQuery = (id: string) => queryOptions({ queryKey: ["listing", id], queryFn: () => getListing({ data: { id } }) });
 
@@ -55,10 +55,8 @@ function ListingPage() {
   const { data } = useSuspenseQuery(listingQuery(id));
   const { data: tax } = useSuspenseQuery(taxonomyQuery);
   const l = data.listing;
-  const [idx, setIdx] = useState(0);
   const cat = tax.categories.find((c) => c.id === l.category_id);
   const sub = tax.subcategories.find((s) => s.id === l.subcategory_id);
-  const images = l.images;
 
   return (
     <PageShell>
@@ -70,25 +68,7 @@ function ListingPage() {
         </nav>
         <div className="mt-5 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
           <div>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-muted">
-              {images[idx] && <img src={images[idx]} alt={l.title} className="h-full w-full object-cover" />}
-              {l.status === "sold" && <span className="absolute left-4 top-4 rounded-full bg-destructive px-3 py-1 text-sm font-semibold text-destructive-foreground">Sold</span>}
-              {images.length > 1 && (
-                <>
-                  <button aria-label="Previous photo" onClick={() => setIdx((i) => (i - 1 + images.length) % images.length)} className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-background/90"><ChevronLeft className="h-5 w-5" /></button>
-                  <button aria-label="Next photo" onClick={() => setIdx((i) => (i + 1) % images.length)} className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-background/90"><ChevronRight className="h-5 w-5" /></button>
-                </>
-              )}
-            </div>
-            {images.length > 1 && (
-              <div className="mt-3 flex gap-2 overflow-x-auto">
-                {images.map((src, i) => (
-                  <button key={src + i} onClick={() => setIdx(i)} className={cn("h-20 w-24 shrink-0 overflow-hidden rounded-xl border-2", i === idx ? "border-primary" : "border-transparent")}>
-                    <img src={src} alt="" className="h-full w-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
+            <PhotoGallery key={l.id} images={l.images} title={l.title} sold={l.status === "sold"} />
             <section className="mt-8">
               <h2 className="font-display text-xl font-bold">About this ad</h2>
               <p className="mt-3 whitespace-pre-line text-foreground/80">{l.description || "No description provided."}</p>

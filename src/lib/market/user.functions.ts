@@ -4,6 +4,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { toCards, resolvePhotos, CARD_SELECT, type CardRow } from "./server-client";
 import { PAGE_SIZE, type ListingDetail } from "./shared";
 
+import { photoPathsSchema } from "./photos";
+
 const uuid = z.string().uuid();
 const optUuid = uuid.optional().or(z.literal("").transform(() => undefined));
 
@@ -177,7 +179,7 @@ const listingSchema = z.object({
   phone: z.string().trim().min(6, "Phone number is required").max(30),
   whatsapp: z.string().trim().max(30),
   specs: z.record(z.string().max(60), z.string().max(200)),
-  photos: z.array(z.string().min(1).max(300)).max(8),
+  photos: photoPathsSchema,
 });
 export type ListingInput = z.input<typeof listingSchema>;
 
@@ -201,8 +203,9 @@ export const saveListing = createServerFn({ method: "POST" })
       listingId = row.id;
       await sb.from("listing_contacts").insert({ listing_id: listingId, phone, whatsapp });
     }
+    if (!listingId) throw new Error("Could not save your ad");
     if (photos.length) {
-      const { error } = await sb.from("listing_images").insert(photos.map((path, i) => ({ listing_id: listingId!, path, sort_order: i })));
+      const { error } = await sb.from("listing_images").insert(photos.map((path, i) => ({ listing_id: listingId, path, sort_order: i })));
       if (error) throw new Error("Could not save photos");
     }
     return { id: listingId };
