@@ -29,6 +29,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     if (saved) setLangState(saved);
   }, []);
 
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   const map = useMemo(() => {
     const m = new Map<string, string>();
     for (const row of data.translations) m.set(`${row.language_code}:${row.key}`, row.value);

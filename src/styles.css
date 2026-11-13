@@ -231,3 +231,14 @@ section:first-child > img {
     color: var(--color-foreground);
   }
 }
+
+/* Indic vowel marks extend beyond Latin line boxes. Keep translated text
+   comfortably separated, including headings with explicit tight utilities. */
+html:is(:lang(te), :lang(kn), :lang(ta), :lang(hi)) :is(h1, h2, h3, h4, .font-display) {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+html:is(:lang(te), :lang(kn), :lang(ta), :lang(hi)) :is(p, label, button, select, input, textarea) {
+  line-height: 1.75;
+}
