@@ -6,3 +6,6 @@
 - [x] Add offer targeting fields to admin management and validate filter relationships.
 - [x] Test offer matching, sign-in gate and desktop/mobile search controls.
 - [ ] Verify signed-in offer search with published offers; blocked by no matching user session and no offers yet.
+- [ ] Improve multi-photo post uploads, duplicate detection, cover selection and full-size gallery.
+- [ ] Replace repeated sample listing photos with distinct high-quality imagery.
+- [ ] Test photo validation and public galleries on desktop/mobile; signed-in posting needs a user session.
