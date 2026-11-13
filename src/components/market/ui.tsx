@@ -10,6 +10,7 @@ import { useSession } from "@/lib/use-session";
 import { useFavoriteIds, taxonomyQuery, childrenOf } from "@/lib/market/hooks";
 import { toggleFavorite } from "@/lib/market/user.functions";
 import { formatPrice, timeAgo, typeLabel, type ListingCard as Card } from "@/lib/market/shared";
+import { useLanguage } from "@/components/home/LanguageProvider";
 
 export function PageShell({ children, title, eyebrow, intro }: { children: ReactNode; title?: string; eyebrow?: string; intro?: ReactNode }) {
   return (
@@ -74,6 +75,7 @@ export function SaveButton({ id, className }: { id: string; className?: string }
 }
 
 export function ListingCardView({ l, footer }: { l: Card; footer?: ReactNode }) {
+  const { t } = useLanguage();
   return (
     <article className="group relative overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift">
       <Link to="/listings/$id" params={{ id: l.id }} className="block">
@@ -84,8 +86,8 @@ export function ListingCardView({ l, footer }: { l: Card; footer?: ReactNode }) 
             <div className="grid h-full place-items-center text-muted-foreground"><ImageOff className="h-8 w-8" /></div>
           )}
           <div className="absolute left-3 top-3 flex gap-1.5">
-            <span className="rounded-full bg-background/90 px-2.5 py-1 text-xs font-semibold backdrop-blur">{typeLabel(l.listing_type)}</span>
-            {l.status === "sold" && <span className="rounded-full bg-destructive px-2.5 py-1 text-xs font-semibold text-destructive-foreground">Sold</span>}
+            <span className="rounded-full bg-background/90 px-2.5 py-1 text-xs font-semibold backdrop-blur">{t(l.listing_type === "rent" ? "list.rent" : "list.sale")}</span>
+            {l.status === "sold" && <span className="rounded-full bg-destructive px-2.5 py-1 text-xs font-semibold text-destructive-foreground">{t("list.sold")}</span>}
           </div>
         </div>
         <div className="p-5">
@@ -135,30 +137,37 @@ export const emptyLoc: LocValue = { country: "", state: "", district: "", town: 
 
 /** Cascading Country > State > District > Nearest town > Village selects backed by the database. */
 export function LocationFields({ value, onChange, className }: { value: LocValue; onChange: (v: LocValue) => void; className?: string }) {
+  const { t } = useLanguage();
   const { data } = useSuspenseQuery(taxonomyQuery);
   const opts = (level: Parameters<typeof childrenOf>[2], parent: string | null) =>
     childrenOf(data.locations, parent, level).map((l) => ({ value: l.id, label: l.name }));
   return (
     <div className={cn("grid gap-2 sm:grid-cols-2 lg:grid-cols-5", className)}>
-      <SelectField icon={Globe} label="Country" value={value.country} onChange={(v) => onChange({ ...emptyLoc, country: v })} options={opts("country", null)} placeholder="Any country" />
-      <SelectField icon={MapPin} label="State" value={value.state} onChange={(v) => onChange({ ...emptyLoc, country: value.country, state: v })} options={opts("state", value.country)} placeholder="All states" disabled={!value.country} />
-      <SelectField icon={MapPin} label="District" value={value.district} onChange={(v) => onChange({ ...value, district: v, town: "", village: "" })} options={opts("district", value.state)} placeholder="All districts" disabled={!value.state} />
-      <SelectField icon={Building2} label="Nearest town" value={value.town} onChange={(v) => onChange({ ...value, town: v, village: "" })} options={opts("town", value.district)} placeholder="All towns" disabled={!value.district} />
-      <SelectField icon={Home} label="Village" value={value.village} onChange={(v) => onChange({ ...value, village: v })} options={opts("village", value.town)} placeholder="All villages" disabled={!value.town} />
+      <SelectField icon={Globe} label={t("search.country")} value={value.country} onChange={(v) => onChange({ ...emptyLoc, country: v })} options={opts("country", null)} placeholder={t("search.anyCountry")} />
+      <SelectField icon={MapPin} label={t("search.state")} value={value.state} onChange={(v) => onChange({ ...emptyLoc, country: value.country, state: v })} options={opts("state", value.country)} placeholder={t("search.allStates")} disabled={!value.country} />
+      <SelectField icon={MapPin} label={t("search.district")} value={value.district} onChange={(v) => onChange({ ...value, district: v, town: "", village: "" })} options={opts("district", value.state)} placeholder={t("search.allDistricts")} disabled={!value.state} />
+      <SelectField icon={Building2} label={t("search.town")} value={value.town} onChange={(v) => onChange({ ...value, town: v, village: "" })} options={opts("town", value.district)} placeholder={t("search.allTowns")} disabled={!value.district} />
+      <SelectField icon={Home} label={t("search.village")} value={value.village} onChange={(v) => onChange({ ...value, village: v })} options={opts("village", value.town)} placeholder={t("search.allVillages")} disabled={!value.town} />
     </div>
   );
 }
 
 /** Category > Sub category selects. Values are slugs when `bySlug`, otherwise ids. */
 export function CategoryFields({ cat, sub, onChange, bySlug }: { cat: string; sub: string; onChange: (cat: string, sub: string) => void; bySlug?: boolean }) {
+  const { t } = useLanguage();
+  const translated = (prefix: string, slug: string, name: string) => {
+    const key = `${prefix}.${slug}`;
+    const label = t(key);
+    return label === key ? name : label;
+  };
   const { data } = useSuspenseQuery(taxonomyQuery);
   const key = (x: { id: string; slug: string }) => (bySlug ? x.slug : x.id);
   const current = data.categories.find((c) => key(c) === cat);
   const subs = current ? data.subcategories.filter((s) => s.category_id === current.id) : [];
   return (
     <>
-      <SelectField icon={LayoutGrid} label="Category" value={cat} onChange={(v) => onChange(v, "")} options={data.categories.map((c) => ({ value: key(c), label: c.name }))} placeholder="All categories" />
-      <SelectField icon={Layers} label="Sub category" value={sub} onChange={(v) => onChange(cat, v)} options={subs.map((s) => ({ value: key(s), label: s.name }))} placeholder={cat ? "All sub categories" : "Pick a category first"} disabled={!cat} />
+      <SelectField icon={LayoutGrid} label={t("search.category")} value={cat} onChange={(v) => onChange(v, "")} options={data.categories.map((c) => ({ value: key(c), label: translated("cat", c.slug, c.name) }))} placeholder={t("search.allCategories")} />
+      <SelectField icon={Layers} label={t("search.subcategory")} value={sub} onChange={(v) => onChange(cat, v)} options={subs.map((s) => ({ value: key(s), label: translated("subcategory", s.slug, s.name) }))} placeholder={cat ? t("search.allSubcategories") : t("search.pickCategory")} disabled={!cat} />
     </>
   );
 }

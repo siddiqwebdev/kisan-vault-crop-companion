@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils";
 
 const tabs = ["Buy", "Rent", "Sell"] as const;
 const tabConfig = {
-  Buy: { cats: ["All categories", "Tractors", "Land", "Crops", "Property", "Equipment"], q: "What do you want to buy?", cta: "Search" },
-  Rent: { cats: ["All rentals", "Tractors", "Harvesters", "JCB", "Land on lease", "Farm services"], q: "What do you want to rent?", cta: "Find rentals" },
-  Sell: { cats: ["What are you selling?", "Tractor", "Land", "Crops", "Property", "Equipment"], q: "Title, e.g. Mahindra 575 DI, 2019", cta: "Post listing" },
+  Buy: { q: "search.buyPlaceholder", cta: "search.cta" },
+  Rent: { q: "search.rentPlaceholder", cta: "search.rentCta" },
+  Sell: { q: "search.sellPlaceholder", cta: "search.sellCta" },
 } as const;
 const stats = [
   { icon: Users, value: "2.4L+", labelKey: "stats.farmers" },
@@ -49,18 +49,18 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
           <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t("search.keyword")}</span>
           <span className="flex items-center gap-2">
             <Search className="h-4 w-4 shrink-0 text-primary" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={100} placeholder={tabConfig[tab].q} className="w-full bg-transparent text-sm outline-none" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={100} placeholder={t(tabConfig[tab].q)} className="w-full bg-transparent text-sm outline-none" />
           </span>
         </label>
       </div>
       {tab !== "Sell" && <LocationFields value={loc} onChange={setLoc} />}
       <button type="submit" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-forest">
         {user || tab === "Sell" ? <Search className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-        {tab === "Buy" ? t("search.cta") : tabConfig[tab].cta}
+        {t(tabConfig[tab].cta)}
       </button>
       {!user && (
         <p className="text-center text-xs text-muted-foreground">
-          You'll be asked to sign in with a free Kisan Vault account to see results.
+          {t("search.signinHint")}
         </p>
       )}
     </form>
