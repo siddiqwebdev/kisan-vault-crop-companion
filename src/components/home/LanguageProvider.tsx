@@ -3,6 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronDown, Globe } from "lucide-react";
 import { getLanguageData, type LanguageRow } from "./language.functions";
 import { cn } from "@/lib/utils";
+import { searchTranslations } from "./search-translations";
 
 export const languageQueryOptions = queryOptions({
   queryKey: ["language-data"],
@@ -42,7 +43,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         setLangState(code);
         window.localStorage.setItem("kv-lang", code);
       },
-      t: (key: string) => map.get(`${lang}:${key}`) ?? map.get(`en:${key}`) ?? key,
+      t: (key: string) => map.get(`${lang}:${key}`) ?? searchTranslations[lang]?.[key] ?? map.get(`en:${key}`) ?? searchTranslations["en"]?.[key] ?? key,
     }),
     [data.languages, lang, map],
   );

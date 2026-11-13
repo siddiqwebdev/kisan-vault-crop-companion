@@ -53,7 +53,7 @@ export function Categories() {
               <ArrowUpRight className="absolute right-4 top-4 h-5 w-5 text-primary-foreground opacity-0 transition-all group-hover:opacity-100" />
               <div className="absolute inset-x-4 bottom-4 text-primary-foreground">
                 <div className="font-display text-lg font-semibold leading-tight">{label}</div>
-                <div className="mt-0.5 text-xs opacity-80">{counts[c.id] ?? 0} ads</div>
+                <div className="mt-0.5 text-xs opacity-80">{counts[c.id] ?? 0} {t("cat.listings")}</div>
               </div>
             </Link>
           );
@@ -65,15 +65,15 @@ export function Categories() {
 
 const tabs = [
   { key: "list.all", en: "All", type: undefined },
-  { key: "nav.buy", en: "For sale", type: "sale" },
-  { key: "nav.rent", en: "For rent", type: "rent" },
+  { key: "list.sale", en: "For sale", type: "sale" },
+  { key: "list.rent", en: "For rent", type: "rent" },
 ] as const;
 
 export function Listings() {
   const [tab, setTab] = useState<(typeof tabs)[number]["en"]>("All");
   const { t } = useLanguage();
   const { data: listings } = useSuspenseQuery(latestQuery);
-  const current = tabs.find((x) => x.en === tab)!;
+  const current = tabs.find((x) => x.en === tab) ?? tabs[0];
   const shown = current.type ? listings.filter((l) => l.listing_type === current.type) : listings;
   return (
     <section id="latest" className="mx-auto max-w-7xl px-5 pb-20">
@@ -86,7 +86,7 @@ export function Listings() {
       </div>
       <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
         {tabs.map((f) => (
-          <button key={f.en} onClick={() => setTab(f.en)} className={cn("shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors", tab === f.en ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary")}>{f.en === "All" ? t(f.key) : f.en}</button>
+          <button key={f.en} onClick={() => setTab(f.en)} className={cn("shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors", tab === f.en ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary")}>{t(f.key)}</button>
         ))}
       </div>
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
