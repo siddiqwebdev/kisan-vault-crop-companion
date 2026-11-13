@@ -6,8 +6,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Pencil, Trash2, CheckCircle2, Send, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell, ListingCardView, EmptyState } from "@/components/market/ui";
-import { getMyListings, getFavorites, getConversations, getMessages, sendMessage, markSold, deleteListing, getMe, updateProfile } from "@/lib/market/user.functions";
-import { useLanguage } from "@/components/home/LanguageProvider";
+import { getMyListings, getFavorites, getConversations, getMessages, sendMessage, markSold, deleteListing } from "@/lib/market/user.functions";
+import { CustomerProfile } from "@/components/market/CustomerProfile";
 import { timeAgo } from "@/lib/market/shared";
 import { cn } from "@/lib/utils";
 
@@ -157,29 +157,5 @@ function Thread({ id, listingId }: { id: string; listingId?: string | undefined 
 
 function Profile() {
   const { user } = Route.useRouteContext();
-  const qc = useQueryClient();
-  const { languages, setLang } = useLanguage();
-  const me = useQuery({ queryKey: ["me", user.id], queryFn: () => getMe() });
-  const [f, setF] = useState({ full_name: "", phone: "", village: "", preferred_language: "en" });
-  useEffect(() => { if (me.data) setF(me.data.profile); }, [me.data]);
-  const save = useMutation({
-    mutationFn: () => updateProfile({ data: f }),
-    onSuccess: () => { setLang(f.preferred_language); toast.success("Profile saved"); qc.invalidateQueries({ queryKey: ["me"] }); },
-    onError: (e) => toast.error(e.message),
-  });
-  const input = "w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm outline-none focus:border-primary";
-  return (
-    <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="max-w-xl space-y-4 rounded-3xl border border-border bg-card p-6 shadow-soft">
-      <p className="text-sm text-muted-foreground">Signed in as <b>{user.email}</b></p>
-      <label className="block"><span className="mb-1.5 block text-sm font-semibold">Full name</span><input className={input} maxLength={100} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></label>
-      <label className="block"><span className="mb-1.5 block text-sm font-semibold">Phone</span><input className={input} maxLength={30} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
-      <label className="block"><span className="mb-1.5 block text-sm font-semibold">Village</span><input className={input} maxLength={100} value={f.village} onChange={(e) => setF({ ...f, village: e.target.value })} /></label>
-      <label className="block"><span className="mb-1.5 block text-sm font-semibold">Preferred language</span>
-        <select className={input} value={f.preferred_language} onChange={(e) => setF({ ...f, preferred_language: e.target.value })}>
-          {languages.map((l) => <option key={l.code} value={l.code}>{l.name_native} ({l.name_english})</option>)}
-        </select></label>
-      <button disabled={save.isPending} className="flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground">{save.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Save profile</button>
-      <p className="flex items-center gap-1 text-xs text-muted-foreground"><MessageSquare className="h-3.5 w-3.5" /> Your phone is used to pre-fill new ads.</p>
-    </form>
-  );
+  return <CustomerProfile user={user} />;
 }

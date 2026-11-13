@@ -543,33 +543,93 @@ export type Database = {
       }
       profiles: {
         Row: {
+          address: string
+          country_id: string | null
           created_at: string
+          district_id: string | null
           full_name: string
+          gender: string
           id: string
+          mandal_id: string | null
           phone: string
           preferred_language: string
+          profession: string
+          state_id: string | null
           updated_at: string
           village: string
+          village_id: string | null
         }
         Insert: {
+          address?: string
+          country_id?: string | null
           created_at?: string
+          district_id?: string | null
           full_name?: string
+          gender?: string
           id: string
+          mandal_id?: string | null
           phone?: string
           preferred_language?: string
+          profession?: string
+          state_id?: string | null
           updated_at?: string
           village?: string
+          village_id?: string | null
         }
         Update: {
+          address?: string
+          country_id?: string | null
           created_at?: string
+          district_id?: string | null
           full_name?: string
+          gender?: string
           id?: string
+          mandal_id?: string | null
           phone?: string
           preferred_language?: string
+          profession?: string
+          state_id?: string | null
           updated_at?: string
           village?: string
+          village_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_country_id_fkey"
+            columns: ["country_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_district_id_fkey"
+            columns: ["district_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_mandal_id_fkey"
+            columns: ["mandal_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_state_id_fkey"
+            columns: ["state_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_village_id_fkey"
+            columns: ["village_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       subcategories: {
         Row: {

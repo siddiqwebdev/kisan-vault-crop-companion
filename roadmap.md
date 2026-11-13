@@ -1,4 +1,7 @@
 - [x] Add Offers Window for promotions and selected listings.
+- [x] Expand customer profile fields and cascading address selections; pass profile validation tests.
+- [ ] Verify customer profile saving and reload; blocked until the customer signs in to the preview.
+- [ ] Populate actual Mandal and nearest-village choices; blocked by missing Mandal address data.
 - [x] Add admin offer creation, editing, scheduling, visibility and deletion.
 - [x] Verify public tabs, empty state, mobile layout and offer validation tests.
 - [ ] Verify publishing and populated homepage display; blocked until an admin signs in to the preview.
