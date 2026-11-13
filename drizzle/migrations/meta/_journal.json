@@ -43,6 +43,13 @@
       "when": 1794310373326,
       "tag": "0005_newsletter_subscribers",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794547434752,
+      "tag": "0006_scope_listing_photo_reads",
+      "breakpoints": true
     }
   ]
 }
