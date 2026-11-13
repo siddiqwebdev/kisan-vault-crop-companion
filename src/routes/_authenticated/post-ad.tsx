@@ -1,15 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { ImagePlus, Loader2, X, Plus, Check } from "lucide-react";
+import { ImagePlus, Loader2, X, Plus, Check, Star } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell, CategoryFields, LocationFields, emptyLoc, locationLabel, type LocValue } from "@/components/market/ui";
 import { taxonomyQuery } from "@/lib/market/hooks";
 import { saveListing, getMyListing, getMe } from "@/lib/market/user.functions";
 import { PRICE_UNITS } from "@/lib/market/shared";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { inspectPhoto, photoQualityError, MAX_LISTING_PHOTOS, MAX_PHOTO_BYTES } from "@/lib/market/photos";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/post-ad")({
@@ -29,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/post-ad")({
 });
 
 const steps = ["What", "Details", "Location", "Photos & contact"] as const;
-type Photo = { path: string; url?: string | undefined };
+type Photo = { path: string; url?: string | undefined; fingerprint?: string };
 
 function PostAd() {
   const { edit } = Route.useSearch();
@@ -37,7 +39,7 @@ function PostAd() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: tax } = useSuspenseQuery(taxonomyQuery);
-  const existing = useQuery({ queryKey: ["my-listing", edit], queryFn: () => getMyListing({ data: { id: edit! } }), enabled: !!edit });
+  const existing = useQuery({ queryKey: ["my-listing", edit], queryFn: () => { if (!edit) throw new Error("Ad not found"); return getMyListing({ data: { id: edit } }); }, enabled: !!edit });
   const me = useQuery({ queryKey: ["me", user.id], queryFn: () => getMe() });
 
   const [step, setStep] = useState(0);
@@ -52,6 +54,9 @@ function PostAd() {
   const [loc, setLoc] = useState<LocValue>(emptyLoc);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [uploading, setUploading] = useState(false);
+  const uploadLock = useRef(false);
+  const previewUrls = useRef(new Set<string>());
+  useEffect(() => () => { for (const url of previewUrls.current) URL.revokeObjectURL(url); }, []);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
@@ -73,20 +78,44 @@ function PostAd() {
   }, [me.data, edit]);
 
   async function upload(files: FileList | null) {
-    if (!files) return;
-    const list = Array.from(files).slice(0, 8 - photos.length);
+    if (!files || uploadLock.current) return;
+    uploadLock.current = true;
     setUploading(true);
+    const fingerprints = new Set(photos.map((p) => p.fingerprint).filter(Boolean));
+    let count = photos.length;
     try {
-      for (const f of list) {
-        if (!f.type.startsWith("image/")) { toast.error(`${f.name} is not an image`); continue; }
-        if (f.size > 8 * 1024 * 1024) { toast.error(`${f.name} is larger than 8 MB`); continue; }
-        const ext = f.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-        const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-        const { error } = await supabase.storage.from("listing-photos").upload(path, f, { contentType: f.type });
-        if (error) { toast.error("Upload failed"); continue; }
-        setPhotos((p) => [...p, { path, url: URL.createObjectURL(f) }]);
+      // Compare original file content, including photos already on an edited post.
+      for (const photo of photos) if (!photo.fingerprint && photo.url) {
+        try {
+          const response = await fetch(photo.url);
+          if (!response.ok) continue;
+          const blob = await response.blob();
+          const details = await inspectPhoto(new File([blob], "existing", { type: blob.type }));
+          fingerprints.add(details.fingerprint);
+        } catch { /* Unavailable old images do not block new uploads. */ }
       }
-    } finally { setUploading(false); }
+      for (const file of Array.from(files)) {
+        if (count >= MAX_LISTING_PHOTOS) { toast.error("You can add up to 8 photos per post"); break; }
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > MAX_PHOTO_BYTES) {
+          toast.error(`${file.name}: use JPG, PNG or WebP smaller than 8 MB`); continue;
+        }
+        try {
+          const details = await inspectPhoto(file);
+          const qualityError = photoQualityError({ type: file.type, size: file.size, ...details });
+          if (qualityError) { toast.error(`${file.name}: ${qualityError}`); continue; }
+          if (fingerprints.has(details.fingerprint)) { toast.error(`${file.name}: this photo is already added`); continue; }
+          const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+          const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+          const { error } = await supabase.storage.from("listing-photos").upload(path, file, { contentType: file.type });
+          if (error) { toast.error("Upload failed. Please try again."); continue; }
+          const url = URL.createObjectURL(file);
+          previewUrls.current.add(url);
+          fingerprints.add(details.fingerprint);
+          count += 1;
+          setPhotos((p) => [...p, { path, url, fingerprint: details.fingerprint }]);
+        } catch { toast.error(`${file.name}: could not read this image`); }
+      }
+    } finally { setUploading(false); uploadLock.current = false; }
   }
 
   const valid = [
@@ -186,19 +215,20 @@ function PostAd() {
           {step === 3 && (
             <div className="space-y-5">
               <div>
-                <span className="mb-2 block text-sm font-semibold">Photos ({photos.length}/8)</span>
+                <span className="mb-2 block text-sm font-semibold">Photos ({photos.length}/{MAX_LISTING_PHOTOS})</span>
                 <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
                   {photos.map((p, i) => (
                     <div key={p.path} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
-                      {p.url && <img src={p.url} alt="" className="h-full w-full object-cover" />}
+                      {p.url && <img src={p.url} alt={`Post photo ${i + 1}`} className="h-full w-full object-cover" />}
                       {i === 0 && <span className="absolute bottom-1 left-1 rounded bg-background/90 px-1.5 text-[10px] font-semibold">Cover</span>}
-                      <button type="button" aria-label="Remove photo" onClick={() => setPhotos((x) => x.filter((y) => y.path !== p.path))} className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-background/90"><X className="h-3.5 w-3.5" /></button>
+                      <Button type="button" variant="secondary" size="icon" disabled={uploading} aria-label={`Remove photo ${i + 1}`} title="Remove photo" onClick={() => { if (p.url?.startsWith("blob:")) { URL.revokeObjectURL(p.url); previewUrls.current.delete(p.url); } setPhotos((x) => x.filter((y) => y.path !== p.path)); }} className="absolute right-1 top-1 h-7 w-7"><X className="h-3.5 w-3.5" /></Button>
+                      {i > 0 && <Button type="button" variant="secondary" size="icon" disabled={uploading} aria-label={`Use photo ${i + 1} as cover`} title="Use as cover" onClick={() => setPhotos((x) => [p, ...x.filter((y) => y.path !== p.path)])} className="absolute bottom-1 right-1 h-7 w-7"><Star className="h-3.5 w-3.5" /></Button>}
                     </div>
                   ))}
-                  {photos.length < 8 && (
+                  {photos.length < MAX_LISTING_PHOTOS && (
                     <label className="grid aspect-square cursor-pointer place-items-center rounded-xl border-2 border-dashed border-border text-muted-foreground hover:border-primary hover:text-primary">
                       {uploading ? <Loader2 className="h-6 w-6 animate-spin" /> : <span className="flex flex-col items-center gap-1 text-xs font-semibold"><ImagePlus className="h-6 w-6" /> Add photos</span>}
-                      <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => upload(e.target.files)} />
+                      <input aria-label="Add photos" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploading} className="hidden" onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} />
                     </label>
                   )}
                 </div>
