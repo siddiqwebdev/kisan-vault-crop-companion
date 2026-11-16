@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Pencil, Trash2, CheckCircle2, Send, MessageSquare } from "lucide-react";
+import { Loader2, Pencil, Trash2, CheckCircle2, Send, MessageSquare, Tag, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell, ListingCardView, EmptyState } from "@/components/market/ui";
 import { getMyListings, getFavorites, getConversations, getMessages, sendMessage, markSold, deleteListing } from "@/lib/market/user.functions";
@@ -42,6 +42,14 @@ function Dashboard() {
   return (
     <PageShell eyebrow="My account" title="Dashboard">
       <div className="mx-auto max-w-7xl px-5 py-8">
+        <Link to="/offers" className="group mb-8 flex items-center gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-secondary text-primary"><Tag className="h-6 w-6" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Offers Window</span>
+            <span className="block text-sm text-muted-foreground">Browse current promotions and featured listings, and search offers by category, type and location.</span>
+          </span>
+          <ArrowUpRight className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </Link>
         <div className="flex gap-2 overflow-x-auto border-b border-border">
           {tabs.map((t) => (
             <Link key={t.id} to="/dashboard" search={{ tab: t.id }} className={cn("-mb-px shrink-0 border-b-2 px-4 py-3 text-sm font-semibold", tab === t.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>{t.label}</Link>
