@@ -77,6 +77,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           </nav>
           <div className="flex items-center gap-2">
             <LanguagePicker light={light} className="hidden md:block" />
+            <LanguagePicker light={light} compact className="md:hidden" />
             {!loading && !user && (
               <Link to="/auth" search={{ redirect: "/" }} className={cn("hidden text-sm font-semibold sm:block", light ? "text-forest-foreground" : "text-foreground")}>{t("header.signin")}</Link>
             )}
