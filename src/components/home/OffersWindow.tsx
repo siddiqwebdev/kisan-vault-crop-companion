@@ -40,7 +40,7 @@ export function OffersWindow() {
         e.preventDefault();
         if (!user) {
           try { sessionStorage.setItem("offer-search-draft", JSON.stringify(filters)); } catch { /* Storage is optional. */ }
-          navigate({ to: "/auth", search: { redirect: "/#offers" } }); return;
+          navigate({ to: "/auth", search: { redirect: "/offers" } }); return;
         }
         setBusy(true); setError(false);
         try { setResults(await search({ data: filters })); } catch { setError(true); } finally { setBusy(false); }
