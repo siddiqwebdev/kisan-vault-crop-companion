@@ -85,6 +85,13 @@
       "when": 1794550925808,
       "tag": "0011_expand_customer_profile_details",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794813915793,
+      "tag": "0012_lock_trigger_functions",
+      "breakpoints": true
     }
   ]
 }
