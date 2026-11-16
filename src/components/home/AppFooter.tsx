@@ -65,7 +65,7 @@ export function Footer() {
       </div>
       <div className="mx-auto mt-16 flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-forest-foreground/15 px-5 py-6 text-xs opacity-60">
         <span>{t("footer.rights")}</span>
-        <LanguagePicker light />
+        <LanguagePicker light className="hidden md:block" />
       </div>
     </footer>
   );

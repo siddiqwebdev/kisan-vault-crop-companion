@@ -67,7 +67,7 @@ export function useLanguage() {
   return useContext(LanguageContext) ?? fallback;
 }
 
-export function LanguagePicker({ light, className }: { light?: boolean; className?: string }) {
+export function LanguagePicker({ light, className, compact }: { light?: boolean; className?: string; compact?: boolean }) {
   const { languages, lang, setLang } = useLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -99,14 +99,15 @@ export function LanguagePicker({ light, className }: { light?: boolean; classNam
         aria-label="Choose language"
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+          "flex items-center gap-1.5 rounded-full border text-xs font-medium transition-colors",
+          compact ? "px-2.5 py-2" : "px-3 py-1.5",
           light
             ? "border-forest-foreground/30 text-forest-foreground hover:bg-forest-foreground/10"
             : "border-border text-muted-foreground hover:bg-muted",
         )}
       >
         <Globe className="h-3.5 w-3.5" />
-        {current?.name_native ?? "English"}
+        {!compact && (current?.name_native ?? "English")}
         <ChevronDown className={cn("h-3 w-3 transition-transform", open && "rotate-180")} />
       </button>
       {open && (
