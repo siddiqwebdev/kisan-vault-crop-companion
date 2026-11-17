@@ -30,7 +30,7 @@ export type SearchInput = z.input<typeof searchSchema>;
 /** Searching platform data requires a signed-in account. */
 export const searchListings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: SearchInput) => searchSchema.parse(d))
+  .validator((d: SearchInput) => searchSchema.parse(d))
   .handler(async ({ data, context }) => {
     const sb = context.supabase;
     let q = sb.from("listings").select(CARD_SELECT, { count: "exact" }).in("status", ["approved"]);
@@ -79,7 +79,7 @@ export const getMe = createServerFn({ method: "GET" })
 
 export const updateProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: z.input<typeof profileSchema>) => profileSchema.parse(d))
+  .validator((d: z.input<typeof profileSchema>) => profileSchema.parse(d))
   .handler(async ({ data, context }) => {
     const sb = context.supabase;
     const [{ data: locations, error: locError }, { data: language, error: langError }] = await Promise.all([
@@ -96,7 +96,7 @@ export const updateProfile = createServerFn({ method: "POST" })
 
 export const getContact = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
+  .validator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
   .handler(async ({ data, context }) => {
     const { data: row } = await context.supabase.from("listing_contacts").select("phone,whatsapp").eq("listing_id", data.id).maybeSingle();
     return { phone: row?.phone ?? "", whatsapp: row?.whatsapp || row?.phone || "" };
@@ -112,7 +112,7 @@ export const getFavoriteIds = createServerFn({ method: "GET" })
 
 export const toggleFavorite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string; saved: boolean }) => ({ id: uuid.parse(d.id), saved: Boolean(d.saved) }))
+  .validator((d: { id: string; saved: boolean }) => ({ id: uuid.parse(d.id), saved: Boolean(d.saved) }))
   .handler(async ({ data, context }) => {
     const sb = context.supabase;
     const res = data.saved
@@ -145,7 +145,7 @@ export const getMyListings = createServerFn({ method: "GET" })
 
 export const getMyListing = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
+  .validator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
   .handler(async ({ data, context }) => {
     const sb = context.supabase;
     const { data: row } = await sb.from("listings").select("*, listing_images(path,sort_order), listing_contacts(phone,whatsapp)").eq("id", data.id).eq("user_id", context.userId).maybeSingle();
@@ -188,7 +188,7 @@ export type ListingInput = z.input<typeof listingSchema>;
 
 export const saveListing = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: ListingInput) => listingSchema.parse(d))
+  .validator((d: ListingInput) => listingSchema.parse(d))
   .handler(async ({ data, context }) => {
     const sb = context.supabase;
     const { id, phone, whatsapp, photos, ...fields } = data;
@@ -216,7 +216,7 @@ export const saveListing = createServerFn({ method: "POST" })
 
 export const markSold = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
+  .validator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("listings").update({ status: "sold" }).eq("id", data.id).eq("user_id", context.userId);
     if (error) throw new Error("Only live ads can be marked as sold");
@@ -225,7 +225,7 @@ export const markSold = createServerFn({ method: "POST" })
 
 export const deleteListing = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
+  .validator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("listings").delete().eq("id", data.id);
     if (error) throw new Error("Could not delete the ad");
@@ -235,7 +235,7 @@ export const deleteListing = createServerFn({ method: "POST" })
 // ---------- Messages ----------
 export const startConversation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { listingId: string; body: string }) => ({
+  .validator((d: { listingId: string; body: string }) => ({
     listingId: uuid.parse(d.listingId),
     body: z.string().trim().min(1).max(2000).parse(d.body),
   }))
@@ -278,7 +278,7 @@ export const getConversations = createServerFn({ method: "GET" })
 
 export const getMessages = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { conversationId: string }) => ({ conversationId: uuid.parse(d.conversationId) }))
+  .validator((d: { conversationId: string }) => ({ conversationId: uuid.parse(d.conversationId) }))
   .handler(async ({ data, context }) => {
     const { data: rows } = await context.supabase
       .from("messages")
@@ -290,7 +290,7 @@ export const getMessages = createServerFn({ method: "POST" })
 
 export const sendMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { conversationId: string; body: string }) => ({
+  .validator((d: { conversationId: string; body: string }) => ({
     conversationId: uuid.parse(d.conversationId),
     body: z.string().trim().min(1).max(2000).parse(d.body),
   }))

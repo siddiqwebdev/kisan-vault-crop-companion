@@ -21,7 +21,7 @@ export const getTaxonomy = createServerFn({ method: "GET" }).handler(async () =>
 });
 
 export const getLatestListings = createServerFn({ method: "GET" })
-  .inputValidator((d: { limit?: number } | undefined) => ({ limit: Math.min(24, Math.max(1, d?.limit ?? 8)) }))
+  .validator((d: { limit?: number } | undefined) => ({ limit: Math.min(24, Math.max(1, d?.limit ?? 8)) }))
   .handler(async ({ data }) => {
     const sb = publicClient();
     const { data: rows, error } = await sb
@@ -44,7 +44,7 @@ export const getCategoryCounts = createServerFn({ method: "GET" }).handler(async
 });
 
 export const getListing = createServerFn({ method: "GET" })
-  .inputValidator((d: { id: string }) => ({ id: z.string().uuid().parse(d.id) }))
+  .validator((d: { id: string }) => ({ id: z.string().uuid().parse(d.id) }))
   .handler(async ({ data }) => {
     const sb = publicClient();
     const { data: row, error } = await sb
@@ -93,7 +93,7 @@ export const getListing = createServerFn({ method: "GET" })
   });
 
 export const sendContactMessage = createServerFn({ method: "POST" })
-  .inputValidator((d: z.input<typeof contactSchema>) => contactSchema.parse(d))
+  .validator((d: z.input<typeof contactSchema>) => contactSchema.parse(d))
   .handler(async ({ data }) => {
     // Intentionally public, create-only operation. The validator strips unknown
     // fields before privileged insertion; direct client INSERT grants are revoked.
@@ -106,7 +106,7 @@ export const sendContactMessage = createServerFn({ method: "POST" })
   });
 
 export const subscribeNewsletter = createServerFn({ method: "POST" })
-  .inputValidator((d: { email: string }) => newsletterSchema.parse(d))
+  .validator((d: { email: string }) => newsletterSchema.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("newsletter_subscribers").insert({ email: data.email });

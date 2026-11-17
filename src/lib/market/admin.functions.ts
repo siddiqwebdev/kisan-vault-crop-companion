@@ -13,7 +13,7 @@ const uuid = z.string().uuid();
 
 export const adminListings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { status: "pending" | "approved" | "rejected" | "sold" }) => ({ status: z.enum(["pending", "approved", "rejected", "sold"]).parse(d.status) }))
+  .validator((d: { status: "pending" | "approved" | "rejected" | "sold" }) => ({ status: z.enum(["pending", "approved", "rejected", "sold"]).parse(d.status) }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { data: rows } = await context.supabase.from("listings").select(CARD_SELECT + ",contact_name,description").eq("status", data.status).order("created_at", { ascending: false }).limit(100);
@@ -26,7 +26,7 @@ export const adminListings = createServerFn({ method: "POST" })
 
 export const setListingStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string; status: "approved" | "rejected"; reason?: string }) => ({
+  .validator((d: { id: string; status: "approved" | "rejected"; reason?: string }) => ({
     id: uuid.parse(d.id),
     status: z.enum(["approved", "rejected"]).parse(d.status),
     reason: z.string().trim().max(300).parse(d.reason ?? ""),
@@ -56,7 +56,7 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").repla
 
 export const adminAddCategory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { name: string; parentId?: string }) => ({ name: nameSchema.parse(d.name), parentId: d.parentId ? uuid.parse(d.parentId) : undefined }))
+  .validator((d: { name: string; parentId?: string }) => ({ name: nameSchema.parse(d.name), parentId: d.parentId ? uuid.parse(d.parentId) : undefined }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const sb = context.supabase;
@@ -69,7 +69,7 @@ export const adminAddCategory = createServerFn({ method: "POST" })
 
 export const adminDeleteCategory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string; kind: "category" | "subcategory" }) => ({ id: uuid.parse(d.id), kind: z.enum(["category", "subcategory"]).parse(d.kind) }))
+  .validator((d: { id: string; kind: "category" | "subcategory" }) => ({ id: uuid.parse(d.id), kind: z.enum(["category", "subcategory"]).parse(d.kind) }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const res = await context.supabase.from(data.kind === "category" ? "categories" : "subcategories").delete().eq("id", data.id);
@@ -80,7 +80,7 @@ export const adminDeleteCategory = createServerFn({ method: "POST" })
 const levels = ["country", "state", "district", "town", "village"] as const;
 export const adminAddLocation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { name: string; level: (typeof levels)[number]; parentId?: string }) => ({
+  .validator((d: { name: string; level: (typeof levels)[number]; parentId?: string }) => ({
     name: nameSchema.parse(d.name),
     level: z.enum(levels).parse(d.level),
     parentId: d.parentId ? uuid.parse(d.parentId) : null,
@@ -95,7 +95,7 @@ export const adminAddLocation = createServerFn({ method: "POST" })
 
 export const adminDeleteLocation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
+  .validator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { error } = await context.supabase.from("locations").delete().eq("id", data.id);
@@ -105,7 +105,7 @@ export const adminDeleteLocation = createServerFn({ method: "POST" })
 
 export const adminToggleLanguage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { code: string; active: boolean }) => ({ code: z.string().max(10).parse(d.code), active: Boolean(d.active) }))
+  .validator((d: { code: string; active: boolean }) => ({ code: z.string().max(10).parse(d.code), active: Boolean(d.active) }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { error } = await context.supabase.from("languages").update({ is_active: data.active }).eq("code", data.code);
@@ -119,7 +119,7 @@ const ytId = (s: string) => {
 };
 export const adminAddVideo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { url: string; title: string; speaker: string; role: string }) => {
+  .validator((d: { url: string; title: string; speaker: string; role: string }) => {
     const id = ytId(d.url.trim());
     if (!id) throw new Error("Paste a valid YouTube link");
     return { youtube_id: id, title: nameSchema.parse(d.title), speaker_name: z.string().trim().max(80).parse(d.speaker), speaker_role: z.string().trim().max(120).parse(d.role) };
@@ -133,7 +133,7 @@ export const adminAddVideo = createServerFn({ method: "POST" })
 
 export const adminDeleteVideo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
+  .validator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { error } = await context.supabase.from("testimonial_videos").delete().eq("id", data.id);
@@ -143,7 +143,7 @@ export const adminDeleteVideo = createServerFn({ method: "POST" })
 
 export const adminDeleteMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
+  .validator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     await context.supabase.from("contact_messages").delete().eq("id", data.id);
@@ -160,7 +160,7 @@ export const adminSubscribers = createServerFn({ method: "GET" })
 
 export const adminDeleteSubscriber = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
+  .validator((d: { id: string }) => ({ id: uuid.parse(d.id) }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     await context.supabase.from("newsletter_subscribers").delete().eq("id", data.id);
