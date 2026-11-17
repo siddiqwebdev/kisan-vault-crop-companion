@@ -1,6 +1,7 @@
 // UI fallbacks; database translations take precedence. Taxonomy IDs and slugs stay unchanged.
 export const searchTranslations: Record<string, Record<string, string>> = {
   "en": {
+    "nav.offers": "Offers",
     "offers.type": "Offer type",
     "offers.allTypes": "All offer types",
     "offers.cityTown": "City / Town",
@@ -60,6 +61,7 @@ export const searchTranslations: Record<string, Record<string, string>> = {
     "subcategory.fruits": "Fruits"
   },
   "te": {
+    "nav.offers": "ఆఫర్లు",
     "offers.type": "ఆఫర్ రకం",
     "offers.allTypes": "అన్ని ఆఫర్ రకాలు",
     "offers.cityTown": "నగరం / పట్టణం",
@@ -119,6 +121,7 @@ export const searchTranslations: Record<string, Record<string, string>> = {
     "subcategory.fruits": "పండ్లు"
   },
   "kn": {
+    "nav.offers": "ಕೊಡುಗೆಗಳು",
     "offers.type": "ಕೊಡುಗೆಯ ಪ್ರಕಾರ",
     "offers.allTypes": "ಎಲ್ಲಾ ಕೊಡುಗೆ ಪ್ರಕಾರಗಳು",
     "offers.cityTown": "ನಗರ / ಪಟ್ಟಣ",
@@ -178,6 +181,7 @@ export const searchTranslations: Record<string, Record<string, string>> = {
     "subcategory.fruits": "ಹಣ್ಣುಗಳು"
   },
   "ta": {
+    "nav.offers": "சலுகைகள்",
     "offers.type": "சலுகை வகை",
     "offers.allTypes": "அனைத்து சலுகை வகைகள்",
     "offers.cityTown": "நகரம் / பேரூர்",
@@ -237,6 +241,7 @@ export const searchTranslations: Record<string, Record<string, string>> = {
     "subcategory.fruits": "பழங்கள்"
   },
   "hi": {
+    "nav.offers": "ऑफ़र",
     "offers.type": "ऑफ़र प्रकार",
     "offers.allTypes": "सभी ऑफ़र प्रकार",
     "offers.cityTown": "शहर / कस्बा",
