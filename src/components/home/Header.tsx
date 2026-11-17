@@ -9,13 +9,13 @@ import { useMe } from "@/lib/market/hooks";
 import { BrandMark } from "./BrandMark";
 import { LanguagePicker, useLanguage } from "./LanguageProvider";
 
-type NavLink = { key: string; en: string; to: "/listings" | "/post-ad" | "/services" | "/about" | "/contact" | "/how-it-works"; search?: { type: "sale" | "rent" } };
+type NavLink = { key: string; en: string; to: "/listings" | "/post-ad" | "/services" | "/offers" | "/contact" | "/how-it-works"; search?: { type: "sale" | "rent" } };
 const links: NavLink[] = [
   { key: "nav.buy", en: "Buy", to: "/listings", search: { type: "sale" } },
   { key: "nav.rent", en: "Rent", to: "/listings", search: { type: "rent" } },
   { key: "nav.sell", en: "Sell", to: "/post-ad" },
   { key: "nav.services", en: "Services", to: "/services" },
-  { key: "nav.about", en: "About", to: "/about" },
+  { key: "nav.offers", en: "Offers", to: "/offers" },
   { key: "nav.contact", en: "Contact", to: "/contact" },
 ];
 
