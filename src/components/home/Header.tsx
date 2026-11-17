@@ -1,3 +1,4 @@
+import { LocationPicker } from "@/components/market/LocationPicker";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -76,6 +77,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
             ))}
           </nav>
           <div className="flex items-center gap-2">
+            <LocationPicker light={light} className="hidden md:block" />
             <LanguagePicker light={light} className="hidden md:block" />
             <LanguagePicker light={light} compact className="md:hidden" />
             {!loading && !user && (
@@ -105,6 +107,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
             </button>
           </div>
         </div>
+        <div className="mx-auto max-w-7xl px-5 pb-2 md:hidden"><LocationPicker light={light} /></div>
       </header>
       {open && (
         <div className="fixed inset-0 z-[60] overflow-y-auto bg-forest/95 p-6 backdrop-blur lg:hidden">

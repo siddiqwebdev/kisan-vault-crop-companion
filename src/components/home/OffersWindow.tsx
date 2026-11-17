@@ -6,7 +6,9 @@ import { ArrowUpRight, Tag, Search, RotateCcw, Loader2, Lock } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { getOffers, searchOffers } from "@/lib/market/offers.functions";
 import { emptyOfferFilters, offerFiltersSchema, type OfferFilters } from "@/lib/market/offers";
-import { CategoryFields, LocationFields, SelectField } from "@/components/market/ui";
+import { CategoryFields, SelectField } from "@/components/market/ui";
+import { LocationSummary } from "@/components/market/LocationPicker";
+import { useSavedLocation } from "@/lib/market/saved-location";
 import { useSession } from "@/lib/use-session";
 import { formatPrice } from "@/lib/market/shared";
 import { useLanguage } from "./LanguageProvider";
@@ -21,6 +23,8 @@ export function OffersWindow() {
   const [filters, setFilters] = useState<OfferFilters>(emptyOfferFilters);
   const [results, setResults] = useState<typeof data | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loc] = useSavedLocation();
+  const withLoc = { ...filters, country_id: loc.country || null, state_id: loc.state || null, district_id: loc.district || null, town_id: loc.town || null, village_id: loc.village || null };
   const [error, setError] = useState(false);
   useEffect(() => {
     try {
@@ -43,14 +47,14 @@ export function OffersWindow() {
           navigate({ to: "/auth", search: { redirect: "/offers" } }); return;
         }
         setBusy(true); setError(false);
-        try { setResults(await search({ data: filters })); } catch { setError(true); } finally { setBusy(false); }
+        try { setResults(await search({ data: withLoc })); } catch { setError(true); } finally { setBusy(false); }
       }}>
         <fieldset disabled={busy} className="min-w-0 space-y-3">
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             <CategoryFields cat={filters.category_id ?? ""} sub={filters.subcategory_id ?? ""} onChange={(cat, sub) => setFilters({ ...filters, category_id: cat || null, subcategory_id: sub || null })} />
             <SelectField icon={Tag} label={t("offers.type")} value={filters.offer_type === "all" ? "" : filters.offer_type} onChange={(v) => setFilters({ ...filters, offer_type: v === "promotions" || v === "listings" ? v : "all" })} placeholder={t("offers.allTypes")} options={[{ value: "promotions", label: t("offers.promotions") }, { value: "listings", label: t("offers.listings") }]} />
           </div>
-          <LocationFields townLabel={t("offers.cityTown")} value={{ country: filters.country_id ?? "", state: filters.state_id ?? "", district: filters.district_id ?? "", town: filters.town_id ?? "", village: filters.village_id ?? "" }} onChange={(loc) => setFilters({ ...filters, country_id: loc.country || null, state_id: loc.state || null, district_id: loc.district || null, town_id: loc.town || null, village_id: loc.village || null })} />
+          <LocationSummary />
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" className="flex-1 sm:flex-none">{busy ? <Loader2 className="animate-spin" /> : user ? <Search /> : <Lock />}{t(busy ? "offers.searching" : "offers.search")}</Button>
             <Button type="button" variant="outline" onClick={() => { setFilters(emptyOfferFilters); setResults(null); setError(false); }}><RotateCcw />{t("offers.reset")}</Button>
