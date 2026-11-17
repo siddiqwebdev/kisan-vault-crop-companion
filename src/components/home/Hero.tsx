@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Search, MapPin, ShieldCheck, Users, Store, Star, Lock } from "lucide-react";
-import { CategoryFields, LocationFields, emptyLoc, type LocValue } from "@/components/market/ui";
+import { CategoryFields } from "@/components/market/ui";
+import { LocationSummary } from "@/components/market/LocationPicker";
+import { useSavedLocation } from "@/lib/market/saved-location";
 import { useLanguage } from "./LanguageProvider";
 import { useSession } from "@/lib/use-session";
 import heroAsset from "@/assets/kisanvault-hero-banner.jpg.asset.json";
@@ -27,7 +29,7 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
   const [cat, setCat] = useState("");
   const [sub, setSub] = useState("");
   const [q, setQ] = useState("");
-  const [loc, setLoc] = useState<LocValue>(emptyLoc);
+  const [loc] = useSavedLocation();
   return (
     <form onSubmit={(e) => {
       e.preventDefault();
@@ -53,7 +55,7 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
           </span>
         </label>
       </div>
-      {tab !== "Sell" && <LocationFields value={loc} onChange={setLoc} />}
+      {tab !== "Sell" && <LocationSummary />}
       <button type="submit" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-forest">
         {user || tab === "Sell" ? <Search className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
         {t(tabConfig[tab].cta)}
