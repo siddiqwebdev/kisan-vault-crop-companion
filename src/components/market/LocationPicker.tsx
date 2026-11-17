@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { MapPin, ChevronDown, X } from "lucide-react";
 import { LocationFields, emptyLoc, locationLabel } from "@/components/market/ui";
@@ -15,7 +15,11 @@ export function useLocationText() {
 }
 
 /** Header button + panel to choose the remembered location once. */
-export function LocationPicker({ light, className }: { light?: boolean; className?: string }) {
+export function LocationPicker(props: { light?: boolean; className?: string }) {
+  return <Suspense fallback={null}><PickerInner {...props} /></Suspense>;
+}
+
+function PickerInner({ light, className }: { light?: boolean; className?: string }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const text = useLocationText();
