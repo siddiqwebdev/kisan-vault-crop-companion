@@ -19,7 +19,7 @@ async function loadOffers(sb: ReturnType<typeof publicClient>, filters?: OfferFi
 }
 export const getOffers = createServerFn({ method: "GET" }).handler(() => loadOffers(publicClient()));
 export const searchOffers = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator((d: OfferFilters) => offerFiltersSchema.parse(d))
+  .validator((d: OfferFilters) => offerFiltersSchema.parse(d))
   .handler(({ data, context }) => loadOffers(context.supabase, data));
 
 async function assertAdmin(context: { supabase: ReturnType<typeof publicClient>; userId: string }) {
@@ -33,7 +33,7 @@ export const adminOffers = createServerFn({ method: "POST" }).middleware([requir
   return data ?? [];
 });
 export const saveOffer = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator((d: OfferInput) => offerSchema.parse(d)).handler(async ({ data, context }) => {
+  .validator((d: OfferInput) => offerSchema.parse(d)).handler(async ({ data, context }) => {
     await assertAdmin(context);
     if (data.listing_id) {
       const { data: listing } = await context.supabase.from("listings").select("status,category_id,subcategory_id,country_id,state_id,district_id,town_id,village_id").eq("id", data.listing_id).single();
@@ -61,7 +61,7 @@ export const saveOffer = createServerFn({ method: "POST" }).middleware([requireS
     return result.data;
   });
 export const deleteOffer = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => ({ id: z.string().uuid().parse(d.id) })).handler(async ({ data, context }) => {
+  .validator((d: { id: string }) => ({ id: z.string().uuid().parse(d.id) })).handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { error } = await context.supabase.from("offers").delete().eq("id", data.id);
     if (error) throw new Error("Could not delete offer");
