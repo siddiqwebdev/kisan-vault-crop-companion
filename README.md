@@ -1,28 +1,32 @@
-# Kisan Vault Crop Companion
+# Kisan Vault
 
-access this figma link - https://www.figma.com/proto/Yq6slD2U7UltlrhNOBAItY/KisanVault-Web-2.0?node-id=3-46&page-id=0%3A1&starting-point-node-id=3%3A46&t=1T0I5J6sMOencup3-1
+Kisan Vault is a multilingual farm marketplace where farmers can buy, rent and sell equipment, land, crops and services — with location-based search down to the village level.
 
-for now do not create anything - just check and let me know can you able to access this or not
+## Features
 
-This project was built with [Lovable](https://lovable.dev).
+- **Marketplace** — buy, rent and sell listings with multi-photo galleries, categories and subcategories
+- **Location-based search** — Country → State → District → Town → Village filters, with a remembered location picker
+- **Offers Window** — scheduled promotions and highlighted listings with full filtering
+- **Multilingual** — English, Telugu, Kannada, Tamil and Hindi, served from the database
+- **Customer profiles** — personal details and hierarchical addresses
+- **Dashboard & admin** — post ads, manage listings, approve submissions and manage offers
 
-**Live app**: https://kisan-vault-crop-companion.lovable.app
+## Tech stack
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/f87a32f1-7b25-49b0-9b1f-4445e9768928).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- TanStack Start (React 19, Vite)
+- TypeScript
+- Tailwind CSS v4
+- Lovable Cloud (database, auth, storage)
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
 npm i
 npm run dev
+```
+
+## Tests
+
+```sh
+bunx vitest run
 ```
