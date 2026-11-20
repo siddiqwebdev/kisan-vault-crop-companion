@@ -17,7 +17,7 @@ export const Route = createFileRoute("/how-it-works")({
 });
 
 const buyer = [
-  { icon: UserPlus, title: "Create a free account", text: "Sign up with email or Google in under a minute." },
+  { icon: UserPlus, title: "Create a free account", text: "Sign up with your email in under a minute." },
   { icon: Search, title: "Search near you", text: "Filter by category, state, district, nearest town and village." },
   { icon: PhoneCall, title: "Contact directly", text: "Call, WhatsApp or message the seller from the ad page." },
   { icon: Handshake, title: "Meet and deal", text: "Inspect in person and agree a fair price. No commission." },
