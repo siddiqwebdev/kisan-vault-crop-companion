@@ -164,7 +164,7 @@ function AuthPage() {
               </div>
             )}
 
-            )}
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               {mode === "signup" && (
                 <>
                   <Input icon={UserIcon} label="Full name" value={fullName} onChange={setFullName} placeholder="e.g. Ravi Kumar" required autoComplete="name" />
