@@ -40,15 +40,17 @@ function LiveMarketPage() {
   const [locationId, setLocationId] = useState<number>(0);
   const [search, setSearch] = useState("");
 
-  const cats = useQuery({ queryKey: ["kisan-cats"], queryFn: () => kisanGetCategories() });
+  const cats = useQuery({ queryKey: ["kisan-cats"], queryFn: () => kisanGetCategories(), retry: 1 });
   const subs = useQuery({
     queryKey: ["kisan-subs", categoryId],
     queryFn: () => kisanGetMastersList({ data: { masterType: "Sub_Service", parentId: categoryId } }),
     enabled: categoryId > 0,
+    retry: 1,
   });
   const states = useQuery({
     queryKey: ["kisan-states"],
     queryFn: () => kisanGetMastersList({ data: { masterType: "State", parentId: 33 } }),
+    retry: 1,
   });
   const districts = useQuery({
     queryKey: ["kisan-districts", stateId],
@@ -68,6 +70,7 @@ function LiveMarketPage() {
 
   const posts = useQuery({
     queryKey: ["kisan-posts", postType, categoryId, subCategoryId, cityId, locationId, search, kisanUser?.Cust_UID ?? 0],
+    retry: 1,
     queryFn: () =>
       kisanGetPosts({
         data: {
@@ -147,7 +150,11 @@ function LiveMarketPage() {
           {posts.isPending ? (
             <div className="flex items-center justify-center py-20"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>
           ) : posts.isError ? (
-            <p role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive">Could not load live listings right now. Please try again.</p>
+            <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive">
+              <p className="font-medium">Could not load live listings right now.</p>
+              <p className="mt-1 text-xs opacity-90">{posts.error instanceof Error ? posts.error.message : "Please try again."}</p>
+              <button type="button" onClick={() => posts.refetch()} className="mt-3 rounded-lg bg-destructive px-3.5 py-1.5 text-xs font-semibold text-destructive-foreground">Retry</button>
+            </div>
           ) : !(posts.data?.length) ? (
             <p className="rounded-2xl border border-border bg-card p-10 text-center text-muted-foreground">No listings match these filters yet.</p>
           ) : (

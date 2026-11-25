@@ -11,7 +11,7 @@ export const Route = createFileRoute("/api/public/kisan-media")({
         if (!rawPath || !rawPath.toLowerCase().startsWith("uploads/") || rawPath.includes("..") || /[\r\n]/.test(rawPath)) {
           return new Response("Invalid media path", { status: 400 });
         }
-        const baseUrl = (process.env["KISAN_API_BASE_URL"] || DEFAULT_BASE_URL).replace(/\/+$/, "");
+        const baseUrl = (process.env["KISAN_API_BASE_URL"] || DEFAULT_BASE_URL).trim().replace(/\/+$/, "");
         const encoded = rawPath.split("/").map(encodeURIComponent).join("/");
         let upstream = await fetch(`${baseUrl}/${encoded}`, { redirect: "manual" });
         if (!upstream.ok || upstream.status >= 300) {

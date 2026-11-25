@@ -63,9 +63,9 @@ function KisanHubPage() {
   const [address, setAddress] = useState(user?.Cust_Address || "");
 
   const custId = user?.Cust_UID ?? 0;
-  const myPosts = useQuery({ queryKey: ["kisan-my-posts", custId], queryFn: () => kisanGetMyPosts({ data: { customerId: custId } }), enabled: custId > 0 && tab === "posts" });
-  const wishlist = useQuery({ queryKey: ["kisan-wishlist", custId], queryFn: () => kisanGetWishlist({ data: { customerId: custId } }), enabled: custId > 0 && tab === "wishlist" });
-  const chats = useQuery({ queryKey: ["kisan-chats", custId], queryFn: () => kisanGetChatSummary({ data: { customerId: custId } }), enabled: custId > 0 && tab === "chat" });
+  const myPosts = useQuery({ queryKey: ["kisan-my-posts", custId], queryFn: () => kisanGetMyPosts({ data: { customerId: custId } }), enabled: custId > 0 && tab === "posts", retry: 1 });
+  const wishlist = useQuery({ queryKey: ["kisan-wishlist", custId], queryFn: () => kisanGetWishlist({ data: { customerId: custId } }), enabled: custId > 0 && tab === "wishlist", retry: 1 });
+  const chats = useQuery({ queryKey: ["kisan-chats", custId], queryFn: () => kisanGetChatSummary({ data: { customerId: custId } }), enabled: custId > 0 && tab === "chat", retry: 1 });
   const messages = useQuery({
     queryKey: ["kisan-chat-msgs", custId, activeThread?.threadId ?? 0],
     queryFn: () => kisanGetChatMessages({ data: { customerId: custId, threadId: activeThread!.threadId } }),
@@ -176,7 +176,9 @@ function KisanHubPage() {
 
         {tab === "posts" && (
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {myPosts.isPending ? <Loader2 className="h-6 w-6 animate-spin text-primary" /> : !(myPosts.data?.length) ? (
+            {myPosts.isPending ? <Loader2 className="h-6 w-6 animate-spin text-primary" /> : myPosts.isError ? (
+              <p role="alert" className="col-span-full text-sm text-destructive">{myPosts.error instanceof Error ? myPosts.error.message : "Could not load your posts."}</p>
+            ) : !(myPosts.data?.length) ? (
               <p className="col-span-full text-sm text-muted-foreground">You have not posted any live listings yet.</p>
             ) : myPosts.data.map((p) => (
               <div key={p.id} className="rounded-2xl border border-border bg-card p-5 shadow-soft">
@@ -219,7 +221,9 @@ function KisanHubPage() {
 
         {tab === "wishlist" && (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {wishlist.isPending ? <Loader2 className="h-6 w-6 animate-spin text-primary" /> : !(wishlist.data?.length) ? (
+            {wishlist.isPending ? <Loader2 className="h-6 w-6 animate-spin text-primary" /> : wishlist.isError ? (
+              <p role="alert" className="col-span-full text-sm text-destructive">{wishlist.error instanceof Error ? wishlist.error.message : "Could not load your wishlist."}</p>
+            ) : !(wishlist.data?.length) ? (
               <p className="col-span-full text-sm text-muted-foreground">No saved items in your wishlist yet.</p>
             ) : wishlist.data.map((p) => (
               <div key={p.id} className="rounded-2xl border border-border bg-card p-5 shadow-soft">
@@ -238,7 +242,9 @@ function KisanHubPage() {
           <div className="mt-8 grid gap-6 lg:grid-cols-3">
             <div className="space-y-2 rounded-3xl border border-border bg-card p-4">
               <h3 className="px-2 text-sm font-semibold text-muted-foreground">Conversations</h3>
-              {chats.isPending ? <Loader2 className="m-4 h-5 w-5 animate-spin text-primary" /> : !(chats.data?.length) ? (
+              {chats.isPending ? <Loader2 className="m-4 h-5 w-5 animate-spin text-primary" /> : chats.isError ? (
+                <p role="alert" className="p-2 text-sm text-destructive">{chats.error instanceof Error ? chats.error.message : "Could not load chats."}</p>
+              ) : !(chats.data?.length) ? (
                 <p className="p-2 text-sm text-muted-foreground">No chat threads yet.</p>
               ) : chats.data.map((c) => (
                 <button key={c.threadId} type="button" onClick={() => setActiveThread({ threadId: c.threadId, postId: c.postId, otherId: c.custId })} className={cn("w-full rounded-xl p-3 text-left text-sm transition-colors", activeThread?.threadId === c.threadId ? "bg-primary/10" : "hover:bg-muted")}>

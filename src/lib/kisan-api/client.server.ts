@@ -1,5 +1,9 @@
 const DEFAULT_BASE_URL = "http://103.78.245.125/Kisan_Vault_API";
 
+function resolveKisanBaseUrl(): string {
+  return (process.env["KISAN_API_BASE_URL"] || DEFAULT_BASE_URL).trim().replace(/\/+$/, "");
+}
+
 type TokenCache = {
   accessToken: string;
   expiresAt: number;
@@ -9,7 +13,7 @@ let tokenCache: TokenCache | null = null;
 let defaultCustomerIdCache: number | null = null;
 
 function getConfig() {
-  const baseUrl = (process.env["KISAN_API_BASE_URL"] || DEFAULT_BASE_URL).replace(/\/+$/, "");
+  const baseUrl = resolveKisanBaseUrl();
   const username = process.env["KISAN_API_USERNAME"] || "";
   const password = process.env["KISAN_API_PASSWORD"] || "";
   const grantType = process.env["KISAN_API_GRANT_TYPE"] || "password";
@@ -68,6 +72,11 @@ async function fetchToken(force = false): Promise<string> {
 
   const text = await res.text();
   if (!res.ok) {
+    if (res.status === 403 && text.includes("1003")) {
+      throw new Error(
+        "Live hosting blocks direct IP API URLs (error 1003). Point a domain name (e.g. api.kisan.capsley.net) to 103.78.245.125 and update KISAN_API_BASE_URL.",
+      );
+    }
     throw new Error(`Kisan API token request failed (${res.status}): ${text.slice(0, 300)}`);
   }
 
@@ -152,7 +161,7 @@ export async function kisanRequest<T = unknown>(
 }
 
 export function getKisanBaseUrl(): string {
-  return (process.env["KISAN_API_BASE_URL"] || DEFAULT_BASE_URL).replace(/\/+$/, "");
+  return resolveKisanBaseUrl();
 }
 
 export function normalizeKisanImageUrl(raw: unknown): string | null {

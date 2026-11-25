@@ -35,6 +35,7 @@ function LivePostDetailPage() {
     queryKey: ["kisan-post-detail", recordId, kisanUser?.Cust_UID ?? 0],
     queryFn: () => kisanGetPostDetail({ data: { recordId, customerId: kisanUser?.Cust_UID ?? 0 } }),
     enabled: Number.isInteger(recordId) && recordId > 0,
+    retry: 1,
   });
 
   const wishlistMut = useMutation({
@@ -68,6 +69,12 @@ function LivePostDetailPage() {
 
         {detail.isPending ? (
           <div className="flex justify-center py-20"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>
+        ) : detail.isError ? (
+          <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive">
+            <p className="font-medium">Could not load this listing right now.</p>
+            <p className="mt-1 text-xs opacity-90">{detail.error instanceof Error ? detail.error.message : "Please try again."}</p>
+            <button type="button" onClick={() => detail.refetch()} className="mt-3 rounded-lg bg-destructive px-3.5 py-1.5 text-xs font-semibold text-destructive-foreground">Retry</button>
+          </div>
         ) : !post ? (
           <p className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">This listing could not be found.</p>
         ) : (

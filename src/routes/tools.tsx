@@ -47,21 +47,25 @@ function ToolsPage() {
     queryKey: ["kisan-mandi", mandiSearch],
     queryFn: () => kisanGetMandiSheets({ data: { stateId: 0, districtId: 0, search: mandiSearch } }),
     enabled: tab === "mandi",
+    retry: 1,
   });
   const farms = useQuery({
     queryKey: ["kisan-farms", kisanUser?.Cust_UID ?? 0],
     queryFn: () => kisanGetFarms({ data: { customerId: kisanUser?.Cust_UID ?? 0 } }),
     enabled: tab === "farms",
+    retry: 1,
   });
   const expenses = useQuery({
     queryKey: ["kisan-expenses", kisanUser?.Cust_UID ?? 0],
     queryFn: () => kisanGetExpenseSummary({ data: { customerId: kisanUser?.Cust_UID ?? 0, recordId: 0 } }),
     enabled: tab === "farms",
+    retry: 1,
   });
   const temples = useQuery({
     queryKey: ["kisan-temples"],
     queryFn: () => kisanGetTemples({ data: { search: "" } }),
     enabled: tab === "temples",
+    retry: 1,
   });
 
   const addFarmMut = useMutation({
@@ -102,6 +106,12 @@ function ToolsPage() {
             </div>
             {mandi.isPending ? (
               <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>
+            ) : mandi.isError ? (
+              <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive">
+                <p className="font-medium">Could not load Mandi rate sheets right now.</p>
+                <p className="mt-1 text-xs opacity-90">{mandi.error instanceof Error ? mandi.error.message : "Please try again."}</p>
+                <button type="button" onClick={() => mandi.refetch()} className="mt-3 rounded-lg bg-destructive px-3.5 py-1.5 text-xs font-semibold text-destructive-foreground">Retry</button>
+              </div>
             ) : (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {(mandi.data ?? []).map((m) => (
@@ -136,7 +146,9 @@ function ToolsPage() {
               </div>
               <div className="rounded-3xl border border-border bg-card p-6">
                 <h3 className="flex items-center gap-2 text-lg font-semibold"><Sprout className="h-5 w-5 text-primary" /> My Farms</h3>
-                {farms.isPending ? <Loader2 className="mt-4 h-5 w-5 animate-spin text-primary" /> : !(farms.data?.length) ? (
+                {farms.isPending ? <Loader2 className="mt-4 h-5 w-5 animate-spin text-primary" /> : farms.isError ? (
+                  <p role="alert" className="mt-3 text-sm text-destructive">{farms.error instanceof Error ? farms.error.message : "Could not load farms right now."}</p>
+                ) : !(farms.data?.length) ? (
                   <p className="mt-3 text-sm text-muted-foreground">No farms recorded yet. Add your first farm on the right.</p>
                 ) : (
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -190,7 +202,9 @@ function ToolsPage() {
 
         {tab === "temples" && (
           <div className="mt-8">
-            {temples.isPending ? <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /> : !(temples.data?.length) ? (
+            {temples.isPending ? <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /> : temples.isError ? (
+              <p role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive">{temples.error instanceof Error ? temples.error.message : "Could not load temples right now."}</p>
+            ) : !(temples.data?.length) ? (
               <p className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">No temple entries available in the API yet.</p>
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
