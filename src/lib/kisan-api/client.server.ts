@@ -1,0 +1,185 @@
+const DEFAULT_BASE_URL = "http://103.78.245.125/Kisan_Vault_API";
+
+type TokenCache = {
+  accessToken: string;
+  expiresAt: number;
+};
+
+let tokenCache: TokenCache | null = null;
+let defaultCustomerIdCache: number | null = null;
+
+function getConfig() {
+  const baseUrl = (process.env["KISAN_API_BASE_URL"] || DEFAULT_BASE_URL).replace(/\/+$/, "");
+  const username = process.env["KISAN_API_USERNAME"] || "";
+  const password = process.env["KISAN_API_PASSWORD"] || "";
+  const grantType = process.env["KISAN_API_GRANT_TYPE"] || "password";
+  if (!username || !password) {
+    throw new Error("Kisan Vault API credentials are not configured.");
+  }
+  return { baseUrl, username, password, grantType };
+}
+
+function extractToken(payload: unknown): { accessToken: string; expiresIn: number } | null {
+  if (!payload || typeof payload !== "object") return null;
+  const obj = payload as Record<string, unknown>;
+  const nested = obj["Data"] && typeof obj["Data"] === "object" ? (obj["Data"] as Record<string, unknown>) : null;
+  const token =
+    (typeof obj["access_token"] === "string" && obj["access_token"]) ||
+    (typeof obj["Access_Token"] === "string" && obj["Access_Token"]) ||
+    (typeof obj["token"] === "string" && obj["token"]) ||
+    (typeof obj["Token"] === "string" && obj["Token"]) ||
+    (nested && typeof nested["access_token"] === "string" && nested["access_token"]) ||
+    (nested && typeof nested["Token"] === "string" && nested["Token"]) ||
+    null;
+  if (!token) return null;
+  const rawExp = obj["expires_in"] ?? obj["Expires_In"] ?? nested?.["expires_in"];
+  const expiresIn = typeof rawExp === "number" && rawExp > 0 ? rawExp : 3600;
+  return { accessToken: token, expiresIn };
+}
+
+async function fetchToken(force = false): Promise<string> {
+  if (!force && tokenCache && Date.now() < tokenCache.expiresAt) {
+    return tokenCache.accessToken;
+  }
+
+  const { baseUrl, username, password, grantType } = getConfig();
+  const params = new URLSearchParams({
+    grant_type: grantType,
+    username,
+    password,
+  });
+
+  // Try documented URI query params first, then form-urlencoded body if rejected
+  let res = await fetch(`${baseUrl}/api/token?${params.toString()}`, {
+    method: "POST",
+    headers: { Accept: "application/json" },
+  });
+
+  if (!res.ok) {
+    res = await fetch(`${baseUrl}/api/token`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json",
+      },
+      body: params.toString(),
+    });
+  }
+
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(`Kisan API token request failed (${res.status}): ${text.slice(0, 300)}`);
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error(`Kisan API token returned non-JSON response (${res.status}).`);
+  }
+
+  const extracted = extractToken(parsed);
+  if (!extracted) {
+    throw new Error(`Kisan API token response did not contain a token field.`);
+  }
+
+  tokenCache = {
+    accessToken: extracted.accessToken,
+    expiresAt: Date.now() + Math.max(60, extracted.expiresIn - 60) * 1000,
+  };
+  return tokenCache.accessToken;
+}
+
+export interface KisanEnvelope<T = unknown> {
+  Status?: number;
+  Message?: string;
+  Data?: T;
+}
+
+export async function kisanRequest<T = unknown>(
+  path: string,
+  options: {
+    method?: "GET" | "POST";
+    query?: Record<string, string | number | boolean | undefined | null>;
+    body?: unknown;
+  } = {},
+): Promise<KisanEnvelope<T>> {
+  const { baseUrl } = getConfig();
+  const method = options.method ?? "GET";
+  const cleanPath = path.replace(/^\/+/, "");
+  const url = new URL(`${baseUrl}/${cleanPath}`);
+  if (options.query) {
+    for (const [k, v] of Object.entries(options.query)) {
+      if (v !== undefined && v !== null) {
+        url.searchParams.set(k, String(v));
+      }
+    }
+  }
+
+  const run = async (forceRefresh: boolean) => {
+    const token = await fetchToken(forceRefresh);
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/json",
+    };
+    let bodyStr: string | undefined;
+    if (method === "POST" && options.body !== undefined) {
+      headers["Content-Type"] = "application/json";
+      bodyStr = JSON.stringify(options.body);
+    }
+    return fetch(url.toString(), {
+      method,
+      headers,
+      ...(bodyStr !== undefined ? { body: bodyStr } : {}),
+    });
+  };
+
+  let res = await run(false);
+  if (res.status === 401) {
+    res = await run(true);
+  }
+
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(`Kisan API ${cleanPath} failed (${res.status}): ${text.slice(0, 300)}`);
+  }
+
+  try {
+    return JSON.parse(text) as KisanEnvelope<T>;
+  } catch {
+    throw new Error(`Kisan API ${cleanPath} returned non-JSON response.`);
+  }
+}
+
+export function getKisanBaseUrl(): string {
+  return (process.env["KISAN_API_BASE_URL"] || DEFAULT_BASE_URL).replace(/\/+$/, "");
+}
+
+export function normalizeKisanImageUrl(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const cleaned = raw.trim().replace(/\\/g, "/");
+  if (!cleaned) return null;
+  if (cleaned.startsWith("https://")) return cleaned;
+  const uploadsIdx = cleaned.toLowerCase().indexOf("/uploads/");
+  if (uploadsIdx !== -1) {
+    const rel = cleaned.slice(uploadsIdx + 1);
+    return `/api/public/kisan-media?path=${encodeURIComponent(rel)}`;
+  }
+  if (cleaned.toLowerCase().startsWith("uploads/")) {
+    return `/api/public/kisan-media?path=${encodeURIComponent(cleaned)}`;
+  }
+  return null;
+}
+
+export async function getDefaultCustomerId(): Promise<number> {
+  if (defaultCustomerIdCache && defaultCustomerIdCache > 0) {
+    return defaultCustomerIdCache;
+  }
+  const { username, password } = getConfig();
+  const res = await kisanRequest<Array<{ Cust_UID?: number }>>("api/UserManagement/GetLogin", {
+    query: { sMobileNo: username, sPinNo: password },
+  });
+  const id = Array.isArray(res.Data) ? Number(res.Data[0]?.Cust_UID ?? 0) : 0;
+  if (id > 0) defaultCustomerIdCache = id;
+  return id;
+}

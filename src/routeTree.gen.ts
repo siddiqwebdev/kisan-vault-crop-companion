@@ -15,14 +15,19 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as KisanHubRouteImport } from './routes/kisan-hub'
+import { Route as LiveMarketRouteImport } from './routes/live-market'
 import { Route as OffersRouteImport } from './routes/offers'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedPostAdRouteImport } from './routes/_authenticated/post-ad'
 import { Route as ListingsIndexRouteImport } from './routes/listings.index'
 import { Route as ListingsIdRouteImport } from './routes/listings.$id'
+import { Route as LivePostIdRouteImport } from './routes/live-post.$id'
+import { Route as ApiPublicKisanMediaRouteImport } from './routes/api/public/kisan-media'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -53,6 +58,16 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
   path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KisanHubRoute = KisanHubRouteImport.update({
+  id: '/kisan-hub',
+  path: '/kisan-hub',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveMarketRoute = LiveMarketRouteImport.update({
+  id: '/live-market',
+  path: '/live-market',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OffersRoute = OffersRouteImport.update({
   id: '/offers',
   path: '/offers',
@@ -66,6 +81,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -93,6 +113,16 @@ const ListingsIdRoute = ListingsIdRouteImport.update({
   path: '/listings/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LivePostIdRoute = LivePostIdRouteImport.update({
+  id: '/live-post/$id',
+  path: '/live-post/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicKisanMediaRoute = ApiPublicKisanMediaRouteImport.update({
+  id: '/api/public/kisan-media',
+  path: '/api/public/kisan-media',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -100,14 +130,19 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/kisan-hub': typeof KisanHubRoute
+  '/live-market': typeof LiveMarketRoute
   '/offers': typeof OffersRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
+  '/tools': typeof ToolsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/post-ad': typeof AuthenticatedPostAdRoute
   '/listings/$id': typeof ListingsIdRoute
+  '/live-post/$id': typeof LivePostIdRoute
   '/listings/': typeof ListingsIndexRoute
+  '/api/public/kisan-media': typeof ApiPublicKisanMediaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -115,14 +150,19 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/kisan-hub': typeof KisanHubRoute
+  '/live-market': typeof LiveMarketRoute
   '/offers': typeof OffersRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
+  '/tools': typeof ToolsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/post-ad': typeof AuthenticatedPostAdRoute
   '/listings/$id': typeof ListingsIdRoute
+  '/live-post/$id': typeof LivePostIdRoute
   '/listings': typeof ListingsIndexRoute
+  '/api/public/kisan-media': typeof ApiPublicKisanMediaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -132,14 +172,19 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/kisan-hub': typeof KisanHubRoute
+  '/live-market': typeof LiveMarketRoute
   '/offers': typeof OffersRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
+  '/tools': typeof ToolsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/post-ad': typeof AuthenticatedPostAdRoute
   '/listings/$id': typeof ListingsIdRoute
+  '/live-post/$id': typeof LivePostIdRoute
   '/listings/': typeof ListingsIndexRoute
+  '/api/public/kisan-media': typeof ApiPublicKisanMediaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -149,14 +194,19 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/how-it-works'
+    | '/kisan-hub'
+    | '/live-market'
     | '/offers'
     | '/reset-password'
     | '/services'
+    | '/tools'
     | '/admin'
     | '/dashboard'
     | '/post-ad'
     | '/listings/$id'
+    | '/live-post/$id'
     | '/listings/'
+    | '/api/public/kisan-media'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -164,14 +214,19 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/how-it-works'
+    | '/kisan-hub'
+    | '/live-market'
     | '/offers'
     | '/reset-password'
     | '/services'
+    | '/tools'
     | '/admin'
     | '/dashboard'
     | '/post-ad'
     | '/listings/$id'
+    | '/live-post/$id'
     | '/listings'
+    | '/api/public/kisan-media'
   id:
     | '__root__'
     | '/'
@@ -180,14 +235,19 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/how-it-works'
+    | '/kisan-hub'
+    | '/live-market'
     | '/offers'
     | '/reset-password'
     | '/services'
+    | '/tools'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/_authenticated/post-ad'
     | '/listings/$id'
+    | '/live-post/$id'
     | '/listings/'
+    | '/api/public/kisan-media'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -197,11 +257,16 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  KisanHubRoute: typeof KisanHubRoute
+  LiveMarketRoute: typeof LiveMarketRoute
   OffersRoute: typeof OffersRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ServicesRoute: typeof ServicesRoute
+  ToolsRoute: typeof ToolsRoute
   ListingsIdRoute: typeof ListingsIdRoute
+  LivePostIdRoute: typeof LivePostIdRoute
   ListingsIndexRoute: typeof ListingsIndexRoute
+  ApiPublicKisanMediaRoute: typeof ApiPublicKisanMediaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -248,6 +313,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kisan-hub': {
+      id: '/kisan-hub'
+      path: '/kisan-hub'
+      fullPath: '/kisan-hub'
+      preLoaderRoute: typeof KisanHubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live-market': {
+      id: '/live-market'
+      path: '/live-market'
+      fullPath: '/live-market'
+      preLoaderRoute: typeof LiveMarketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/offers': {
       id: '/offers'
       path: '/offers'
@@ -267,6 +346,13 @@ declare module '@tanstack/react-router' {
       path: '/services'
       fullPath: '/services'
       preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -304,6 +390,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ListingsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/live-post/$id': {
+      id: '/live-post/$id'
+      path: '/live-post/$id'
+      fullPath: '/live-post/$id'
+      preLoaderRoute: typeof LivePostIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/kisan-media': {
+      id: '/api/public/kisan-media'
+      path: '/api/public/kisan-media'
+      fullPath: '/api/public/kisan-media'
+      preLoaderRoute: typeof ApiPublicKisanMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -329,11 +429,16 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   HowItWorksRoute: HowItWorksRoute,
+  KisanHubRoute: KisanHubRoute,
+  LiveMarketRoute: LiveMarketRoute,
   OffersRoute: OffersRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ServicesRoute: ServicesRoute,
+  ToolsRoute: ToolsRoute,
   ListingsIdRoute: ListingsIdRoute,
+  LivePostIdRoute: LivePostIdRoute,
   ListingsIndexRoute: ListingsIndexRoute,
+  ApiPublicKisanMediaRoute: ApiPublicKisanMediaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

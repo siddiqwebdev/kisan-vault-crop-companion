@@ -7,15 +7,17 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/use-session";
 import { useMe } from "@/lib/market/hooks";
+import { setKisanUser, useKisanSession } from "@/lib/kisan-api/session";
 import { BrandMark } from "./BrandMark";
 import { LanguagePicker, useLanguage } from "./LanguageProvider";
 
-type NavLink = { key: string; en: string; to: "/listings" | "/post-ad" | "/services" | "/offers" | "/contact" | "/how-it-works"; search?: { type: "sale" | "rent" } };
+type NavLink = { key: string; en: string; to: "/listings" | "/live-market" | "/post-ad" | "/services" | "/tools" | "/offers" | "/contact" | "/how-it-works"; search?: { type: "sale" | "rent" | "B" | "R" } };
 const links: NavLink[] = [
   { key: "nav.buy", en: "Buy", to: "/listings", search: { type: "sale" } },
   { key: "nav.rent", en: "Rent", to: "/listings", search: { type: "rent" } },
+  { key: "nav.live", en: "Live Market", to: "/live-market", search: { type: "B" } },
   { key: "nav.sell", en: "Sell", to: "/post-ad" },
-  { key: "nav.services", en: "Services", to: "/services" },
+  { key: "nav.tools", en: "Mandi & Tools", to: "/tools" },
   { key: "nav.offers", en: "Offers", to: "/offers" },
   { key: "nav.contact", en: "Contact", to: "/contact" },
 ];
@@ -40,6 +42,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
   const [open, setOpen] = useState(false);
   const { t } = useLanguage();
   const { user, loading } = useSession();
+  const kisanUser = useKisanSession();
   const me = useMe(user);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -56,13 +59,16 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
+    setKisanUser(null);
     setOpen(false);
     navigate({ to: "/auth", search: { redirect: "/" }, replace: true });
   }
 
   const displayName =
+    kisanUser?.Cust_Name?.trim() ||
     (user?.user_metadata?.["full_name"] as string | undefined)?.trim() || user?.email?.split("@")[0] || "";
   const initial = (displayName || "K").charAt(0).toUpperCase();
+  const signedIn = Boolean(user || kisanUser);
   const linkCls = cn("text-sm font-medium transition-colors hover:text-leaf", light ? "text-forest-foreground/90" : "text-foreground/80");
   return (
     <>
@@ -72,7 +78,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           <nav className="hidden items-center gap-6 lg:flex">
             {links.map((l) => (
               <Link key={l.key} to={l.to} search={l.search as never} className={linkCls} activeProps={{ className: "text-leaf" }} activeOptions={{ includeSearch: true }}>
-                {t(l.key)}
+                {t(l.key) === l.key ? l.en : t(l.key)}
               </Link>
             ))}
           </nav>
@@ -80,17 +86,17 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
             <LocationPicker light={light} className="hidden md:block" />
             <LanguagePicker light={light} className="hidden md:block" />
             <LanguagePicker light={light} compact className="md:hidden" />
-            {!loading && !user && (
+            {!loading && !signedIn && (
               <Link to="/auth" search={{ redirect: "/" }} className={cn("hidden text-sm font-semibold sm:block", light ? "text-forest-foreground" : "text-foreground")}>{t("header.signin")}</Link>
             )}
-            {!loading && user && (
+            {!loading && signedIn && (
               <span className="hidden items-center gap-3 sm:flex">
                 {me.data?.isAdmin && (
                   <Link to="/admin" className={cn("flex items-center gap-1 text-sm font-semibold hover:text-leaf", light ? "text-forest-foreground" : "text-foreground")}>
                     <ShieldCheck className="h-4 w-4" /> Admin
                   </Link>
                 )}
-                <Link to="/dashboard" search={{ tab: "ads" }} title={user.email ?? undefined} className={cn("flex items-center gap-2 text-sm font-semibold hover:text-leaf", light ? "text-forest-foreground" : "text-foreground")}>
+                <Link to={kisanUser ? "/kisan-hub" : "/dashboard"} search={(kisanUser ? { tab: "posts" } : { tab: "ads" }) as never} title={user?.email ?? kisanUser?.Mobile_No ?? undefined} className={cn("flex items-center gap-2 text-sm font-semibold hover:text-leaf", light ? "text-forest-foreground" : "text-foreground")}>
                   <span className={cn("flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold", light ? "bg-forest-foreground/20" : "bg-primary/15 text-primary")}>{initial}</span>
                   <span className="hidden xl:inline">My account</span>
                 </Link>
@@ -117,15 +123,15 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           </div>
           <nav className="mt-10 flex flex-col gap-5">
             {links.map((l) => (
-              <Link key={l.key} to={l.to} search={l.search as never} onClick={() => setOpen(false)} className="font-display text-3xl text-forest-foreground">{t(l.key)}</Link>
+              <Link key={l.key} to={l.to} search={l.search as never} onClick={() => setOpen(false)} className="font-display text-3xl text-forest-foreground">{t(l.key) === l.key ? l.en : t(l.key)}</Link>
             ))}
             <Link to="/how-it-works" onClick={() => setOpen(false)} className="font-display text-3xl text-forest-foreground">How it works</Link>
           </nav>
           <div className="mt-10"><LanguagePicker light /></div>
           <div className="mt-8 flex flex-col gap-4 border-t border-forest-foreground/20 pt-6">
-            {user ? (
+            {signedIn ? (
               <>
-                <Link to="/dashboard" search={{ tab: "ads" }} onClick={() => setOpen(false)} className="flex items-center gap-2 font-display text-2xl text-forest-foreground"><LayoutDashboard className="h-6 w-6" /> My account</Link>
+                <Link to={kisanUser ? "/kisan-hub" : "/dashboard"} search={(kisanUser ? { tab: "posts" } : { tab: "ads" }) as never} onClick={() => setOpen(false)} className="flex items-center gap-2 font-display text-2xl text-forest-foreground"><LayoutDashboard className="h-6 w-6" /> My account</Link>
                 {me.data?.isAdmin && <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 font-display text-2xl text-forest-foreground"><ShieldCheck className="h-6 w-6" /> Admin</Link>}
                 <button onClick={handleSignOut} className="flex items-center gap-2 font-display text-2xl text-forest-foreground"><LogOut className="h-6 w-6" /> Sign out</button>
               </>

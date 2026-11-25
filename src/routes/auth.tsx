@@ -3,9 +3,12 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Mail, Lock, User as UserIcon, Phone, MapPin, Eye, EyeOff, Loader2, MailCheck, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandMark } from "@/components/home/BrandMark";
+import { kisanMobileLogin, kisanSendOtp, kisanSignUp } from "@/lib/kisan-api/account.functions";
+import { setKisanUser } from "@/lib/kisan-api/session";
 import { cn } from "@/lib/utils";
 
 type Mode = "signin" | "signup" | "forgot";
+type AuthMethod = "mobile" | "email";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>) => {
@@ -72,7 +75,11 @@ function Input({
 function AuthPage() {
   const { redirect } = Route.useSearch();
   const navigate = useNavigate();
+  const [method, setMethod] = useState<AuthMethod>("mobile");
   const [mode, setMode] = useState<Mode>("signin");
+  const [mobileNo, setMobileNo] = useState("");
+  const [pinNo, setPinNo] = useState("");
+  const [otpValue, setOtpValue] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -89,6 +96,27 @@ function AuthPage() {
     setNotice(null);
     setBusy(true);
     try {
+      if (method === "mobile") {
+        if (mode === "signin") {
+          const profile = await kisanMobileLogin({ data: { mobileNo, pinNo } });
+          setKisanUser(profile);
+          navigate({ to: redirect === "/" ? "/kisan-hub" : redirect });
+        } else {
+          await kisanSignUp({
+            data: {
+              phoneNo: mobileNo,
+              emailID: email,
+              customerName: fullName,
+              lastName: "",
+              otpValue: Number(otpValue || 0),
+              pinNo: Number(pinNo),
+            },
+          });
+          setNotice("Account created! Sign in with your mobile number and PIN.");
+          setMode("signin");
+        }
+        return;
+      }
       if (mode === "signin") {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
         if (err) throw err;
@@ -152,6 +180,15 @@ function AuthPage() {
             <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">{title}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
 
+            <div className="mt-5 grid grid-cols-2 rounded-xl bg-muted p-1">
+              <button type="button" onClick={() => { setMethod("mobile"); setMode("signin"); setError(null); setNotice(null); }} className={cn("rounded-lg py-2 text-xs font-semibold transition-colors", method === "mobile" ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+                Mobile & PIN
+              </button>
+              <button type="button" onClick={() => { setMethod("email"); setError(null); setNotice(null); }} className={cn("rounded-lg py-2 text-xs font-semibold transition-colors", method === "email" ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+                Email & Password
+              </button>
+            </div>
+
             {notice && (
               <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-foreground">
                 <MailCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -165,6 +202,22 @@ function AuthPage() {
             )}
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              {method === "mobile" ? (
+                <>
+                  {mode === "signup" && (
+                    <Input icon={UserIcon} label="Full name" value={fullName} onChange={setFullName} placeholder="e.g. Ravi Kumar" required autoComplete="name" />
+                  )}
+                  <Input icon={Phone} label="Mobile number" type="tel" value={mobileNo} onChange={setMobileNo} placeholder="10-digit mobile number" required autoComplete="tel" />
+                  {mode === "signup" && (
+                    <div className="flex items-end gap-2">
+                      <div className="flex-1"><Input icon={Lock} label="OTP" value={otpValue} onChange={setOtpValue} placeholder="Enter OTP" /></div>
+                      <button type="button" onClick={async () => { if (!mobileNo) return; try { const r = await kisanSendOtp({ data: { mobileNo } }); setNotice(r.message); } catch (e) { setError(e instanceof Error ? e.message : "Could not send OTP"); } }} className="mb-0.5 rounded-xl border border-primary px-3 py-3 text-xs font-semibold text-primary">Send OTP</button>
+                    </div>
+                  )}
+                  <Input icon={Lock} label="4-digit PIN" type={showPassword ? "text" : "password"} value={pinNo} onChange={setPinNo} placeholder="Enter your PIN" required />
+                </>
+              ) : (
+                <>
               {mode === "signup" && (
                 <>
                   <Input icon={UserIcon} label="Full name" value={fullName} onChange={setFullName} placeholder="e.g. Ravi Kumar" required autoComplete="name" />
@@ -199,6 +252,8 @@ function AuthPage() {
                   }
                 />
               )}
+                </>
+              )}
 
               <button
                 type="submit"
@@ -216,9 +271,11 @@ function AuthPage() {
             <div className="mt-6 space-y-2 text-center text-sm">
               {mode === "signin" && (
                 <>
-                  <button type="button" onClick={() => { setMode("forgot"); setError(null); setNotice(null); }} className="block w-full font-medium text-primary hover:underline">
-                    Forgot your password?
-                  </button>
+                  {method === "email" && (
+                    <button type="button" onClick={() => { setMode("forgot"); setError(null); setNotice(null); }} className="block w-full font-medium text-primary hover:underline">
+                      Forgot your password?
+                    </button>
+                  )}
                   <p className="text-muted-foreground">
                     New to KisanVault?{" "}
                     <button type="button" onClick={() => { setMode("signup"); setError(null); setNotice(null); }} className="font-semibold text-primary hover:underline">
