@@ -24,13 +24,13 @@ const links: NavLink[] = [
 
 export function Logo({ light }: { light?: boolean }) {
   return (
-    <Link to="/" aria-label="Kisan Vault home" className="flex items-center gap-2.5">
-      <BrandMark className="h-10 w-12 shrink-0" />
+    <Link to="/" aria-label="Kisan Vault home" className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+      <BrandMark className="h-9 w-11 shrink-0 xl:h-10 xl:w-12" />
       <span className={cn("flex flex-col leading-none", light ? "text-forest-foreground" : "text-foreground")}>
-        <span className="font-display text-lg font-extrabold tracking-wide">
+        <span className="font-display text-base font-extrabold tracking-wide xl:text-lg">
           KISAN VAULT<sup className="ml-0.5 text-[0.5em] font-bold">™</sup>
         </span>
-        <span className="mt-1 text-[0.62rem] font-semibold tracking-[0.42em]">IT’S OURS</span>
+        <span className="mt-1 text-[0.58rem] font-semibold tracking-[0.38em] xl:text-[0.62rem] xl:tracking-[0.42em]">IT’S OURS</span>
       </span>
     </Link>
   );
@@ -69,46 +69,46 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
     (user?.user_metadata?.["full_name"] as string | undefined)?.trim() || user?.email?.split("@")[0] || "";
   const initial = (displayName || "K").charAt(0).toUpperCase();
   const signedIn = Boolean(user || kisanUser);
-  const linkCls = cn("text-sm font-medium transition-colors hover:text-leaf", light ? "text-forest-foreground/90" : "text-foreground/80");
+  const linkCls = cn("shrink-0 whitespace-nowrap text-[13px] font-medium transition-colors hover:text-leaf xl:text-sm", light ? "text-forest-foreground/90" : "text-foreground/80");
   return (
     <>
       <header className={cn("fixed inset-x-0 top-0 z-50 transition-all duration-300", solid ? "bg-background/95 shadow-soft backdrop-blur-md" : "bg-transparent")}>
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 xl:gap-4 xl:px-5 xl:py-3.5">
           <Logo light={light} />
-          <nav className="hidden items-center gap-6 lg:flex">
+          <nav className="hidden items-center gap-3.5 lg:flex xl:gap-5">
             {links.map((l) => (
               <Link key={l.key} to={l.to} search={l.search as never} className={linkCls} activeProps={{ className: "text-leaf" }} activeOptions={{ includeSearch: true }}>
                 {t(l.key) === l.key ? l.en : t(l.key)}
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 xl:gap-2">
             <LocationPicker light={light} className="hidden md:block" />
-            <LanguagePicker light={light} className="hidden md:block" />
-            <LanguagePicker light={light} compact className="md:hidden" />
+            <LanguagePicker light={light} className="hidden xl:block" />
+            <LanguagePicker light={light} compact className="xl:hidden" />
             {!loading && !signedIn && (
-              <Link to="/auth" search={{ redirect: "/" }} className={cn("hidden text-sm font-semibold sm:block", light ? "text-forest-foreground" : "text-foreground")}>{t("header.signin")}</Link>
+              <Link to="/auth" search={{ redirect: "/" }} className={cn("hidden shrink-0 whitespace-nowrap text-[13px] font-semibold sm:block xl:text-sm", light ? "text-forest-foreground" : "text-foreground")}>{t("header.signin")}</Link>
             )}
             {!loading && signedIn && (
-              <span className="hidden items-center gap-3 sm:flex">
+              <span className="hidden shrink-0 items-center gap-2 sm:flex xl:gap-3">
                 {me.data?.isAdmin && (
-                  <Link to="/admin" className={cn("flex items-center gap-1 text-sm font-semibold hover:text-leaf", light ? "text-forest-foreground" : "text-foreground")}>
-                    <ShieldCheck className="h-4 w-4" /> Admin
+                  <Link to="/admin" className={cn("flex shrink-0 items-center gap-1 whitespace-nowrap text-[13px] font-semibold hover:text-leaf xl:text-sm", light ? "text-forest-foreground" : "text-foreground")}>
+                    <ShieldCheck className="h-4 w-4 shrink-0" /> Admin
                   </Link>
                 )}
-                <Link to={kisanUser ? "/kisan-hub" : "/dashboard"} search={(kisanUser ? { tab: "posts" } : { tab: "ads" }) as never} title={user?.email ?? kisanUser?.Mobile_No ?? undefined} className={cn("flex items-center gap-2 text-sm font-semibold hover:text-leaf", light ? "text-forest-foreground" : "text-foreground")}>
-                  <span className={cn("flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold", light ? "bg-forest-foreground/20" : "bg-primary/15 text-primary")}>{initial}</span>
+                <Link to={kisanUser ? "/kisan-hub" : "/dashboard"} search={(kisanUser ? { tab: "posts" } : { tab: "ads" }) as never} title={user?.email ?? kisanUser?.Mobile_No ?? undefined} className={cn("flex shrink-0 items-center gap-2 whitespace-nowrap text-[13px] font-semibold hover:text-leaf xl:text-sm", light ? "text-forest-foreground" : "text-foreground")}>
+                  <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold", light ? "bg-forest-foreground/20" : "bg-primary/15 text-primary")}>{initial}</span>
                   <span className="hidden xl:inline">My account</span>
                 </Link>
-                <button onClick={handleSignOut} aria-label="Sign out" className={cn("transition-colors hover:text-leaf", light ? "text-forest-foreground" : "text-foreground")}>
+                <button onClick={handleSignOut} aria-label="Sign out" className={cn("shrink-0 transition-colors hover:text-leaf", light ? "text-forest-foreground" : "text-foreground")}>
                   <LogOut className="h-4 w-4" />
                 </button>
               </span>
             )}
-            <Link to="/post-ad" className="flex items-center gap-1 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-transform hover:scale-105">
-              <Plus className="h-4 w-4" /> <span className="hidden sm:inline">{t("header.postad")}</span>
+            <Link to="/post-ad" className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-transform hover:scale-105 xl:px-4 xl:py-2 xl:text-sm">
+              <Plus className="h-4 w-4 shrink-0" /> <span className="hidden sm:inline">{t("header.postad")}</span>
             </Link>
-            <button aria-label="Open menu" onClick={() => setOpen(true)} className={cn("lg:hidden", light ? "text-forest-foreground" : "text-foreground")}>
+            <button aria-label="Open menu" onClick={() => setOpen(true)} className={cn("shrink-0 lg:hidden", light ? "text-forest-foreground" : "text-foreground")}>
               <Menu className="h-6 w-6" />
             </button>
           </div>

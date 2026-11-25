@@ -176,6 +176,9 @@ export function normalizeKisanImageUrl(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const cleaned = raw.trim().replace(/\\/g, "/");
   if (!cleaned) return null;
+  if (/^https:\/\/bmswellnest\.com\/Kisan_Vault_API\//i.test(cleaned)) {
+    return cleaned.replace(/^https:\/\/bmswellnest\.com\/Kisan_Vault_API\//i, "https://kisanvault.com/Kisan_Vault_API/");
+  }
   if (cleaned.startsWith("https://")) return cleaned;
   const uploadsIdx = cleaned.toLowerCase().indexOf("/uploads/");
   if (uploadsIdx !== -1) {

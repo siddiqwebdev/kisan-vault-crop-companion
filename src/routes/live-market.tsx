@@ -10,10 +10,17 @@ import { useKisanSession } from "@/lib/kisan-api/session";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/live-market")({
-  validateSearch: (s: Record<string, unknown>) => ({
-    type: s["type"] === "R" ? ("R" as const) : ("B" as const),
-    cat: Number(s["cat"] ?? 0) || 0,
-  }),
+  validateSearch: (s: Record<string, unknown>): { type: "B" | "R"; cat?: number; sub?: number; q?: string } => {
+    const cat = Number(s["cat"] ?? 0) || 0;
+    const sub = Number(s["sub"] ?? 0) || 0;
+    const q = typeof s["q"] === "string" ? s["q"] : "";
+    return {
+      type: s["type"] === "R" ? "R" : "B",
+      ...(cat > 0 ? { cat } : {}),
+      ...(sub > 0 ? { sub } : {}),
+      ...(q ? { q } : {}),
+    };
+  },
   head: () => ({
     meta: [
       { title: "Live Kisan Vault Marketplace — Buy & Rent | Kisan Vault" },
@@ -32,13 +39,13 @@ function LiveMarketPage() {
   const kisanUser = useKisanSession();
   const qc = useQueryClient();
   const [postType, setPostType] = useState<"B" | "R">(initial.type);
-  const [categoryId, setCategoryId] = useState<number>(initial.cat);
-  const [subCategoryId, setSubCategoryId] = useState<number>(0);
+  const [categoryId, setCategoryId] = useState<number>(initial.cat ?? 0);
+  const [subCategoryId, setSubCategoryId] = useState<number>(initial.sub ?? 0);
   const [stateId, setStateId] = useState<number>(0);
   const [districtId, setDistrictId] = useState<number>(0);
   const [cityId, setCityId] = useState<number>(0);
   const [locationId, setLocationId] = useState<number>(0);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initial.q ?? "");
 
   const cats = useQuery({ queryKey: ["kisan-cats"], queryFn: () => kisanGetCategories(), retry: 1 });
   const subs = useQuery({

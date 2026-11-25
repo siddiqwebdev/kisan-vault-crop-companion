@@ -26,7 +26,7 @@ function PickerInner({ light, className }: { light?: boolean; className?: string
   return (
     <div className={className}>
       <button type="button" onClick={() => setOpen(true)} aria-label={t("loc.title")} title={text}
-        className={cn("flex max-w-[11rem] items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs font-semibold", light ? "border-forest-foreground/30 text-forest-foreground" : "border-border text-foreground")}>
+        className={cn("flex max-w-[8rem] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-xs font-semibold xl:max-w-[10.5rem]", light ? "border-forest-foreground/30 text-forest-foreground" : "border-border text-foreground")}>
         <MapPin className="h-3.5 w-3.5 shrink-0 text-leaf" /><span className="truncate">{text}</span><ChevronDown className="h-3 w-3 shrink-0" />
       </button>
       {open && <LocationDialog onClose={() => setOpen(false)} />}

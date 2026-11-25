@@ -1,35 +1,39 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { Tractor, Home, Map, Wheat, Wrench, Beef, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getLatestListings, getCategoryCounts } from "@/lib/market/public.functions";
-import { taxonomyQuery } from "@/lib/market/hooks";
+import { kisanGetCategories } from "@/lib/kisan-api/market.functions";
 import { ListingCardView, EmptyState } from "@/components/market/ui";
 import { useLanguage } from "./LanguageProvider";
-import tractorImg from "@/assets/tractor.jpg";
-import farmhouseImg from "@/assets/farmhouse.jpg";
-import landImg from "@/assets/land.jpg";
-import wheatImg from "@/assets/wheat.jpg";
-import jcbImg from "@/assets/jcb.png";
-import fieldBandImg from "@/assets/field-band.jpg";
 
 export const latestQuery = queryOptions({ queryKey: ["latest"], queryFn: () => getLatestListings({ data: { limit: 8 } }), staleTime: 60_000 });
 export const countsQuery = queryOptions({ queryKey: ["category-counts"], queryFn: () => getCategoryCounts(), staleTime: 60_000 });
-
-const look: Record<string, { icon: typeof Tractor; labelKey: string; image: string }> = {
-  equipment: { icon: Tractor, labelKey: "cat.equipment", image: tractorImg },
-  property: { icon: Home, labelKey: "cat.property", image: farmhouseImg },
-  land: { icon: Map, labelKey: "cat.land", image: landImg },
-  crops: { icon: Wheat, labelKey: "cat.crops", image: wheatImg },
-  services: { icon: Wrench, labelKey: "cat.services", image: jcbImg },
-  livestock: { icon: Beef, labelKey: "cat.livestock", image: fieldBandImg },
-};
+export const kisanCategoriesQuery = queryOptions({
+  queryKey: ["kisan-cats"],
+  queryFn: async () => {
+    try {
+      return await kisanGetCategories();
+    } catch {
+      return { categories: [], topCategories: [] };
+    }
+  },
+  staleTime: 5 * 60_000,
+});
 
 export function Categories() {
   const { t } = useLanguage();
-  const { data: tax } = useSuspenseQuery(taxonomyQuery);
-  const { data: counts } = useSuspenseQuery(countsQuery);
+  const { data } = useSuspenseQuery(kisanCategoriesQuery);
+  const categories = data.categories;
+  const countsById = new Map<number, { total: number; buy: number; rent: number }>();
+  for (const tc of data.topCategories) {
+    const cur = countsById.get(tc.Service_UID) ?? { total: 0, buy: 0, rent: 0 };
+    cur.total += tc.Posts_Count;
+    if (tc.Post_Type === "R") cur.rent += tc.Posts_Count;
+    else cur.buy += tc.Posts_Count;
+    countsById.set(tc.Service_UID, cur);
+  }
   return (
     <section id="categories" className="mx-auto max-w-7xl px-5 py-20">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -37,23 +41,39 @@ export function Categories() {
           <p className="text-sm font-semibold uppercase tracking-widest text-leaf">{t("cat.eyebrow")}</p>
           <h2 className="mt-1 font-display text-4xl font-semibold">{t("cat.heading")}</h2>
         </div>
-        <Link to="/listings" className="flex items-center gap-1 text-sm font-semibold text-primary transition-all hover:gap-2">{t("list.viewall")} <ArrowRight className="h-4 w-4" /></Link>
+        <Link to="/live-market" search={{ type: "B" }} className="flex items-center gap-1 text-sm font-semibold text-primary transition-all hover:gap-2">{t("list.viewall")} <ArrowRight className="h-4 w-4" /></Link>
       </div>
-      <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-        {tax.categories.map((c) => {
-          const lk = look[c.slug];
-          const Icon = lk?.icon ?? Wrench;
-          const tr = lk ? t(lk.labelKey) : "";
-          const label = !tr || tr === lk?.labelKey ? c.name : tr;
+      <div data-no-fx className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        {categories.map((c) => {
+          const stat = countsById.get(c.code);
+          const preferredType: "B" | "R" =
+            c.postType?.toLowerCase() === "rent" || (stat && stat.rent > stat.buy) ? "R" : "B";
           return (
-            <Link key={c.id} to="/listings" search={{ cat: c.slug }} className="group relative block aspect-[3/4] overflow-hidden rounded-3xl shadow-soft transition-all duration-500 hover:-translate-y-1.5 hover:shadow-lift">
-              <img src={lk?.image ?? fieldBandImg} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-forest via-forest/40 to-transparent" />
-              <span className="absolute left-4 top-4 grid h-10 w-10 place-items-center rounded-2xl bg-background/25 text-primary-foreground backdrop-blur-md"><Icon className="h-5 w-5" /></span>
-              <ArrowUpRight className="absolute right-4 top-4 h-5 w-5 text-primary-foreground opacity-0 transition-all group-hover:opacity-100" />
-              <div className="absolute inset-x-4 bottom-4 text-primary-foreground">
-                <div className="font-display text-lg font-semibold leading-tight">{label}</div>
-                <div className="mt-0.5 text-xs opacity-80">{counts[c.id] ?? 0} {t("cat.listings")}</div>
+            <Link
+              key={c.code}
+              to="/live-market"
+              search={{ type: preferredType, cat: c.code }}
+              className="group relative flex flex-col items-center justify-between rounded-3xl border border-border bg-card p-4 text-center shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lift"
+            >
+              <ArrowUpRight className="absolute right-3 top-3 h-4 w-4 text-primary opacity-0 transition-opacity group-hover:opacity-100" />
+              <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-muted/60 p-3 transition-transform duration-300 group-hover:scale-105">
+                {c.image ? (
+                  <img
+                    src={c.image}
+                    alt={c.name}
+                    loading="lazy"
+                    onError={(e) => { e.currentTarget.style.display = "none"; }}
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <Tag className="h-8 w-8 text-primary/60" />
+                )}
+              </div>
+              <div className="mt-3 w-full">
+                <div className="font-display text-sm font-semibold leading-snug text-foreground">{c.name}</div>
+                <div className="mt-0.5 text-xs text-muted-foreground">
+                  {stat && stat.total > 0 ? `${stat.total} ${t("cat.listings")}` : "Explore live"}
+                </div>
               </div>
             </Link>
           );

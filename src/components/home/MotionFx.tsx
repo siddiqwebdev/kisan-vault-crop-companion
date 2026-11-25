@@ -21,7 +21,7 @@ export function MotionFx() {
       const items = sec.querySelectorAll<HTMLElement>("h2, h3, p, article, li, .grid > *, form, img:not(.absolute)");
       let i = 0;
       items.forEach((el) => {
-        if (el.closest("[data-fx]")) return;
+        if (el.closest("[data-fx], [data-no-fx]")) return;
         el.dataset["fx"] = "";
         el.style.setProperty("--fx-delay", `${Math.min(i++ % 8, 7) * 70}ms`);
         targets.push(el);

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/home/Header";
 import { Hero } from "@/components/home/Hero";
-import { Categories, Listings, latestQuery, countsQuery } from "@/components/home/Listings";
+import { Categories, Listings, latestQuery, countsQuery, kisanCategoriesQuery } from "@/components/home/Listings";
 import { Promo, Ecosystem, HowItWorks, Testimonials, CtaBand } from "@/components/home/Sections";
 import { Footer } from "@/components/home/AppFooter";
 import { MotionFx } from "@/components/home/MotionFx";
@@ -13,6 +13,7 @@ export const Route = createFileRoute("/")({
       context.queryClient.ensureQueryData(taxonomyQuery),
       context.queryClient.ensureQueryData(latestQuery),
       context.queryClient.ensureQueryData(countsQuery),
+      context.queryClient.ensureQueryData(kisanCategoriesQuery),
     ]),
   head: () => ({
     meta: [

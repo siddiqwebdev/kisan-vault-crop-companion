@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Search, MapPin, ShieldCheck, Users, Store, Star, Lock } from "lucide-react";
-import { CategoryFields } from "@/components/market/ui";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { Search, MapPin, ShieldCheck, Users, Store, Star, Lock, Tag, Layers } from "lucide-react";
+import { SelectField } from "@/components/market/ui";
 import { LocationSummary } from "@/components/market/LocationPicker";
-import { useSavedLocation } from "@/lib/market/saved-location";
+import { kisanGetMastersList } from "@/lib/kisan-api/market.functions";
+import { kisanCategoriesQuery } from "./Listings";
 import { useLanguage } from "./LanguageProvider";
 import { useSession } from "@/lib/use-session";
 import heroAsset from "@/assets/kisanvault-hero-banner.jpg.asset.json";
@@ -26,10 +28,16 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
   const { t } = useLanguage();
   const { user } = useSession();
   const navigate = useNavigate();
-  const [cat, setCat] = useState("");
-  const [sub, setSub] = useState("");
+  const [catId, setCatId] = useState<number>(0);
+  const [subId, setSubId] = useState<number>(0);
   const [q, setQ] = useState("");
-  const [loc] = useSavedLocation();
+  const { data: cats } = useSuspenseQuery(kisanCategoriesQuery);
+  const subs = useQuery({
+    queryKey: ["kisan-subs", catId],
+    queryFn: () => kisanGetMastersList({ data: { masterType: "Sub_Service", parentId: catId } }),
+    enabled: catId > 0,
+    retry: 1,
+  });
   return (
     <form onSubmit={(e) => {
       e.preventDefault();
@@ -37,16 +45,34 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
         navigate({ to: "/post-ad" });
         return;
       }
-      const search = {
-        type: tab === "Rent" ? ("rent" as const) : ("sale" as const),
-        cat: cat || undefined, sub: sub || undefined, q: q.trim() || undefined,
-        country: loc.country || undefined, state: loc.state || undefined, district: loc.district || undefined,
-        town: loc.town || undefined, village: loc.village || undefined,
-      };
-      navigate({ to: "/listings", search });
+      navigate({
+        to: "/live-market",
+        search: {
+          type: tab === "Rent" ? ("R" as const) : ("B" as const),
+          ...(catId > 0 ? { cat: catId } : {}),
+          ...(subId > 0 ? { sub: subId } : {}),
+          ...(q.trim() ? { q: q.trim() } : {}),
+        },
+      });
     }} className="grid gap-2 rounded-2xl bg-background p-2">
       <div className="grid min-w-0 gap-2 sm:grid-cols-2">
-        <CategoryFields bySlug cat={cat} sub={sub} onChange={(c, s2) => { setCat(c); setSub(s2); }} />
+        <SelectField
+          icon={Tag}
+          label={t("search.category")}
+          value={catId ? String(catId) : ""}
+          onChange={(v) => { setCatId(Number(v) || 0); setSubId(0); }}
+          placeholder={t("search.allCategories")}
+          options={cats.categories.map((c) => ({ value: String(c.code), label: c.name }))}
+        />
+        <SelectField
+          icon={Layers}
+          label={t("search.subcategory")}
+          value={subId ? String(subId) : ""}
+          onChange={(v) => setSubId(Number(v) || 0)}
+          placeholder={t("search.allSubcategories")}
+          disabled={!catId}
+          options={(subs.data ?? []).map((s) => ({ value: String(s.code), label: s.name }))}
+        />
         <label className="flex min-w-0 flex-col gap-1 rounded-xl border border-border px-3 py-2 hover:bg-muted sm:col-span-2">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t("search.keyword")}</span>
           <span className="flex min-w-0 items-center gap-2">
