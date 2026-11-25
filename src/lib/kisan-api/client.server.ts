@@ -1,10 +1,15 @@
 const DEFAULT_BASE_URL = "http://api.kisan.capsley.net/Kisan_Vault_API";
 
 function resolveKisanBaseUrl(): string {
-  return (process.env["KISAN_API_BASE_URL"] || DEFAULT_BASE_URL)
+  const raw = (process.env["KISAN_API_BASE_URL"] || DEFAULT_BASE_URL)
     .trim()
     .replace(/\/+$/, "")
     .replace(/\/Help$/i, "");
+  // Live hosting blocks raw-IP URLs (error 1003) — always use the domain instead
+  if (/^https?:\/\/\d{1,3}(\.\d{1,3}){3}/.test(raw)) {
+    return DEFAULT_BASE_URL;
+  }
+  return raw;
 }
 
 type TokenCache = {
