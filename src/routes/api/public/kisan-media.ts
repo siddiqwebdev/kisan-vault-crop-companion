@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-const DEFAULT_BASE_URL = "http://103.78.245.125/Kisan_Vault_API";
+const DEFAULT_BASE_URL = "http://api.kisan.capsley.net/Kisan_Vault_API";
 
 export const Route = createFileRoute("/api/public/kisan-media")({
   server: {

@@ -1,7 +1,10 @@
-const DEFAULT_BASE_URL = "http://103.78.245.125/Kisan_Vault_API";
+const DEFAULT_BASE_URL = "http://api.kisan.capsley.net/Kisan_Vault_API";
 
 function resolveKisanBaseUrl(): string {
-  return (process.env["KISAN_API_BASE_URL"] || DEFAULT_BASE_URL).trim().replace(/\/+$/, "");
+  return (process.env["KISAN_API_BASE_URL"] || DEFAULT_BASE_URL)
+    .trim()
+    .replace(/\/+$/, "")
+    .replace(/\/Help$/i, "");
 }
 
 type TokenCache = {
@@ -53,24 +56,24 @@ async function fetchToken(force = false): Promise<string> {
     password,
   });
 
-  // Try documented URI query params first, then form-urlencoded body if rejected
-  let res = await fetch(`${baseUrl}/api/token?${params.toString()}`, {
+  // Form-encoded body first (IIS rejects bodyless POSTs with 411); fall back to query params
+  let res = await fetch(`${baseUrl}/api/token`, {
     method: "POST",
-    headers: { Accept: "application/json" },
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Accept: "application/json",
+    },
+    body: params.toString(),
   });
 
-  if (!res.ok) {
-    res = await fetch(`${baseUrl}/api/token`, {
+  let text = await res.text();
+  if (!res.ok || !text.trimStart().startsWith("{")) {
+    res = await fetch(`${baseUrl}/api/token?${params.toString()}`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-        Accept: "application/json",
-      },
-      body: params.toString(),
+      headers: { Accept: "application/json" },
     });
+    text = await res.text();
   }
-
-  const text = await res.text();
   if (!res.ok) {
     if (res.status === 403 && text.includes("1003")) {
       throw new Error(
@@ -84,7 +87,7 @@ async function fetchToken(force = false): Promise<string> {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error(`Kisan API token returned non-JSON response (${res.status}).`);
+    throw new Error(`Kisan API token request returned an unexpected response (${res.status}).`);
   }
 
   const extracted = extractToken(parsed);
