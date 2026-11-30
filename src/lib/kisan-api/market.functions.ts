@@ -62,6 +62,11 @@ function mapPost(r: Record<string, unknown>, norm: (v: unknown) => string | null
   };
 }
 
+export const kisanGetActiveSearchData = createServerFn({ method: "GET" }).handler(async () => {
+  const { getActiveSearchData } = await import("./active-filters.server");
+  return getActiveSearchData();
+});
+
 export const kisanGetCategories = createServerFn({ method: "GET" }).handler(async () => {
   const { kisanRequest, getDefaultCustomerId, normalizeKisanImageUrl } = await import("./client.server");
   const custId = await getDefaultCustomerId();
