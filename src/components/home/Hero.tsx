@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { Search, MapPin, ShieldCheck, Users, Store, Star, Lock, Tag, Layers } from "lucide-react";
+import { Search, MapPin, ShieldCheck, Users, Store, Star, Lock, Tag, Layers, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/market/ui";
 import { LocationSummary } from "@/components/market/LocationPicker";
-import { kisanGetMastersList } from "@/lib/kisan-api/market.functions";
-import { kisanCategoriesQuery } from "./Listings";
-import { activeSearchCategories } from "@/lib/kisan-api/active-categories";
+import { activeSearchQuery } from "@/lib/kisan-api/search-hooks";
+import { activeFacetIds, locationTarget, resolveSearchLocation } from "@/lib/kisan-api/active-filters";
+import { useSavedLocation } from "@/lib/market/saved-location";
+import { taxonomyQuery } from "@/lib/market/hooks";
 import { useLanguage } from "./LanguageProvider";
 import { useSession } from "@/lib/use-session";
 import heroAsset from "@/assets/kisanvault-hero-banner.jpg.asset.json";
@@ -32,14 +34,22 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
   const [catId, setCatId] = useState<number>(0);
   const [subId, setSubId] = useState<number>(0);
   const [q, setQ] = useState("");
-  const { data: cats } = useSuspenseQuery(kisanCategoriesQuery);
-  const activeCategories = activeSearchCategories(cats.categories, cats.topCategories, tab);
-  const subs = useQuery({
-    queryKey: ["kisan-subs", catId],
-    queryFn: () => kisanGetMastersList({ data: { masterType: "Sub_Service", parentId: catId } }),
-    enabled: catId > 0,
-    retry: 1,
-  });
+  const [loc] = useSavedLocation();
+  const { data: legacy } = useSuspenseQuery(taxonomyQuery);
+  const active = useQuery(activeSearchQuery);
+  const mode = tab === "Rent" ? "R" : tab === "Buy" ? "B" : "Both";
+  const target = active.data ? locationTarget(resolveSearchLocation(loc, legacy.locations, active.data.locations)) : {};
+  const allowedCats = active.data ? activeFacetIds(active.data, "category", mode, target) : new Set<number>();
+  const allowedSubs = active.data ? activeFacetIds(active.data, "subcategory", mode, { ...target, category: catId }) : new Set<number>();
+  const activeCategories = (active.data?.categories ?? []).filter((c) => allowedCats.has(c.code));
+  const subs = (active.data?.subcategories ?? []).filter((s) => s.parentCode === catId && allowedSubs.has(s.code));
+  const catKey = [...allowedCats].join(",");
+  const subKey = [...allowedSubs].join(",");
+  useEffect(() => {
+    if (!active.data) return;
+    if (catId && !allowedCats.has(catId)) { setCatId(0); setSubId(0); }
+    else if (subId && !allowedSubs.has(subId)) setSubId(0);
+  }, [active.data, catId, subId, catKey, subKey]);
   return (
     <form onSubmit={(e) => {
       e.preventDefault();
@@ -53,6 +63,11 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
           type: tab === "Rent" ? ("R" as const) : ("B" as const),
           ...(catId > 0 ? { cat: catId } : {}),
           ...(subId > 0 ? { sub: subId } : {}),
+          ...(target.country ? { country: target.country } : {}),
+          ...(target.state ? { state: target.state } : {}),
+          ...(target.district ? { district: target.district } : {}),
+          ...(target.town ? { city: target.town } : {}),
+          ...(target.village ? { village: target.village } : {}),
           ...(q.trim() ? { q: q.trim() } : {}),
         },
       });
@@ -64,6 +79,7 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
           value={catId ? String(catId) : ""}
           onChange={(v) => { setCatId(Number(v) || 0); setSubId(0); }}
           placeholder={t("search.allCategories")}
+          disabled={!active.data || active.isError}
           options={activeCategories.map((c) => ({ value: String(c.code), label: c.name }))}
         />
         <SelectField
@@ -72,8 +88,8 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
           value={subId ? String(subId) : ""}
           onChange={(v) => setSubId(Number(v) || 0)}
           placeholder={t("search.allSubcategories")}
-          disabled={!catId}
-          options={(subs.data ?? []).map((s) => ({ value: String(s.code), label: s.name }))}
+          disabled={!catId || !subs.length}
+          options={subs.map((s) => ({ value: String(s.code), label: s.name }))}
         />
         <label className="flex min-w-0 flex-col gap-1 rounded-xl border border-border px-3 py-2 hover:bg-muted sm:col-span-2">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t("search.keyword")}</span>
@@ -83,11 +99,12 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
           </span>
         </label>
       </div>
-      {tab !== "Sell" && <LocationSummary />}
-      <button type="submit" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-forest">
-        {user || tab === "Sell" ? <Search className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+      {tab !== "Sell" && <LocationSummary mode={mode} category={catId} subcategory={subId} />}
+      {active.isError && <div role="alert" className="flex items-center justify-center gap-2 text-sm text-destructive"><span>Could not load active search choices.</span><Button type="button" variant="link" onClick={() => active.refetch()}>Retry</Button></div>}
+      <Button type="submit" disabled={tab !== "Sell" && (!active.data || active.isError)} className="h-auto rounded-xl px-7 py-3 text-sm font-semibold hover:bg-forest">
+        {active.isPending && tab !== "Sell" ? <Loader2 className="h-4 w-4 animate-spin" /> : user || tab === "Sell" ? <Search className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
         {t(tabConfig[tab].cta)}
-      </button>
+      </Button>
       {!user && (
         <p className="text-center text-xs text-muted-foreground">
           {t("search.signinHint")}

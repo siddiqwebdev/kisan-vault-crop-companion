@@ -112,6 +112,9 @@ export const kisanGetPosts = createServerFn({ method: "GET" })
       postType: z.enum(["B", "R"]).default("B"),
       categoryId: z.number().int().min(0).default(0),
       subCategoryId: z.number().int().min(0).default(0),
+      countryId: z.number().int().min(0).default(0),
+      stateId: z.number().int().min(0).default(0),
+      districtId: z.number().int().min(0).default(0),
       cityId: z.number().int().min(0).default(0),
       locationId: z.number().int().min(0).default(0),
       budget: z.number().min(0).default(0),
@@ -122,23 +125,50 @@ export const kisanGetPosts = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const { kisanRequest, getDefaultCustomerId, normalizeKisanImageUrl } = await import("./client.server");
     const custId = data.customerId > 0 ? data.customerId : await getDefaultCustomerId();
-    const res = await kisanRequest<Record<string, unknown>[]>("api/Transactions/GetPostsList", {
+    const { matchingTargets, isActivePost } = await import("./active-filters");
+    const { getActiveSearchData } = await import("./active-filters.server");
+    const index = await getActiveSearchData();
+    const allowed = new Set(matchingTargets(index.posts, data.postType, {
+      country: data.countryId, state: data.stateId, district: data.districtId,
+      category: data.categoryId, subcategory: data.subCategoryId, town: data.cityId, village: data.locationId,
+    }).map((p) => p.id));
+    if (!allowed.size) return [];
+    const rows: Record<string, unknown>[] = [];
+    const seen = new Set<number>();
+    let cursor = data.maxRecordId;
+    while (rows.length < 50) {
+      const res = await kisanRequest<Record<string, unknown>[]>("api/Transactions/GetPostsList", {
       query: {
         lCustomerId: custId,
         sPostType: data.postType,
         lCategoryId: data.categoryId,
         lSubCategoryId: data.subCategoryId,
-        lCityId: data.cityId,
-        lLocationId: data.locationId,
+        // The API's combined location filter drops valid posts; use the verified
+        // post-location index above rather than seller-location filtering.
+        lCityId: 0,
+        lLocationId: 0,
         dBudgetValue: data.budget,
         dDistanceInKms: 0,
         sCategoryName: "",
         sSubCategoryName: data.search.trim(),
-        lMaximumRecordId: data.maxRecordId,
+        lMaximumRecordId: cursor,
         sRequiredDate: "",
       },
-    });
-    return (Array.isArray(res.Data) ? res.Data : []).map((r) => mapPost(r, normalizeKisanImageUrl));
+      });
+      const page = Array.isArray(res.Data) ? res.Data : [];
+      const fresh = page.filter((r) => Number(r["Post_UID"]) > 0 && !seen.has(Number(r["Post_UID"])));
+      if (!fresh.length) break;
+      for (const row of fresh) {
+        const id = Number(row["Post_UID"]);
+        seen.add(id);
+        if (allowed.has(id) && isActivePost(row["Availability_Status"])) rows.push(row);
+      }
+      if (page.length < 50) break;
+      const next = Math.min(...fresh.map((r) => Number(r["Post_UID"])));
+      if (cursor && next >= cursor) break;
+      cursor = next;
+    }
+    return rows.slice(0, 50).map((r) => mapPost(r, normalizeKisanImageUrl));
   });
 
 export const kisanGetPostDetail = createServerFn({ method: "GET" })

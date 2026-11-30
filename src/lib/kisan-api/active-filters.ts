@@ -55,7 +55,7 @@ export function locationTarget(value: Record<LocationLevel, string>): SearchTarg
 }
 
 /** Bridge legacy saved UUID locations to API locations by their full parent hierarchy. */
-export function resolveSearchLocation(value: Record<LocationLevel, string>, legacy: SearchLocation[], locations: SearchLocation[]): Record<LocationLevel, string> {
+export function resolveSearchLocation(value: Record<LocationLevel, string>, legacy: { id: string; name: string }[], locations: SearchLocation[]): Record<LocationLevel, string> {
   const result = { country: "", state: "", district: "", town: "", village: "" };
   let parent: string | null = null;
   for (const level of ["country", "state", "district", "town", "village"] as const) {
@@ -67,6 +67,22 @@ export function resolveSearchLocation(value: Record<LocationLevel, string>, lega
     if (!found) break;
     result[level] = found.id;
     parent = found.id;
+  }
+  return result;
+}
+
+/** Do not broaden Offers searches when an API location has no matching legacy row. */
+export function legacyLocationTarget(value: Record<LocationLevel, string>, api: SearchLocation[], legacy: { id: string; name: string; level: string; parent_id: string | null }[]): Record<LocationLevel, string> {
+  const result = { ...value };
+  let parent: string | null = null;
+  for (const level of ["country", "state", "district", "town", "village"] as const) {
+    const id = value[level];
+    if (!id) break;
+    if (!id.startsWith("api:")) { parent = id; continue; }
+    const name = api.find((l) => l.id === id)?.name.trim().toLowerCase();
+    const found = legacy.find((l) => l.level === level && l.parent_id === parent && name && l.name.trim().toLowerCase() === name);
+    result[level] = found?.id ?? "00000000-0000-0000-0000-000000000000";
+    parent = result[level];
   }
   return result;
 }

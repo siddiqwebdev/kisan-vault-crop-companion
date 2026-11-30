@@ -1,16 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Heart, Loader2, MapPin, Phone, Search, Tag } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell } from "@/components/market/ui";
-import { kisanGetCategories, kisanGetMastersList, kisanGetPosts } from "@/lib/kisan-api/market.functions";
+import { kisanGetPosts } from "@/lib/kisan-api/market.functions";
 import { kisanToggleWishlist } from "@/lib/kisan-api/account.functions";
 import { useKisanSession } from "@/lib/kisan-api/session";
+import { activeSearchQuery } from "@/lib/kisan-api/search-hooks";
+import { activeFacetIds, apiLocationId, numericLocationId, matchingTargets } from "@/lib/kisan-api/active-filters";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/live-market")({
-  validateSearch: (s: Record<string, unknown>): { type: "B" | "R"; cat?: number; sub?: number; q?: string } => {
+  validateSearch: (s: Record<string, unknown>): { type: "B" | "R"; cat?: number; sub?: number; q?: string; country?: number; state?: number; district?: number; city?: number; village?: number } => {
     const cat = Number(s["cat"] ?? 0) || 0;
     const sub = Number(s["sub"] ?? 0) || 0;
     const q = typeof s["q"] === "string" ? s["q"] : "";
@@ -19,6 +21,7 @@ export const Route = createFileRoute("/live-market")({
       ...(cat > 0 ? { cat } : {}),
       ...(sub > 0 ? { sub } : {}),
       ...(q ? { q } : {}),
+      ...Object.fromEntries(["country", "state", "district", "city", "village"].flatMap((key) => Number(s[key]) > 0 ? [[key, Number(s[key])]] : [])),
     };
   },
   head: () => ({
@@ -41,42 +44,33 @@ function LiveMarketPage() {
   const [postType, setPostType] = useState<"B" | "R">(initial.type);
   const [categoryId, setCategoryId] = useState<number>(initial.cat ?? 0);
   const [subCategoryId, setSubCategoryId] = useState<number>(initial.sub ?? 0);
-  const [stateId, setStateId] = useState<number>(0);
-  const [districtId, setDistrictId] = useState<number>(0);
-  const [cityId, setCityId] = useState<number>(0);
-  const [locationId, setLocationId] = useState<number>(0);
+  const [stateId, setStateId] = useState<number>(initial.state ?? 0);
+  const [districtId, setDistrictId] = useState<number>(initial.district ?? 0);
+  const [cityId, setCityId] = useState<number>(initial.city ?? 0);
+  const [locationId, setLocationId] = useState<number>(initial.village ?? 0);
   const [search, setSearch] = useState(initial.q ?? "");
 
-  const cats = useQuery({ queryKey: ["kisan-cats"], queryFn: () => kisanGetCategories(), retry: 1 });
-  const subs = useQuery({
-    queryKey: ["kisan-subs", categoryId],
-    queryFn: () => kisanGetMastersList({ data: { masterType: "Sub_Service", parentId: categoryId } }),
-    enabled: categoryId > 0,
-    retry: 1,
-  });
-  const states = useQuery({
-    queryKey: ["kisan-states"],
-    queryFn: () => kisanGetMastersList({ data: { masterType: "State", parentId: 33 } }),
-    retry: 1,
-  });
-  const districts = useQuery({
-    queryKey: ["kisan-districts", stateId],
-    queryFn: () => kisanGetMastersList({ data: { masterType: "District", parentId: stateId } }),
-    enabled: stateId > 0,
-  });
-  const cities = useQuery({
-    queryKey: ["kisan-cities", districtId],
-    queryFn: () => kisanGetMastersList({ data: { masterType: "City", parentId: districtId } }),
-    enabled: districtId > 0,
-  });
-  const villages = useQuery({
-    queryKey: ["kisan-villages", cityId],
-    queryFn: () => kisanGetMastersList({ data: { masterType: "Location", parentId: cityId } }),
-    enabled: cityId > 0,
-  });
+  const active = useQuery(activeSearchQuery);
+  const target = { country: initial.country ?? 0, category: categoryId, subcategory: subCategoryId, state: stateId, district: districtId, town: cityId, village: locationId };
+  const ids = (facet: keyof typeof target) => active.data ? activeFacetIds(active.data, facet, postType, target) : new Set<number>();
+  const categories = (active.data?.categories ?? []).filter((c) => ids("category").has(c.code));
+  const subcategories = (active.data?.subcategories ?? []).filter((c) => c.parentCode === categoryId && ids("subcategory").has(c.code));
+  const locations = (level: "state" | "district" | "town" | "village", parent: number) => (active.data?.locations ?? [])
+    .filter((l) => l.level === level && (!parent || l.parent_id === apiLocationId(parent)) && ids(level).has(numericLocationId(l.id)))
+    .map((l) => ({ code: numericLocationId(l.id), name: l.name }));
+  const validKey = JSON.stringify([...ids("category"), "sub", ...ids("subcategory"), "state", ...ids("state"), "district", ...ids("district"), "town", ...ids("town"), "village", ...ids("village")]);
+  useEffect(() => {
+    if (!active.data) return;
+    if (categoryId && !ids("category").has(categoryId)) { setCategoryId(0); setSubCategoryId(0); }
+    else if (subCategoryId && !ids("subcategory").has(subCategoryId)) setSubCategoryId(0);
+    if (stateId && !ids("state").has(stateId)) { setStateId(0); setDistrictId(0); setCityId(0); setLocationId(0); }
+    else if (districtId && !ids("district").has(districtId)) { setDistrictId(0); setCityId(0); setLocationId(0); }
+    else if (cityId && !ids("town").has(cityId)) { setCityId(0); setLocationId(0); }
+    else if (locationId && !ids("village").has(locationId)) setLocationId(0);
+  }, [active.data, postType, categoryId, subCategoryId, stateId, districtId, cityId, locationId, validKey]);
 
   const posts = useQuery({
-    queryKey: ["kisan-posts", postType, categoryId, subCategoryId, cityId, locationId, search, kisanUser?.Cust_UID ?? 0],
+    queryKey: ["kisan-posts", postType, categoryId, subCategoryId, initial.country ?? 0, stateId, districtId, cityId, locationId, search, kisanUser?.Cust_UID ?? 0],
     retry: 1,
     queryFn: () =>
       kisanGetPosts({
@@ -85,6 +79,9 @@ function LiveMarketPage() {
           postType,
           categoryId,
           subCategoryId,
+          countryId: initial.country ?? 0,
+          stateId,
+          districtId,
           cityId,
           locationId,
           budget: 0,
@@ -94,9 +91,14 @@ function LiveMarketPage() {
       }),
   });
 
+  const visibleIds = active.data ? new Set(matchingTargets(active.data.posts, postType, target).map((p) => p.id)) : new Set<number>();
+  const visiblePosts = (posts.data ?? []).filter((p) => visibleIds.has(p.id));
+
   const wishlistMut = useMutation({
-    mutationFn: (p: { postId: number; add: boolean }) =>
-      kisanToggleWishlist({ data: { customerId: kisanUser!.Cust_UID, postId: p.postId, add: p.add } }),
+    mutationFn: (p: { postId: number; add: boolean }) => {
+      if (!kisanUser) throw new Error("Please sign in to save items.");
+      return kisanToggleWishlist({ data: { customerId: kisanUser.Cust_UID, postId: p.postId, add: p.add } });
+    },
     onSuccess: (res) => {
       toast.success(res.message || "Wishlist updated");
       qc.invalidateQueries({ queryKey: ["kisan-posts"] });
@@ -114,7 +116,7 @@ function LiveMarketPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex rounded-xl bg-muted p-1">
               {(["B", "R"] as const).map((m) => (
-                <button key={m} type="button" onClick={() => setPostType(m)} className={cn("rounded-lg px-5 py-2 text-sm font-semibold transition-colors", postType === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
+                <button key={m} type="button" onClick={() => { setPostType(m); setCategoryId(0); setSubCategoryId(0); setStateId(0); setDistrictId(0); setCityId(0); setLocationId(0); }} className={cn("rounded-lg px-5 py-2 text-sm font-semibold transition-colors", postType === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
                   {m === "B" ? "Buy" : "Rent"}
                 </button>
               ))}
@@ -128,45 +130,45 @@ function LiveMarketPage() {
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
             <select aria-label="Category" className={selCls} value={categoryId} onChange={(e) => { setCategoryId(Number(e.target.value)); setSubCategoryId(0); }}>
               <option value={0}>All categories</option>
-              {(cats.data?.categories ?? []).map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+              {categories.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
             </select>
             <select aria-label="Sub category" className={selCls} value={subCategoryId} disabled={!categoryId} onChange={(e) => setSubCategoryId(Number(e.target.value))}>
               <option value={0}>All sub-categories</option>
-              {(subs.data ?? []).map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
+              {subcategories.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
             </select>
             <select aria-label="State" className={selCls} value={stateId} onChange={(e) => { setStateId(Number(e.target.value)); setDistrictId(0); setCityId(0); setLocationId(0); }}>
               <option value={0}>All states</option>
-              {(states.data ?? []).map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
+              {locations("state", initial.country ?? 0).map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
             </select>
             <select aria-label="District" className={selCls} value={districtId} disabled={!stateId} onChange={(e) => { setDistrictId(Number(e.target.value)); setCityId(0); setLocationId(0); }}>
               <option value={0}>All districts</option>
-              {(districts.data ?? []).map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}
+              {locations("district", stateId).map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}
             </select>
             <select aria-label="Mandal / Town" className={selCls} value={cityId} disabled={!districtId} onChange={(e) => { setCityId(Number(e.target.value)); setLocationId(0); }}>
               <option value={0}>All mandals / towns</option>
-              {(cities.data ?? []).map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+              {locations("town", districtId).map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
             </select>
             <select aria-label="Village" className={selCls} value={locationId} disabled={!cityId} onChange={(e) => setLocationId(Number(e.target.value))}>
               <option value={0}>All villages</option>
-              {(villages.data ?? []).map((v) => <option key={v.code} value={v.code}>{v.name}</option>)}
+              {locations("village", cityId).map((v) => <option key={v.code} value={v.code}>{v.name}</option>)}
             </select>
           </div>
         </div>
 
         <div className="mt-8">
-          {posts.isPending ? (
+          {posts.isPending || active.isPending ? (
             <div className="flex items-center justify-center py-20"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>
-          ) : posts.isError ? (
+          ) : posts.isError || active.isError ? (
             <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive">
               <p className="font-medium">Could not load live listings right now.</p>
-              <p className="mt-1 text-xs opacity-90">{posts.error instanceof Error ? posts.error.message : "Please try again."}</p>
-              <button type="button" onClick={() => posts.refetch()} className="mt-3 rounded-lg bg-destructive px-3.5 py-1.5 text-xs font-semibold text-destructive-foreground">Retry</button>
+              <p className="mt-1 text-xs opacity-90">{(posts.error ?? active.error) instanceof Error ? (posts.error ?? active.error)?.message : "Please try again."}</p>
+              <button type="button" onClick={() => { posts.refetch(); active.refetch(); }} className="mt-3 rounded-lg bg-destructive px-3.5 py-1.5 text-xs font-semibold text-destructive-foreground">Retry</button>
             </div>
-          ) : !(posts.data?.length) ? (
+          ) : !visiblePosts.length ? (
             <p className="rounded-2xl border border-border bg-card p-10 text-center text-muted-foreground">No listings match these filters yet.</p>
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {posts.data.map((p) => (
+              {visiblePosts.map((p) => (
                 <article key={p.id} className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift">
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
                     {p.images[0] ? (

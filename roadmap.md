@@ -1,4 +1,4 @@
-- [ ] Restrict search categories, subcategories and locations to active API posts; verify dependent choices and Buy/Rent modes.
+- [x] Restrict search categories, subcategories and locations to active API posts; verify dependent choices and Buy/Rent modes.
 - [x] Add Offers Window for promotions and selected listings.
 - [x] Expand customer profile fields and cascading address selections; pass profile validation tests.
 - [ ] Verify customer profile saving and reload; blocked until the customer signs in to the preview.

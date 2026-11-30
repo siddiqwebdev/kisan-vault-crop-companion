@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Tag, Search, RotateCcw, Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getOffers, searchOffers } from "@/lib/market/offers.functions";
@@ -9,6 +9,9 @@ import { emptyOfferFilters, offerFiltersSchema, type OfferFilters } from "@/lib/
 import { CategoryFields, SelectField } from "@/components/market/ui";
 import { LocationSummary } from "@/components/market/LocationPicker";
 import { useSavedLocation } from "@/lib/market/saved-location";
+import { taxonomyQuery } from "@/lib/market/hooks";
+import { activeSearchQuery } from "@/lib/kisan-api/search-hooks";
+import { legacyLocationTarget } from "@/lib/kisan-api/active-filters";
 import { useSession } from "@/lib/use-session";
 import { formatPrice } from "@/lib/market/shared";
 import { useLanguage } from "./LanguageProvider";
@@ -23,7 +26,10 @@ export function OffersWindow() {
   const [filters, setFilters] = useState<OfferFilters>(emptyOfferFilters);
   const [results, setResults] = useState<typeof data | null>(null);
   const [busy, setBusy] = useState(false);
-  const [loc] = useSavedLocation();
+  const [savedLoc] = useSavedLocation();
+  const { data: taxonomy } = useSuspenseQuery(taxonomyQuery);
+  const active = useQuery(activeSearchQuery);
+  const loc = legacyLocationTarget(savedLoc, active.data?.locations ?? [], taxonomy.locations);
   const withLoc = { ...filters, country_id: loc.country || null, state_id: loc.state || null, district_id: loc.district || null, town_id: loc.town || null, village_id: loc.village || null };
   const [error, setError] = useState(false);
   useEffect(() => {
