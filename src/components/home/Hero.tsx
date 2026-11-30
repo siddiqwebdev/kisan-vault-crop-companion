@@ -6,6 +6,7 @@ import { SelectField } from "@/components/market/ui";
 import { LocationSummary } from "@/components/market/LocationPicker";
 import { kisanGetMastersList } from "@/lib/kisan-api/market.functions";
 import { kisanCategoriesQuery } from "./Listings";
+import { activeSearchCategories } from "@/lib/kisan-api/active-categories";
 import { useLanguage } from "./LanguageProvider";
 import { useSession } from "@/lib/use-session";
 import heroAsset from "@/assets/kisanvault-hero-banner.jpg.asset.json";
@@ -32,6 +33,7 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
   const [subId, setSubId] = useState<number>(0);
   const [q, setQ] = useState("");
   const { data: cats } = useSuspenseQuery(kisanCategoriesQuery);
+  const activeCategories = activeSearchCategories(cats.categories, cats.topCategories, tab);
   const subs = useQuery({
     queryKey: ["kisan-subs", catId],
     queryFn: () => kisanGetMastersList({ data: { masterType: "Sub_Service", parentId: catId } }),
@@ -62,7 +64,7 @@ function SearchForm({ tab }: { tab: (typeof tabs)[number] }) {
           value={catId ? String(catId) : ""}
           onChange={(v) => { setCatId(Number(v) || 0); setSubId(0); }}
           placeholder={t("search.allCategories")}
-          options={cats.categories.map((c) => ({ value: String(c.code), label: c.name }))}
+          options={activeCategories.map((c) => ({ value: String(c.code), label: c.name }))}
         />
         <SelectField
           icon={Layers}
