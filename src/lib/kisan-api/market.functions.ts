@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import type {
   KisanExpenseSummary,
@@ -64,11 +65,13 @@ function mapPost(r: Record<string, unknown>, norm: (v: unknown) => string | null
 
 export const kisanGetActiveSearchData = createServerFn({ method: "GET" }).handler(async () => {
   const { getActiveSearchData } = await import("./active-filters.server");
+  setResponseHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
   return getActiveSearchData();
 });
 
 export const kisanGetCategories = createServerFn({ method: "GET" }).handler(async () => {
   const { kisanRequest, getDefaultCustomerId, normalizeKisanImageUrl } = await import("./client.server");
+  setResponseHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
   const custId = await getDefaultCustomerId();
   const [services, top] = await Promise.all([
     kisanRequest<Record<string, unknown>[]>("api/Transactions/GetMasters", {
@@ -98,6 +101,7 @@ export const kisanGetMastersList = createServerFn({ method: "GET" })
   )
   .handler(async ({ data }) => {
     const { kisanRequest, getDefaultCustomerId, normalizeKisanImageUrl } = await import("./client.server");
+    setResponseHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     const custId = await getDefaultCustomerId();
     const res = await kisanRequest<Record<string, unknown>[]>("api/Transactions/GetMasters", {
       query: { sMasterType: data.masterType, lCustomerId: custId, lParentMasterId: data.parentId, lSubServiceId: 0 },

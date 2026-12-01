@@ -24,6 +24,7 @@ export const Route = createFileRoute("/live-market")({
       ...Object.fromEntries(["country", "state", "district", "city", "village"].flatMap((key) => Number(s[key]) > 0 ? [[key, Number(s[key])]] : [])),
     };
   },
+  loader: ({ context }) => context.queryClient.ensureQueryData(activeSearchQuery).catch(() => null),
   head: () => ({
     meta: [
       { title: "Live Kisan Vault Marketplace — Buy & Rent | Kisan Vault" },

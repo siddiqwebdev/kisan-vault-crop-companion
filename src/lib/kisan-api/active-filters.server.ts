@@ -113,7 +113,7 @@ async function loadActiveSearchData(): Promise<ActiveSearchData> {
 export async function getActiveSearchData(): Promise<ActiveSearchData> {
   if (cached && cached.expires > Date.now()) return cached.data;
   if (!pending) pending = loadActiveSearchData().then((data) => {
-    cached = { data, expires: Date.now() + 60_000 };
+    cached = { data, expires: Date.now() + 5 * 60_000 };
     return data;
   }).finally(() => { pending = null; });
   return pending;

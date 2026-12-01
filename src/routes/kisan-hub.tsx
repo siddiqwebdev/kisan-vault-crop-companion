@@ -71,11 +71,13 @@ function KisanHubPage() {
     queryFn: () => kisanGetChatMessages({ data: { customerId: custId, threadId: activeThread!.threadId } }),
     enabled: custId > 0 && !!activeThread,
   });
-  const cats = useQuery({ queryKey: ["kisan-cats"], queryFn: () => kisanGetCategories(), enabled: tab === "new" });
+  const cats = useQuery({ queryKey: ["kisan-cats"], queryFn: () => kisanGetCategories(), enabled: tab === "new", staleTime: 5 * 60_000, retry: 1 });
   const subs = useQuery({
     queryKey: ["kisan-subs", serviceId],
     queryFn: () => kisanGetMastersList({ data: { masterType: "Sub_Service", parentId: serviceId } }),
     enabled: tab === "new" && serviceId > 0,
+    staleTime: 5 * 60_000,
+    retry: 1,
   });
 
   const createMut = useMutation({
