@@ -150,10 +150,21 @@ export const kisanGetPosts = createServerFn({ method: "GET" })
       if (!allowedTowns.size) return [];
     }
     const rows: Record<string, unknown>[] = [];
-    const seen = new Set<number>();
-    let cursor = data.maxRecordId;
-    const maxPages = needsAncestorFilter ? 8 : 1;
-    try {
+    if (data.postType === "B") {
+      // The primary broad Buy request is known to return no rows or fail on
+      // malformed records. Go straight to the isolated, working fallback rather
+      // than making users wait for a request that cannot produce the listings.
+      const { getBuyPostsFallback } = await import("./buy-posts.server");
+      const fallback = await getBuyPostsFallback({ ...data, customerId: custId });
+      for (const row of fallback) {
+        if (!isActivePost(row["Availability_Status"])) continue;
+        if (allowedTowns && !allowedTowns.has(Number(row["City_Code"] ?? 0))) continue;
+        rows.push(row);
+      }
+    } else {
+      const seen = new Set<number>();
+      let cursor = data.maxRecordId;
+      const maxPages = needsAncestorFilter ? 8 : 1;
       for (let pageIndex = 0; pageIndex < maxPages && rows.length < 50; pageIndex++) {
         const res = await kisanRequest<Record<string, unknown>[]>("api/Transactions/GetPostsList", {
           query: {
@@ -185,17 +196,6 @@ export const kisanGetPosts = createServerFn({ method: "GET" })
         const next = Math.min(...fresh.map((r) => Number(r["Post_UID"])));
         if (cursor && next >= cursor) break;
         cursor = next;
-      }
-    } catch (error) {
-      if (data.postType !== "B") throw error;
-    }
-    if (data.postType === "B" && !rows.length) {
-      const { getBuyPostsFallback } = await import("./buy-posts.server");
-      const fallback = await getBuyPostsFallback({ ...data, customerId: custId });
-      for (const row of fallback) {
-        if (!isActivePost(row["Availability_Status"])) continue;
-        if (allowedTowns && !allowedTowns.has(Number(row["City_Code"] ?? 0))) continue;
-        rows.push(row);
       }
     }
     void apiLocationId;

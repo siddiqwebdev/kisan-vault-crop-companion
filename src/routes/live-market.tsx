@@ -49,6 +49,12 @@ function LiveMarketPage() {
   const [cityId, setCityId] = useState<number>(initial.city ?? 0);
   const [locationId, setLocationId] = useState<number>(initial.village ?? 0);
   const [search, setSearch] = useState(initial.q ?? "");
+  const [querySearch, setQuerySearch] = useState(initial.q ?? "");
+
+  useEffect(() => {
+    const timer = setTimeout(() => setQuerySearch(search.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   useEffect(() => {
     setPostType(initial.type);
@@ -81,8 +87,9 @@ function LiveMarketPage() {
   }, [active.data, postType, categoryId, subCategoryId, stateId, districtId, cityId, locationId, validKey]);
 
   const posts = useQuery({
-    queryKey: ["kisan-posts", postType, categoryId, subCategoryId, initial.country ?? 0, stateId, districtId, cityId, locationId, search, kisanUser?.Cust_UID ?? 0],
-    retry: 1,
+    queryKey: ["kisan-posts", postType, categoryId, subCategoryId, initial.country ?? 0, stateId, districtId, cityId, locationId, querySearch, kisanUser?.Cust_UID ?? 0],
+    retry: 0,
+    staleTime: 60_000,
     queryFn: () =>
       kisanGetPosts({
         data: {
@@ -96,7 +103,7 @@ function LiveMarketPage() {
           cityId,
           locationId,
           budget: 0,
-          search,
+          search: querySearch,
           maxRecordId: 0,
         },
       }),

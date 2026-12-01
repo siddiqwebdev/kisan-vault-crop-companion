@@ -19,6 +19,24 @@ type TokenCache = {
 
 const tokenCaches = new Map<string, TokenCache>();
 let defaultCustomerIdCache: number | null = null;
+const DEFAULT_TIMEOUT_MS = 10_000;
+
+async function fetchTextWithTimeout(url: string, init: RequestInit, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { ...init, signal: controller.signal });
+    const text = await response.text();
+    return { response, text };
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new Error(`Kisan API request timed out after ${Math.max(1, Math.ceil(timeoutMs / 1000))} seconds.`);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function getConfig() {
   const baseUrl = resolveKisanBaseUrl();
@@ -49,7 +67,7 @@ function extractToken(payload: unknown): { accessToken: string; expiresIn: numbe
   return { accessToken: token, expiresIn };
 }
 
-async function fetchToken(force = false, requestedBaseUrl?: string): Promise<string> {
+async function fetchToken(force = false, requestedBaseUrl?: string, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<string> {
   const cached = requestedBaseUrl ? tokenCaches.get(requestedBaseUrl) : tokenCaches.get(getConfig().baseUrl);
   if (!force && cached && Date.now() < cached.expiresAt) {
     return cached.accessToken;
@@ -65,22 +83,23 @@ async function fetchToken(force = false, requestedBaseUrl?: string): Promise<str
   });
 
   // Form-encoded body first (IIS rejects bodyless POSTs with 411); fall back to query params
-  let res = await fetch(`${baseUrl}/api/token`, {
+  let result = await fetchTextWithTimeout(`${baseUrl}/api/token`, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
       Accept: "application/json",
     },
     body: params.toString(),
-  });
-
-  let text = await res.text();
+  }, timeoutMs);
+  let res = result.response;
+  let text = result.text;
   if (!res.ok || !text.trimStart().startsWith("{")) {
-    res = await fetch(`${baseUrl}/api/token?${params.toString()}`, {
+    result = await fetchTextWithTimeout(`${baseUrl}/api/token?${params.toString()}`, {
       method: "POST",
       headers: { Accept: "application/json" },
-    });
-    text = await res.text();
+    }, timeoutMs);
+    res = result.response;
+    text = result.text;
   }
   if (!res.ok) {
     if (res.status === 403 && text.includes("1003")) {
@@ -124,6 +143,7 @@ export async function kisanRequest<T = unknown>(
     query?: Record<string, string | number | boolean | undefined | null>;
     body?: unknown;
     baseUrl?: string;
+    timeoutMs?: number;
   } = {},
 ): Promise<KisanEnvelope<T>> {
   const baseUrl = options.baseUrl ?? getConfig().baseUrl;
@@ -139,7 +159,7 @@ export async function kisanRequest<T = unknown>(
   }
 
   const run = async (forceRefresh: boolean) => {
-    const token = await fetchToken(forceRefresh, baseUrl);
+    const token = await fetchToken(forceRefresh, baseUrl, options.timeoutMs);
     const headers: Record<string, string> = {
       Authorization: `Bearer ${token}`,
       Accept: "application/json",
@@ -149,19 +169,20 @@ export async function kisanRequest<T = unknown>(
       headers["Content-Type"] = "application/json";
       bodyStr = JSON.stringify(options.body);
     }
-    return fetch(url.toString(), {
+    return fetchTextWithTimeout(url.toString(), {
       method,
       headers,
       ...(bodyStr !== undefined ? { body: bodyStr } : {}),
-    });
+    }, options.timeoutMs);
   };
 
-  let res = await run(false);
-  if (res.status === 401) {
-    res = await run(true);
+  let result = await run(false);
+  if (result.response.status === 401) {
+    result = await run(true);
   }
 
-  const text = await res.text();
+  const res = result.response;
+  const text = result.text;
   if (!res.ok) {
     throw new Error(`Kisan API ${cleanPath} failed (${res.status}): ${text.slice(0, 300)}`);
   }
