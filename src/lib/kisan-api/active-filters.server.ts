@@ -1,9 +1,25 @@
 import { kisanRequest, getDefaultCustomerId, normalizeKisanImageUrl } from "./client.server";
-import { apiLocationId, isActivePost, type ActiveSearchData, type ActivePostTarget, type SearchLocation } from "./active-filters";
+import { apiLocationId, type ActiveModeFacets, type ActiveSearchData, type SearchLocation } from "./active-filters";
 import type { KisanMasterItem } from "./types";
 
 let cached: { data: ActiveSearchData; expires: number } | null = null;
 let pending: Promise<ActiveSearchData> | null = null;
+
+function mapMasterRows(data: unknown): KisanMasterItem[] {
+  return (Array.isArray(data) ? (data as Record<string, unknown>[]) : []).map((r) => ({
+    code: Number(r["Mst_Code"]),
+    name: String(r["Mst_Desc"] ?? "").trim(),
+    parentCode: r["Parent_Code"] == null ? null : Number(r["Parent_Code"]),
+    image: normalizeKisanImageUrl(r["Image_path"]),
+    postType: typeof r["Post_Type"] === "string" ? r["Post_Type"] : null,
+  })).filter((m) => m.code > 0 && m.name.length > 0);
+}
+
+function dedupeByCode(items: KisanMasterItem[]): KisanMasterItem[] {
+  const map = new Map<number, KisanMasterItem>();
+  for (const item of items) if (!map.has(item.code)) map.set(item.code, item);
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
 
 async function loadActiveSearchData(): Promise<ActiveSearchData> {
   const customer = await getDefaultCustomerId();
@@ -12,62 +28,86 @@ async function loadActiveSearchData(): Promise<ActiveSearchData> {
       query: { sMasterType: type, lCustomerId: customer, lParentMasterId: 0, lSubServiceId: 0 },
     });
     if (res.Status !== 200 && res.Status !== 404) throw new Error("Could not load search choices. Please retry.");
-    return (Array.isArray(res.Data) ? res.Data : []).map((r) => ({
-      code: Number(r["Mst_Code"]), name: String(r["Mst_Desc"] ?? "").trim(),
-      parentCode: r["Parent_Code"] == null ? null : Number(r["Parent_Code"]),
-      image: normalizeKisanImageUrl(r["Image_path"]), postType: null,
-    }));
+    return mapMasterRows(res.Data);
   };
-  const posts = async (type: "B" | "R") => {
-    const all: Record<string, unknown>[] = [];
-    const seen = new Set<number>();
-    let cursor = 0;
-    // Walk every page: the API returns at most 50 rows per request.
-    while (true) {
-      const res = await kisanRequest<Record<string, unknown>[]>("api/Transactions/GetPostsList", {
-        query: { lCustomerId: customer, sPostType: type, lCategoryId: 0, lSubCategoryId: 0,
-          lCityId: 0, lLocationId: 0, dBudgetValue: 0, dDistanceInKms: 0, sCategoryName: "",
-          sSubCategoryName: "", lMaximumRecordId: cursor, sRequiredDate: "" },
-      });
-      if (res.Status !== 200 && res.Status !== 404) throw new Error("Could not validate active posts. Please retry.");
-      const rows = Array.isArray(res.Data) ? res.Data : [];
-      if (!rows.length) break;
-      const fresh = rows.filter((r) => Number(r["Post_UID"]) > 0 && !seen.has(Number(r["Post_UID"])));
-      if (!fresh.length) throw new Error("Could not validate all active posts. Please retry.");
-      for (const row of fresh) {
-        seen.add(Number(row["Post_UID"]));
-        if (isActivePost(row["Availability_Status"])) all.push({ ...row, Post_Type: type });
-      }
-      const next = Math.min(...fresh.map((r) => Number(r["Post_UID"])));
-      if (rows.length < 50) break;
-      if (cursor && next >= cursor) throw new Error("Could not validate all active posts. Please retry.");
-      cursor = next;
-    }
-    return all;
+  const activeMasters = async (type: string, postType: "B" | "R"): Promise<KisanMasterItem[]> => {
+    const res = await kisanRequest<Record<string, unknown>[]>("api/Transactions/GetMastersByActivePosts", {
+      query: { sMasterType: type, lCustomerId: customer, sPostType: postType, lParentMasterId: 0, lServiceId: 0, lSubServiceId: 0 },
+    });
+    if (res.Status !== 200 && res.Status !== 404) throw new Error("Could not load active search choices. Please retry.");
+    return mapMasterRows(res.Data);
   };
-  const [categories, subcategories, countries, states, districts, towns, villages, buy, rent] = await Promise.all([
-    masters("Service"), masters("Sub_Service"), masters("Country"), masters("State"),
-    masters("District"), masters("City"), masters("Location"), posts("B"), posts("R"),
+
+  // Use the API's dedicated active-post masters endpoint (11 lightweight parallel calls)
+  // instead of paginating thousands of posts and shipping 30k+ unused locations.
+  const [
+    catB, catR, subB, subR, townB, townR, villageB, villageR,
+    countries, states, districts,
+  ] = await Promise.all([
+    activeMasters("Service", "B"), activeMasters("Service", "R"),
+    activeMasters("Sub_Service", "B"), activeMasters("Sub_Service", "R"),
+    activeMasters("City", "B"), activeMasters("City", "R"),
+    activeMasters("Location", "B"), activeMasters("Location", "R"),
+    masters("Country"), masters("State"), masters("District"),
   ]);
-  const townMap = new Map(towns.map((m) => [m.code, m]));
+
   const districtMap = new Map(districts.map((m) => [m.code, m]));
   const stateMap = new Map(states.map((m) => [m.code, m]));
-  const targets: ActivePostTarget[] = [...buy, ...rent].map((r) => {
-    const town = Number(r["City_Code"] ?? 0);
-    const district = townMap.get(town)?.parentCode ?? 0;
-    const state = districtMap.get(district)?.parentCode ?? 0;
-    return { id: Number(r["Post_UID"]), type: r["Post_Type"] === "R" ? "R" : "B",
-      category: Number(r["Service_UID"] ?? 0), subcategory: Number(r["Sub_Service_UID"] ?? 0),
-      country: stateMap.get(state)?.parentCode ?? 0, state, district, town, village: Number(r["Location_Code"] ?? 0) };
-  });
+  const buildModeFacets = (cats: KisanMasterItem[], subs: KisanMasterItem[], towns: KisanMasterItem[], villages: KisanMasterItem[]): ActiveModeFacets => {
+    const districtIds = new Set<number>();
+    const stateIds = new Set<number>();
+    const countryIds = new Set<number>();
+    for (const town of towns) {
+      const dId = town.parentCode ?? 0;
+      if (dId > 0 && districtMap.has(dId)) {
+        districtIds.add(dId);
+        const sId = districtMap.get(dId)?.parentCode ?? 0;
+        if (sId > 0 && stateMap.has(sId)) {
+          stateIds.add(sId);
+          const cId = stateMap.get(sId)?.parentCode ?? 0;
+          if (cId > 0) countryIds.add(cId);
+        }
+      }
+    }
+    return {
+      category: cats.map((c) => c.code),
+      subcategory: subs.map((s) => s.code),
+      country: [...countryIds],
+      state: [...stateIds],
+      district: [...districtIds],
+      town: towns.map((t) => t.code),
+      village: villages.map((v) => v.code),
+    };
+  };
+
+  const facets = {
+    B: buildModeFacets(catB, subB, townB, villageB),
+    R: buildModeFacets(catR, subR, townR, villageR),
+  };
+  const activeCountryIds = new Set([...facets.B.country, ...facets.R.country]);
+  const activeStateIds = new Set([...facets.B.state, ...facets.R.state]);
+  const activeDistrictIds = new Set([...facets.B.district, ...facets.R.district]);
+  const allTowns = dedupeByCode([...townB, ...townR]);
+  const allVillages = dedupeByCode([...villageB, ...villageR]);
+
   const locations: SearchLocation[] = ([
-    ["country", countries], ["state", states], ["district", districts], ["town", towns], ["village", villages],
+    ["country", countries.filter((c) => activeCountryIds.has(c.code))],
+    ["state", states.filter((s) => activeStateIds.has(s.code))],
+    ["district", districts.filter((d) => activeDistrictIds.has(d.code))],
+    ["town", allTowns],
+    ["village", allVillages],
   ] as const).flatMap(([level, rows]) => rows.map((r) => ({
     id: apiLocationId(r.code), name: r.name, level,
     parent_id: level === "country" ? null : apiLocationId(r.parentCode ?? 0),
   })));
   // Return only filter identifiers; no seller details or account data leave this endpoint.
-  return { categories, subcategories, locations, posts: targets };
+  return {
+    categories: dedupeByCode([...catB, ...catR]),
+    subcategories: dedupeByCode([...subB, ...subR]),
+    locations,
+    posts: [],
+    facets,
+  };
 }
 
 export async function getActiveSearchData(): Promise<ActiveSearchData> {

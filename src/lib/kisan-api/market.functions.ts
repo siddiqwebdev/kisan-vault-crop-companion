@@ -125,35 +125,46 @@ export const kisanGetPosts = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const { kisanRequest, getDefaultCustomerId, normalizeKisanImageUrl } = await import("./client.server");
     const custId = data.customerId > 0 ? data.customerId : await getDefaultCustomerId();
-    const { matchingTargets, isActivePost } = await import("./active-filters");
-    const { getActiveSearchData } = await import("./active-filters.server");
-    const index = await getActiveSearchData();
-    const allowed = new Set(matchingTargets(index.posts, data.postType, {
-      country: data.countryId, state: data.stateId, district: data.districtId,
-      category: data.categoryId, subcategory: data.subCategoryId, town: data.cityId, village: data.locationId,
-    }).map((p) => p.id));
-    if (!allowed.size) return [];
+    const { apiLocationId, isActivePost, numericLocationId } = await import("./active-filters");
+    const needsAncestorFilter = (data.countryId > 0 || data.stateId > 0 || data.districtId > 0) && data.cityId === 0 && data.locationId === 0;
+    let allowedTowns: Set<number> | null = null;
+    if (needsAncestorFilter) {
+      const { getActiveSearchData } = await import("./active-filters.server");
+      const index = await getActiveSearchData();
+      const locById = new Map(index.locations.map((l) => [l.id, l]));
+      allowedTowns = new Set<number>();
+      for (const loc of index.locations) {
+        if (loc.level !== "town") continue;
+        const dist = loc.parent_id ? locById.get(loc.parent_id) : undefined;
+        const state = dist?.parent_id ? locById.get(dist.parent_id) : undefined;
+        const country = state?.parent_id ? locById.get(state.parent_id) : undefined;
+        if (data.districtId && numericLocationId(dist?.id ?? "") !== data.districtId) continue;
+        if (data.stateId && numericLocationId(state?.id ?? "") !== data.stateId) continue;
+        if (data.countryId && numericLocationId(country?.id ?? "") !== data.countryId) continue;
+        allowedTowns.add(numericLocationId(loc.id));
+      }
+      if (!allowedTowns.size) return [];
+    }
     const rows: Record<string, unknown>[] = [];
     const seen = new Set<number>();
     let cursor = data.maxRecordId;
-    while (rows.length < 50) {
+    const maxPages = needsAncestorFilter ? 8 : 1;
+    for (let pageIndex = 0; pageIndex < maxPages && rows.length < 50; pageIndex++) {
       const res = await kisanRequest<Record<string, unknown>[]>("api/Transactions/GetPostsList", {
-      query: {
-        lCustomerId: custId,
-        sPostType: data.postType,
-        lCategoryId: data.categoryId,
-        lSubCategoryId: data.subCategoryId,
-        // The API's combined location filter drops valid posts; use the verified
-        // post-location index above rather than seller-location filtering.
-        lCityId: 0,
-        lLocationId: 0,
-        dBudgetValue: data.budget,
-        dDistanceInKms: 0,
-        sCategoryName: "",
-        sSubCategoryName: data.search.trim(),
-        lMaximumRecordId: cursor,
-        sRequiredDate: "",
-      },
+        query: {
+          lCustomerId: custId,
+          sPostType: data.postType,
+          lCategoryId: data.categoryId,
+          lSubCategoryId: data.subCategoryId,
+          lCityId: data.cityId,
+          lLocationId: data.locationId,
+          dBudgetValue: data.budget,
+          dDistanceInKms: 0,
+          sCategoryName: "",
+          sSubCategoryName: data.search.trim(),
+          lMaximumRecordId: cursor,
+          sRequiredDate: "",
+        },
       });
       const page = Array.isArray(res.Data) ? res.Data : [];
       const fresh = page.filter((r) => Number(r["Post_UID"]) > 0 && !seen.has(Number(r["Post_UID"])));
@@ -161,13 +172,16 @@ export const kisanGetPosts = createServerFn({ method: "GET" })
       for (const row of fresh) {
         const id = Number(row["Post_UID"]);
         seen.add(id);
-        if (allowed.has(id) && isActivePost(row["Availability_Status"])) rows.push(row);
+        if (!isActivePost(row["Availability_Status"])) continue;
+        if (allowedTowns && !allowedTowns.has(Number(row["City_Code"] ?? 0))) continue;
+        rows.push(row);
       }
       if (page.length < 50) break;
       const next = Math.min(...fresh.map((r) => Number(r["Post_UID"])));
       if (cursor && next >= cursor) break;
       cursor = next;
     }
+    void apiLocationId;
     return rows.slice(0, 50).map((r) => mapPost(r, normalizeKisanImageUrl));
   });
 

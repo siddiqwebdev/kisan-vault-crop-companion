@@ -19,11 +19,13 @@ export interface SearchLocation {
   level: LocationLevel;
   parent_id: string | null;
 }
+export type ActiveModeFacets = Record<keyof SearchTarget, number[]>;
 export interface ActiveSearchData {
   categories: KisanMasterItem[];
   subcategories: KisanMasterItem[];
   locations: SearchLocation[];
   posts: ActivePostTarget[];
+  facets?: Record<"B" | "R", ActiveModeFacets>;
 }
 export type SearchTarget = Partial<Omit<ActivePostTarget, "id" | "type">>;
 export const apiLocationId = (id: number) => id > 0 ? `api:${id}` : "";
@@ -47,7 +49,34 @@ export function activeFacetIds(data: ActiveSearchData, facet: keyof SearchTarget
   const levels: LocationLevel[] = ["country", "state", "district", "town", "village"];
   const index = levels.indexOf(facet as LocationLevel);
   if (index >= 0) for (const level of levels.slice(index + 1)) delete relevant[level];
-  return new Set(matchingTargets(data.posts, mode, relevant).map((p) => p[facet]).filter((id) => id > 0));
+  if (data.posts.length > 0) {
+    return new Set(matchingTargets(data.posts, mode, relevant).map((p) => p[facet]).filter((id) => id > 0));
+  }
+  if (!data.facets) return new Set<number>();
+  const raw = mode === "Both" ? [...data.facets.B[facet], ...data.facets.R[facet]] : data.facets[mode][facet];
+  const result = new Set<number>();
+  if (facet === "subcategory" && relevant.category) {
+    const validSubs = new Set(data.subcategories.filter((s) => s.parentCode === relevant.category).map((s) => s.code));
+    for (const id of raw) if (id > 0 && validSubs.has(id)) result.add(id);
+    return result;
+  }
+  if (index > 0) {
+    const locById = new Map(data.locations.map((l) => [l.id, l]));
+    for (const id of raw) {
+      if (id <= 0) continue;
+      let cur = locById.get(apiLocationId(id));
+      let ok = Boolean(cur);
+      while (cur && ok) {
+        const req = relevant[cur.level];
+        if (req && numericLocationId(cur.id) !== req) ok = false;
+        cur = cur.parent_id ? locById.get(cur.parent_id) : undefined;
+      }
+      if (ok) result.add(id);
+    }
+    return result;
+  }
+  for (const id of raw) if (id > 0) result.add(id);
+  return result;
 }
 
 export function locationTarget(value: Record<LocationLevel, string>): SearchTarget {

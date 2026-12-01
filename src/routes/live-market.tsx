@@ -8,7 +8,7 @@ import { kisanGetPosts } from "@/lib/kisan-api/market.functions";
 import { kisanToggleWishlist } from "@/lib/kisan-api/account.functions";
 import { useKisanSession } from "@/lib/kisan-api/session";
 import { activeSearchQuery } from "@/lib/kisan-api/search-hooks";
-import { activeFacetIds, apiLocationId, numericLocationId, matchingTargets } from "@/lib/kisan-api/active-filters";
+import { activeFacetIds, apiLocationId, numericLocationId } from "@/lib/kisan-api/active-filters";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/live-market")({
@@ -91,8 +91,7 @@ function LiveMarketPage() {
       }),
   });
 
-  const visibleIds = active.data ? new Set(matchingTargets(active.data.posts, postType, target).map((p) => p.id)) : new Set<number>();
-  const visiblePosts = (posts.data ?? []).filter((p) => visibleIds.has(p.id));
+  const visiblePosts = posts.data ?? [];
 
   const wishlistMut = useMutation({
     mutationFn: (p: { postId: number; add: boolean }) => {
@@ -156,12 +155,12 @@ function LiveMarketPage() {
         </div>
 
         <div className="mt-8">
-          {posts.isPending || active.isPending ? (
+          {posts.isPending ? (
             <div className="flex items-center justify-center py-20"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>
-          ) : posts.isError || active.isError ? (
+          ) : posts.isError ? (
             <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive">
               <p className="font-medium">Could not load live listings right now.</p>
-              <p className="mt-1 text-xs opacity-90">{(posts.error ?? active.error) instanceof Error ? (posts.error ?? active.error)?.message : "Please try again."}</p>
+              <p className="mt-1 text-xs opacity-90">{posts.error instanceof Error ? posts.error.message : "Please try again."}</p>
               <button type="button" onClick={() => { posts.refetch(); active.refetch(); }} className="mt-3 rounded-lg bg-destructive px-3.5 py-1.5 text-xs font-semibold text-destructive-foreground">Retry</button>
             </div>
           ) : !visiblePosts.length ? (
