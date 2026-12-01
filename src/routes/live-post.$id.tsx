@@ -72,7 +72,7 @@ function LivePostDetailPage() {
         ) : detail.isError ? (
           <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive">
             <p className="font-medium">Could not load this listing right now.</p>
-            <p className="mt-1 text-xs opacity-90">{detail.error instanceof Error ? detail.error.message : "Please try again."}</p>
+            <p className="mt-1 text-xs opacity-90">The listing service did not respond. Please retry, or go back and choose another listing.</p>
             <button type="button" onClick={() => detail.refetch()} className="mt-3 rounded-lg bg-destructive px-3.5 py-1.5 text-xs font-semibold text-destructive-foreground">Retry</button>
           </div>
         ) : !post ? (

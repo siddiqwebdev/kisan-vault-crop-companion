@@ -192,16 +192,15 @@ export const kisanGetPosts = createServerFn({ method: "GET" })
 export const kisanGetPostDetail = createServerFn({ method: "GET" })
   .inputValidator(z.object({ recordId: z.number().int().positive(), customerId: z.number().int().min(0).default(0) }))
   .handler(async ({ data }) => {
-    const { kisanRequest, getDefaultCustomerId, normalizeKisanImageUrl } = await import("./client.server");
+    const { getDefaultCustomerId, normalizeKisanImageUrl } = await import("./client.server");
+    const { getPostDetailRecord } = await import("./post-detail.server");
     const custId = data.customerId > 0 ? data.customerId : await getDefaultCustomerId();
-    const res = await kisanRequest<Record<string, unknown>>("api/Transactions/GetIndividualPost", {
-      query: { lCustomerId: custId, lRecordId: data.recordId },
-    });
-    if (!res.Data || typeof res.Data !== "object") return null;
-    const post = mapPost(res.Data, normalizeKisanImageUrl);
-    const similarRaw = Array.isArray(res.Data["Similar_Posts"]) ? (res.Data["Similar_Posts"] as Record<string, unknown>[]) : [];
-    const similar = similarRaw.map((r) => mapPost(r, normalizeKisanImageUrl));
-    return { post, similar };
+    const result = await getPostDetailRecord(data.recordId, custId);
+    if (!result) return null;
+    return {
+      post: mapPost(result.post, normalizeKisanImageUrl),
+      similar: result.similar.map((r) => mapPost(r, normalizeKisanImageUrl)),
+    };
   });
 
 export const kisanGetMandiSheets = createServerFn({ method: "GET" })
