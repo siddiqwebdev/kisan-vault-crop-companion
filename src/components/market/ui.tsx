@@ -139,11 +139,13 @@ export type LocValue = { country: string; state: string; district: string; town:
 export const emptyLoc: LocValue = { country: "", state: "", district: "", town: "", village: "" };
 
 /** Cascading Country > State > District > Nearest town > Village selects backed by the database. */
-export function LocationFields({ value, onChange, className, townLabel }: { value: LocValue; onChange: (v: LocValue) => void; className?: string; townLabel?: string }) {
+export function LocationFields({ value, onChange, className, townLabel, allowed }: { value: LocValue; onChange: (v: LocValue) => void; className?: string; townLabel?: string; allowed?: Set<string> }) {
   const { t } = useLanguage();
   const { data } = useSuspenseQuery(taxonomyQuery);
   const opts = (level: Parameters<typeof childrenOf>[2], parent: string | null) =>
-    childrenOf(data.locations, parent, level).map((l) => ({ value: l.id, label: l.name }));
+    childrenOf(data.locations, parent, level)
+      .filter((l) => !allowed || allowed.has(l.id))
+      .map((l) => ({ value: l.id, label: l.name }));
   return (
     <div className={cn("grid min-w-0 gap-2 sm:grid-cols-2 lg:grid-cols-3", className)}>
       <SelectField icon={Globe} label={t("search.country")} value={value.country} onChange={(v) => onChange({ ...emptyLoc, country: v })} options={opts("country", null)} placeholder={t("search.anyCountry")} />
@@ -156,7 +158,7 @@ export function LocationFields({ value, onChange, className, townLabel }: { valu
 }
 
 /** Category > Sub category selects. Values are slugs when `bySlug`, otherwise ids. */
-export function CategoryFields({ cat, sub, onChange, bySlug }: { cat: string; sub: string; onChange: (cat: string, sub: string) => void; bySlug?: boolean }) {
+export function CategoryFields({ cat, sub, onChange, bySlug, allowedCats, allowedSubs }: { cat: string; sub: string; onChange: (cat: string, sub: string) => void; bySlug?: boolean; allowedCats?: Set<string>; allowedSubs?: Set<string> }) {
   const { t } = useLanguage();
   const translated = (prefix: string, slug: string, name: string) => {
     const key = `${prefix}.${slug}`;
@@ -165,12 +167,13 @@ export function CategoryFields({ cat, sub, onChange, bySlug }: { cat: string; su
   };
   const { data } = useSuspenseQuery(taxonomyQuery);
   const key = (x: { id: string; slug: string }) => (bySlug ? x.slug : x.id);
-  const current = data.categories.find((c) => key(c) === cat);
-  const subs = current ? data.subcategories.filter((s) => s.category_id === current.id) : [];
+  const cats = data.categories.filter((c) => !allowedCats || allowedCats.has(c.id));
+  const current = cats.find((c) => key(c) === cat);
+  const subs = current ? data.subcategories.filter((s) => s.category_id === current.id && (!allowedSubs || allowedSubs.has(s.id))) : [];
   return (
     <>
-      <SelectField icon={LayoutGrid} label={t("search.category")} value={cat} onChange={(v) => onChange(v, "")} options={data.categories.map((c) => ({ value: key(c), label: translated("cat", c.slug, c.name) }))} placeholder={t("search.allCategories")} />
-      <SelectField icon={Layers} label={t("search.subcategory")} value={sub} onChange={(v) => onChange(cat, v)} options={subs.map((s) => ({ value: key(s), label: translated("subcategory", s.slug, s.name) }))} placeholder={cat ? t("search.allSubcategories") : t("search.pickCategory")} disabled={!cat} />
+      <SelectField icon={LayoutGrid} label={t("search.category")} value={cat} onChange={(v) => onChange(v, "")} options={cats.map((c) => ({ value: key(c), label: translated("cat", c.slug, c.name) }))} placeholder={t("search.allCategories")} />
+      <SelectField icon={Layers} label={t("search.subcategory")} value={sub} onChange={(v) => onChange(cat, v)} options={subs.map((s) => ({ value: key(s), label: translated("subcategory", s.slug, s.name) }))} placeholder={cat ? t("search.allSubcategories") : t("search.pickCategory")} disabled={!cat || !subs.length} />
     </>
   );
 }

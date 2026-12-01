@@ -43,6 +43,27 @@ export const getCategoryCounts = createServerFn({ method: "GET" }).handler(async
   return counts;
 });
 
+export type ListingFilterTarget = {
+  listing_type: "sale" | "rent";
+  category_id: string | null;
+  subcategory_id: string | null;
+  country_id: string | null;
+  state_id: string | null;
+  district_id: string | null;
+  town_id: string | null;
+  village_id: string | null;
+};
+
+export const getActiveListingTargets = createServerFn({ method: "GET" }).handler(async () => {
+  const sb = publicClient();
+  const { data, error } = await sb
+    .from("listings")
+    .select("listing_type,category_id,subcategory_id,country_id,state_id,district_id,town_id,village_id")
+    .eq("status", "approved");
+  if (error) return [] as ListingFilterTarget[];
+  return (data ?? []) as ListingFilterTarget[];
+});
+
 export const getListing = createServerFn({ method: "GET" })
   .validator((d: { id: string }) => ({ id: z.string().uuid().parse(d.id) }))
   .handler(async ({ data }) => {

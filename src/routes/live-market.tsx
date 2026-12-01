@@ -24,7 +24,6 @@ export const Route = createFileRoute("/live-market")({
       ...Object.fromEntries(["country", "state", "district", "city", "village"].flatMap((key) => Number(s[key]) > 0 ? [[key, Number(s[key])]] : [])),
     };
   },
-  loader: ({ context }) => context.queryClient.ensureQueryData(activeSearchQuery).catch(() => null),
   head: () => ({
     meta: [
       { title: "Live Kisan Vault Marketplace — Buy & Rent | Kisan Vault" },
@@ -50,6 +49,17 @@ function LiveMarketPage() {
   const [cityId, setCityId] = useState<number>(initial.city ?? 0);
   const [locationId, setLocationId] = useState<number>(initial.village ?? 0);
   const [search, setSearch] = useState(initial.q ?? "");
+
+  useEffect(() => {
+    setPostType(initial.type);
+    setCategoryId(initial.cat ?? 0);
+    setSubCategoryId(initial.sub ?? 0);
+    setStateId(initial.state ?? 0);
+    setDistrictId(initial.district ?? 0);
+    setCityId(initial.city ?? 0);
+    setLocationId(initial.village ?? 0);
+    setSearch(initial.q ?? "");
+  }, [initial.type, initial.cat, initial.sub, initial.state, initial.district, initial.city, initial.village, initial.q]);
 
   const active = useQuery(activeSearchQuery);
   const target = { country: initial.country ?? 0, category: categoryId, subcategory: subCategoryId, state: stateId, district: districtId, town: cityId, village: locationId };

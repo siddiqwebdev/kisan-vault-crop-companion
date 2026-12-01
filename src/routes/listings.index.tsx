@@ -2,10 +2,11 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Lock, Search, SlidersHorizontal, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { PageShell, ListingCardView, EmptyState, CategoryFields, LocationFields, type LocValue } from "@/components/market/ui";
 import { taxonomyQuery } from "@/lib/market/hooks";
+import { getActiveListingTargets } from "@/lib/market/public.functions";
 import { searchListings } from "@/lib/market/user.functions";
 import { useSession } from "@/lib/use-session";
 import { PAGE_SIZE, SORTS } from "@/lib/market/shared";
@@ -27,9 +28,18 @@ const searchSchema = z.object({
   page: z.number().int().min(1).optional().catch(undefined),
 });
 
+const activeListingTargetsQuery = queryOptions({
+  queryKey: ["active-listing-targets"],
+  queryFn: () => getActiveListingTargets(),
+  staleTime: 60_000,
+});
+
 export const Route = createFileRoute("/listings/")({
   validateSearch: zodValidator(searchSchema),
-  loader: ({ context }) => context.queryClient.ensureQueryData(taxonomyQuery),
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData(taxonomyQuery),
+    context.queryClient.ensureQueryData(activeListingTargetsQuery),
+  ]),
   head: () => ({
     meta: [
       { title: "Browse tractors, land, crops & services — Kisan Vault" },
@@ -70,11 +80,20 @@ function ListingsPage() {
 function Results() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/listings/" });
+  const { data: tax } = useSuspenseQuery(taxonomyQuery);
+  const { data: targets } = useSuspenseQuery(activeListingTargetsQuery);
   const [q, setQ] = useState(search.q ?? "");
   const [min, setMin] = useState(search.min?.toString() ?? "");
   const [max, setMax] = useState(search.max?.toString() ?? "");
   const [showFilters, setShowFilters] = useState(false);
   const loc: LocValue = { country: search.country ?? "", state: search.state ?? "", district: search.district ?? "", town: search.town ?? "", village: search.village ?? "" };
+  const byType = targets.filter((t) => !search.type || t.listing_type === search.type);
+  const selectedCatId = search.cat ? tax.categories.find((c) => c.slug === search.cat)?.id : undefined;
+  const selectedSubId = search.sub ? tax.subcategories.find((s) => s.slug === search.sub)?.id : undefined;
+  const allowedCats = new Set(byType.map((t) => t.category_id).filter((id): id is string => Boolean(id)));
+  const allowedSubs = new Set(byType.filter((t) => !selectedCatId || t.category_id === selectedCatId).map((t) => t.subcategory_id).filter((id): id is string => Boolean(id)));
+  const locRows = byType.filter((t) => (!selectedCatId || t.category_id === selectedCatId) && (!selectedSubId || t.subcategory_id === selectedSubId));
+  const allowedLocs = new Set(locRows.flatMap((t) => [t.country_id, t.state_id, t.district_id, t.town_id, t.village_id]).filter((id): id is string => Boolean(id)));
   const res = useQuery({
     queryKey: ["search", search],
     queryFn: () => searchListings({ data: search }),
@@ -90,13 +109,13 @@ function Results() {
       <aside className={cn("space-y-3 lg:block", showFilters ? "block" : "hidden")}>
         <div className="flex rounded-full bg-secondary p-1">
           {([undefined, "sale", "rent"] as const).map((tp) => (
-            <button key={tp ?? "all"} onClick={() => set({ type: tp })} className={cn("flex-1 rounded-full px-3 py-2 text-sm font-semibold", search.type === tp ? "bg-primary text-primary-foreground" : "text-foreground/70")}>
+            <button key={tp ?? "all"} onClick={() => set({ type: tp, cat: undefined, sub: undefined, country: undefined, state: undefined, district: undefined, town: undefined, village: undefined })} className={cn("flex-1 rounded-full px-3 py-2 text-sm font-semibold", search.type === tp ? "bg-primary text-primary-foreground" : "text-foreground/70")}>
               {tp === "sale" ? "Buy" : tp === "rent" ? "Rent" : "All"}
             </button>
           ))}
         </div>
-        <CategoryFields bySlug cat={search.cat ?? ""} sub={search.sub ?? ""} onChange={(c, s) => set({ cat: u(c), sub: u(s) })} />
-        <LocationFields className="!grid-cols-1" value={loc} onChange={(v) => set({ country: u(v.country), state: u(v.state), district: u(v.district), town: u(v.town), village: u(v.village) })} />
+        <CategoryFields bySlug cat={search.cat ?? ""} sub={search.sub ?? ""} allowedCats={allowedCats} allowedSubs={allowedSubs} onChange={(c, s) => set({ cat: u(c), sub: u(s), country: undefined, state: undefined, district: undefined, town: undefined, village: undefined })} />
+        <LocationFields className="!grid-cols-1" value={loc} allowed={allowedLocs} onChange={(v) => set({ country: u(v.country), state: u(v.state), district: u(v.district), town: u(v.town), village: u(v.village) })} />
         <form onSubmit={(e) => { e.preventDefault(); set({ min: min ? Number(min) : undefined, max: max ? Number(max) : undefined }); }} className="rounded-xl border border-border bg-background p-3">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Price (₹)</span>
           <div className="mt-1 flex gap-2">

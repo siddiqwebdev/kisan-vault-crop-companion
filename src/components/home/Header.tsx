@@ -13,8 +13,8 @@ import { LanguagePicker, useLanguage } from "./LanguageProvider";
 
 type NavLink = { key: string; en: string; to: "/listings" | "/live-market" | "/post-ad" | "/services" | "/tools" | "/offers" | "/contact" | "/how-it-works"; search?: { type: "sale" | "rent" | "B" | "R" } };
 const links: NavLink[] = [
-  { key: "nav.buy", en: "Buy", to: "/listings", search: { type: "sale" } },
-  { key: "nav.rent", en: "Rent", to: "/listings", search: { type: "rent" } },
+  { key: "nav.buy", en: "Buy", to: "/live-market", search: { type: "B" } },
+  { key: "nav.rent", en: "Rent", to: "/live-market", search: { type: "R" } },
   { key: "nav.live", en: "Live Market", to: "/live-market", search: { type: "B" } },
   { key: "nav.sell", en: "Sell", to: "/post-ad" },
   { key: "nav.tools", en: "Mandi & Tools", to: "/tools" },

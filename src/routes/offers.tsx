@@ -2,14 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/market/ui";
 import { OffersWindow, offersQuery } from "@/components/home/OffersWindow";
 import { taxonomyQuery } from "@/lib/market/hooks";
-import { activeSearchQuery } from "@/lib/kisan-api/search-hooks";
 
 export const Route = createFileRoute("/offers")({
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.ensureQueryData(taxonomyQuery),
       context.queryClient.ensureQueryData(offersQuery),
-      context.queryClient.ensureQueryData(activeSearchQuery).catch(() => null),
     ]),
   head: () => ({
     meta: [
