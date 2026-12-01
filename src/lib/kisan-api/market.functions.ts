@@ -153,37 +153,50 @@ export const kisanGetPosts = createServerFn({ method: "GET" })
     const seen = new Set<number>();
     let cursor = data.maxRecordId;
     const maxPages = needsAncestorFilter ? 8 : 1;
-    for (let pageIndex = 0; pageIndex < maxPages && rows.length < 50; pageIndex++) {
-      const res = await kisanRequest<Record<string, unknown>[]>("api/Transactions/GetPostsList", {
-        query: {
-          lCustomerId: custId,
-          sPostType: data.postType,
-          lCategoryId: data.categoryId,
-          lSubCategoryId: data.subCategoryId,
-          lCityId: data.cityId,
-          lLocationId: data.locationId,
-          dBudgetValue: data.budget,
-          dDistanceInKms: 0,
-          sCategoryName: "",
-          sSubCategoryName: data.search.trim(),
-          lMaximumRecordId: cursor,
-          sRequiredDate: "",
-        },
-      });
-      const page = Array.isArray(res.Data) ? res.Data : [];
-      const fresh = page.filter((r) => Number(r["Post_UID"]) > 0 && !seen.has(Number(r["Post_UID"])));
-      if (!fresh.length) break;
-      for (const row of fresh) {
-        const id = Number(row["Post_UID"]);
-        seen.add(id);
+    try {
+      for (let pageIndex = 0; pageIndex < maxPages && rows.length < 50; pageIndex++) {
+        const res = await kisanRequest<Record<string, unknown>[]>("api/Transactions/GetPostsList", {
+          query: {
+            lCustomerId: custId,
+            sPostType: data.postType,
+            lCategoryId: data.categoryId,
+            lSubCategoryId: data.subCategoryId,
+            lCityId: data.cityId,
+            lLocationId: data.locationId,
+            dBudgetValue: data.budget,
+            dDistanceInKms: 0,
+            sCategoryName: "",
+            sSubCategoryName: data.search.trim(),
+            lMaximumRecordId: cursor,
+            sRequiredDate: "",
+          },
+        });
+        const page = Array.isArray(res.Data) ? res.Data : [];
+        const fresh = page.filter((r) => Number(r["Post_UID"]) > 0 && !seen.has(Number(r["Post_UID"])));
+        if (!fresh.length) break;
+        for (const row of fresh) {
+          const id = Number(row["Post_UID"]);
+          seen.add(id);
+          if (!isActivePost(row["Availability_Status"])) continue;
+          if (allowedTowns && !allowedTowns.has(Number(row["City_Code"] ?? 0))) continue;
+          rows.push(row);
+        }
+        if (page.length < 50) break;
+        const next = Math.min(...fresh.map((r) => Number(r["Post_UID"])));
+        if (cursor && next >= cursor) break;
+        cursor = next;
+      }
+    } catch (error) {
+      if (data.postType !== "B") throw error;
+    }
+    if (data.postType === "B" && !rows.length) {
+      const { getBuyPostsFallback } = await import("./buy-posts.server");
+      const fallback = await getBuyPostsFallback({ ...data, customerId: custId });
+      for (const row of fallback) {
         if (!isActivePost(row["Availability_Status"])) continue;
         if (allowedTowns && !allowedTowns.has(Number(row["City_Code"] ?? 0))) continue;
         rows.push(row);
       }
-      if (page.length < 50) break;
-      const next = Math.min(...fresh.map((r) => Number(r["Post_UID"])));
-      if (cursor && next >= cursor) break;
-      cursor = next;
     }
     void apiLocationId;
     return rows.slice(0, 50).map((r) => mapPost(r, normalizeKisanImageUrl));

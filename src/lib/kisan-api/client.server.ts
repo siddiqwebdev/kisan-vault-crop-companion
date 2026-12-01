@@ -17,7 +17,7 @@ type TokenCache = {
   expiresAt: number;
 };
 
-let tokenCache: TokenCache | null = null;
+const tokenCaches = new Map<string, TokenCache>();
 let defaultCustomerIdCache: number | null = null;
 
 function getConfig() {
@@ -49,12 +49,15 @@ function extractToken(payload: unknown): { accessToken: string; expiresIn: numbe
   return { accessToken: token, expiresIn };
 }
 
-async function fetchToken(force = false): Promise<string> {
-  if (!force && tokenCache && Date.now() < tokenCache.expiresAt) {
-    return tokenCache.accessToken;
+async function fetchToken(force = false, requestedBaseUrl?: string): Promise<string> {
+  const cached = requestedBaseUrl ? tokenCaches.get(requestedBaseUrl) : tokenCaches.get(getConfig().baseUrl);
+  if (!force && cached && Date.now() < cached.expiresAt) {
+    return cached.accessToken;
   }
 
-  const { baseUrl, username, password, grantType } = getConfig();
+  const config = getConfig();
+  const baseUrl = requestedBaseUrl ?? config.baseUrl;
+  const { username, password, grantType } = config;
   const params = new URLSearchParams({
     grant_type: grantType,
     username,
@@ -100,11 +103,12 @@ async function fetchToken(force = false): Promise<string> {
     throw new Error(`Kisan API token response did not contain a token field.`);
   }
 
-  tokenCache = {
+  const nextCache = {
     accessToken: extracted.accessToken,
     expiresAt: Date.now() + Math.max(60, extracted.expiresIn - 60) * 1000,
   };
-  return tokenCache.accessToken;
+  tokenCaches.set(baseUrl, nextCache);
+  return nextCache.accessToken;
 }
 
 export interface KisanEnvelope<T = unknown> {
@@ -119,9 +123,10 @@ export async function kisanRequest<T = unknown>(
     method?: "GET" | "POST";
     query?: Record<string, string | number | boolean | undefined | null>;
     body?: unknown;
+    baseUrl?: string;
   } = {},
 ): Promise<KisanEnvelope<T>> {
-  const { baseUrl } = getConfig();
+  const baseUrl = options.baseUrl ?? getConfig().baseUrl;
   const method = options.method ?? "GET";
   const cleanPath = path.replace(/^\/+/, "");
   const url = new URL(`${baseUrl}/${cleanPath}`);
@@ -134,7 +139,7 @@ export async function kisanRequest<T = unknown>(
   }
 
   const run = async (forceRefresh: boolean) => {
-    const token = await fetchToken(forceRefresh);
+    const token = await fetchToken(forceRefresh, baseUrl);
     const headers: Record<string, string> = {
       Authorization: `Bearer ${token}`,
       Accept: "application/json",
