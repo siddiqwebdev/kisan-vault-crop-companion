@@ -3,7 +3,6 @@ import { apiLocationId, type ActiveModeFacets, type ActiveSearchData, type Searc
 import type { KisanMasterItem } from "./types";
 
 let cached: { data: ActiveSearchData; expires: number } | null = null;
-let pending: Promise<ActiveSearchData> | null = null;
 
 function mapMasterRows(data: unknown): KisanMasterItem[] {
   return (Array.isArray(data) ? (data as Record<string, unknown>[]) : []).map((r) => ({
@@ -112,9 +111,9 @@ async function loadActiveSearchData(): Promise<ActiveSearchData> {
 
 export async function getActiveSearchData(): Promise<ActiveSearchData> {
   if (cached && cached.expires > Date.now()) return cached.data;
-  if (!pending) pending = loadActiveSearchData().then((data) => {
-    cached = { data, expires: Date.now() + 5 * 60_000 };
-    return data;
-  }).finally(() => { pending = null; });
-  return pending;
+  // Never cache an in-flight Promise at module scope: Cloudflare Workers drops
+  // promises shared across requests once the originating request ends.
+  const data = await loadActiveSearchData();
+  cached = { data, expires: Date.now() + 5 * 60_000 };
+  return data;
 }
