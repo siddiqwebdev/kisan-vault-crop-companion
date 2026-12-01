@@ -18,12 +18,12 @@ import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as KisanHubRouteImport } from './routes/kisan-hub'
 import { Route as LiveMarketRouteImport } from './routes/live-market'
 import { Route as OffersRouteImport } from './routes/offers'
+import { Route as PostAdRouteImport } from './routes/post-ad'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedPostAdRouteImport } from './routes/_authenticated/post-ad'
 import { Route as ListingsIndexRouteImport } from './routes/listings.index'
 import { Route as ListingsIdRouteImport } from './routes/listings.$id'
 import { Route as LivePostIdRouteImport } from './routes/live-post.$id'
@@ -73,6 +73,11 @@ const OffersRoute = OffersRouteImport.update({
   path: '/offers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PostAdRoute = PostAdRouteImport.update({
+  id: '/post-ad',
+  path: '/post-ad',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -96,11 +101,6 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedPostAdRoute = AuthenticatedPostAdRouteImport.update({
-  id: '/post-ad',
-  path: '/post-ad',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ListingsIndexRoute = ListingsIndexRouteImport.update({
@@ -133,12 +133,12 @@ export interface FileRoutesByFullPath {
   '/kisan-hub': typeof KisanHubRoute
   '/live-market': typeof LiveMarketRoute
   '/offers': typeof OffersRoute
+  '/post-ad': typeof PostAdRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/tools': typeof ToolsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/post-ad': typeof AuthenticatedPostAdRoute
   '/listings/$id': typeof ListingsIdRoute
   '/live-post/$id': typeof LivePostIdRoute
   '/listings/': typeof ListingsIndexRoute
@@ -153,12 +153,12 @@ export interface FileRoutesByTo {
   '/kisan-hub': typeof KisanHubRoute
   '/live-market': typeof LiveMarketRoute
   '/offers': typeof OffersRoute
+  '/post-ad': typeof PostAdRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/tools': typeof ToolsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/post-ad': typeof AuthenticatedPostAdRoute
   '/listings/$id': typeof ListingsIdRoute
   '/live-post/$id': typeof LivePostIdRoute
   '/listings': typeof ListingsIndexRoute
@@ -175,12 +175,12 @@ export interface FileRoutesById {
   '/kisan-hub': typeof KisanHubRoute
   '/live-market': typeof LiveMarketRoute
   '/offers': typeof OffersRoute
+  '/post-ad': typeof PostAdRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/tools': typeof ToolsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/post-ad': typeof AuthenticatedPostAdRoute
   '/listings/$id': typeof ListingsIdRoute
   '/live-post/$id': typeof LivePostIdRoute
   '/listings/': typeof ListingsIndexRoute
@@ -197,12 +197,12 @@ export interface FileRouteTypes {
     | '/kisan-hub'
     | '/live-market'
     | '/offers'
+    | '/post-ad'
     | '/reset-password'
     | '/services'
     | '/tools'
     | '/admin'
     | '/dashboard'
-    | '/post-ad'
     | '/listings/$id'
     | '/live-post/$id'
     | '/listings/'
@@ -217,12 +217,12 @@ export interface FileRouteTypes {
     | '/kisan-hub'
     | '/live-market'
     | '/offers'
+    | '/post-ad'
     | '/reset-password'
     | '/services'
     | '/tools'
     | '/admin'
     | '/dashboard'
-    | '/post-ad'
     | '/listings/$id'
     | '/live-post/$id'
     | '/listings'
@@ -238,12 +238,12 @@ export interface FileRouteTypes {
     | '/kisan-hub'
     | '/live-market'
     | '/offers'
+    | '/post-ad'
     | '/reset-password'
     | '/services'
     | '/tools'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
-    | '/_authenticated/post-ad'
     | '/listings/$id'
     | '/live-post/$id'
     | '/listings/'
@@ -260,6 +260,7 @@ export interface RootRouteChildren {
   KisanHubRoute: typeof KisanHubRoute
   LiveMarketRoute: typeof LiveMarketRoute
   OffersRoute: typeof OffersRoute
+  PostAdRoute: typeof PostAdRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ServicesRoute: typeof ServicesRoute
   ToolsRoute: typeof ToolsRoute
@@ -334,6 +335,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OffersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/post-ad': {
+      id: '/post-ad'
+      path: '/post-ad'
+      fullPath: '/post-ad'
+      preLoaderRoute: typeof PostAdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -367,13 +375,6 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/post-ad': {
-      id: '/_authenticated/post-ad'
-      path: '/post-ad'
-      fullPath: '/post-ad'
-      preLoaderRoute: typeof AuthenticatedPostAdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/listings/': {
@@ -410,13 +411,11 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedPostAdRoute: typeof AuthenticatedPostAdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedPostAdRoute: AuthenticatedPostAdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -432,6 +431,7 @@ const rootRouteChildren: RootRouteChildren = {
   KisanHubRoute: KisanHubRoute,
   LiveMarketRoute: LiveMarketRoute,
   OffersRoute: OffersRoute,
+  PostAdRoute: PostAdRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ServicesRoute: ServicesRoute,
   ToolsRoute: ToolsRoute,

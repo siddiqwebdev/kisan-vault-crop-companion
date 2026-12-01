@@ -1,16 +1,10 @@
-- [x] Restrict search categories, subcategories and locations to active API posts; verify dependent choices and Buy/Rent modes.
-- [x] Add Offers Window for promotions and selected listings.
-- [x] Expand customer profile fields and cascading address selections; pass profile validation tests.
-- [ ] Verify customer profile saving and reload; blocked until the customer signs in to the preview.
-- [ ] Populate actual Mandal and nearest-village choices; blocked by missing Mandal address data.
-- [x] Add admin offer creation, editing, scheduling, visibility and deletion.
-- [x] Verify public tabs, empty state, mobile layout and offer validation tests.
-- [ ] Verify publishing and populated homepage display; blocked until an admin signs in to the preview.
-- [x] Add Offers Window category, subcategory, offer type and cascading location search.
-- [x] Add offer targeting fields to admin management and validate filter relationships.
-- [x] Test offer matching, sign-in gate and desktop/mobile search controls.
-- [ ] Verify signed-in offer search with published offers; blocked by no matching user session and no offers yet.
-- [x] Improve multi-photo post uploads, duplicate detection, cover selection and full-size gallery.
-- [x] Replace repeated sample listing photos with distinct high-quality imagery.
-- [x] Test photo validation and populated public galleries on desktop/mobile.
-- [ ] Verify signed-in photo upload and post saving; blocked until a user signs in to the preview.
+# Roadmap
+
+## Post feature → app download
+- [x] Shared Google Play / App Store buttons component
+- [x] Public `/post-ad` page: post from the app (replaces the web ad form)
+- [x] Removed the old authenticated `/post-ad` form route
+- [x] `tools.tsx` uses the shared download buttons
+- [x] Dashboard: dropped the web Edit link, posting points to the app
+- [x] Farmer Hub: Post Ad tab shows the app-download prompt (user confirmed)
+- [x] Build + tests (58 pass) + browser check (desktop + mobile, no errors)

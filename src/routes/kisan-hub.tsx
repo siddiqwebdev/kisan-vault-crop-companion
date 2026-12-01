@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Heart, Loader2, LogOut, MessageSquare, Package, Plus, Send, User } from "lucide-react";
+import { Check, Heart, Loader2, LogOut, MessageSquare, Package, Plus, Send, User } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell } from "@/components/market/ui";
+import { AppDownloadButtons } from "@/components/market/AppDownloadButtons";
 import {
-  kisanCreatePost,
   kisanGetChatMessages,
   kisanGetChatSummary,
   kisanGetMyPosts,
@@ -14,7 +14,6 @@ import {
   kisanToggleWishlist,
   kisanUpdateProfile,
 } from "@/lib/kisan-api/account.functions";
-import { kisanGetCategories, kisanGetMastersList } from "@/lib/kisan-api/market.functions";
 import { setKisanUser, useKisanSession } from "@/lib/kisan-api/session";
 import { cn } from "@/lib/utils";
 
@@ -46,15 +45,6 @@ function KisanHubPage() {
   const [activeThread, setActiveThread] = useState<{ threadId: number; postId: number; otherId: number } | null>(null);
   const [reply, setReply] = useState("");
 
-  // New post form state
-  const [postType, setPostType] = useState<"B" | "R">("B");
-  const [serviceId, setServiceId] = useState(0);
-  const [subServiceId, setSubServiceId] = useState(0);
-  const [unitPrice, setUnitPrice] = useState("");
-  const [callForPrice, setCallForPrice] = useState(false);
-  const [farmLocation, setFarmLocation] = useState(user?.Location_Desc || user?.City_Desc || "");
-  const [shortDesc, setShortDesc] = useState("");
-
   // Profile edit state
   const [name, setName] = useState(user?.Cust_Name || "");
   const [lastName, setLastName] = useState(user?.Cust_Last_Name || "");
@@ -71,36 +61,6 @@ function KisanHubPage() {
     queryFn: () => kisanGetChatMessages({ data: { customerId: custId, threadId: activeThread!.threadId } }),
     enabled: custId > 0 && !!activeThread,
   });
-  const cats = useQuery({ queryKey: ["kisan-cats"], queryFn: () => kisanGetCategories(), enabled: tab === "new", staleTime: 5 * 60_000, retry: 1 });
-  const subs = useQuery({
-    queryKey: ["kisan-subs", serviceId],
-    queryFn: () => kisanGetMastersList({ data: { masterType: "Sub_Service", parentId: serviceId } }),
-    enabled: tab === "new" && serviceId > 0,
-    staleTime: 5 * 60_000,
-    retry: 1,
-  });
-
-  const createMut = useMutation({
-    mutationFn: () =>
-      kisanCreatePost({
-        data: {
-          custId,
-          postType,
-          serviceId,
-          subServiceId,
-          callForPrice,
-          unitPrice: callForPrice ? 0 : Number(unitPrice || 0),
-          availableDate: new Date().toISOString().slice(0, 10),
-          shortDesc,
-          farmLocation,
-          locationId: user?.Location_Code ?? 0,
-          qtyAvailable: 1,
-        },
-      }),
-    onSuccess: (r) => { toast.success(r.message); setShortDesc(""); setUnitPrice(""); setTab("posts"); qc.invalidateQueries({ queryKey: ["kisan-my-posts"] }); },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
   const removeWishMut = useMutation({
     mutationFn: (postId: number) => kisanToggleWishlist({ data: { customerId: custId, postId, add: false } }),
     onSuccess: () => { toast.success("Removed from wishlist"); qc.invalidateQueries({ queryKey: ["kisan-wishlist"] }); },
@@ -181,7 +141,7 @@ function KisanHubPage() {
             {myPosts.isPending ? <Loader2 className="h-6 w-6 animate-spin text-primary" /> : myPosts.isError ? (
               <p role="alert" className="col-span-full text-sm text-destructive">{myPosts.error instanceof Error ? myPosts.error.message : "Could not load your posts."}</p>
             ) : !(myPosts.data?.length) ? (
-              <p className="col-span-full text-sm text-muted-foreground">You have not posted any live listings yet.</p>
+              <div className="col-span-full text-center"><p className="text-sm text-muted-foreground">You have not posted any live listings yet.</p><button type="button" onClick={() => setTab("new")} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-forest"><Plus className="h-4 w-4" /> Post from the app</button></div>
             ) : myPosts.data.map((p) => (
               <div key={p.id} className="rounded-2xl border border-border bg-card p-5 shadow-soft">
                 <div className="flex items-center justify-between text-xs"><span className="font-semibold text-primary">{p.serviceName} · {p.subServiceName}</span><span className="rounded-full bg-muted px-2.5 py-0.5">{p.reviewStatus}</span></div>
@@ -194,33 +154,29 @@ function KisanHubPage() {
         )}
 
         {tab === "new" && (
-          <form onSubmit={(e) => { e.preventDefault(); createMut.mutate(); }} className="mt-8 max-w-2xl space-y-4 rounded-3xl border border-border bg-card p-6">
-            <h2 className="text-xl font-bold">Post to Live Kisan Vault</h2>
-            <div className="inline-flex rounded-xl bg-muted p-1">
-              {(["B", "R"] as const).map((m) => (
-                <button key={m} type="button" onClick={() => setPostType(m)} className={cn("rounded-lg px-4 py-1.5 text-sm font-semibold", postType === m ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>{m === "B" ? "Sell" : "Rent out"}</button>
-              ))}
+          <section className="mt-8 overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-8">
+            <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
+                  <Plus className="h-3.5 w-3.5" /> Post from the app
+                </span>
+                <h2 className="mt-4 font-display text-2xl font-semibold sm:text-3xl">Post your ad in the Kisan Vault app</h2>
+                <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
+                  New ads are created in the app so you can add photos, price and location from your phone. Download it free, sign in with the same mobile number, and your post reaches the Live Market after a quick check.
+                </p>
+                <div className="mt-6"><AppDownloadButtons /></div>
+              </div>
+              <ul className="space-y-3 rounded-3xl bg-muted/60 p-5">
+                {["Choose Sell or Rent out", "Add up to 8 photos", "Set your price, village and town", "Send it for review"].map((s) => (
+                  <li key={s} className="flex items-center gap-3 text-sm font-medium">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><Check className="h-3.5 w-3.5" /></span>
+                    {s}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <select required className={inputCls} value={serviceId} onChange={(e) => { setServiceId(Number(e.target.value)); setSubServiceId(0); }}>
-                <option value={0}>Select category</option>
-                {(cats.data?.categories ?? []).map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-              </select>
-              <select required className={inputCls} value={subServiceId} disabled={!serviceId} onChange={(e) => setSubServiceId(Number(e.target.value))}>
-                <option value={0}>Select sub-category</option>
-                {(subs.data ?? []).map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
-              </select>
-            </div>
-            <div className="flex items-center gap-4">
-              <input type="number" min="0" disabled={callForPrice} placeholder="Price (₹)" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} className={inputCls} />
-              <label className="flex shrink-0 items-center gap-2 text-sm"><input type="checkbox" checked={callForPrice} onChange={(e) => setCallForPrice(e.target.checked)} /> Call for price</label>
-            </div>
-            <input required placeholder="Village / Farm location" value={farmLocation} onChange={(e) => setFarmLocation(e.target.value)} className={inputCls} />
-            <textarea required rows={3} placeholder="Describe item condition, hours, or crop details..." value={shortDesc} onChange={(e) => setShortDesc(e.target.value)} className={inputCls} />
-            <button type="submit" disabled={createMut.isPending} className="rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-forest">{createMut.isPending ? "Submitting..." : "Publish live post"}</button>
-          </form>
+          </section>
         )}
-
         {tab === "wishlist" && (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {wishlist.isPending ? <Loader2 className="h-6 w-6 animate-spin text-primary" /> : wishlist.isError ? (

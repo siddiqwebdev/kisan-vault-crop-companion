@@ -3,9 +3,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Pencil, Trash2, CheckCircle2, Send, MessageSquare, Tag, ArrowUpRight } from "lucide-react";
+import { Loader2, Trash2, CheckCircle2, Send, MessageSquare, Tag, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell, ListingCardView, EmptyState } from "@/components/market/ui";
+import { AppDownloadButtons } from "@/components/market/AppDownloadButtons";
 import { getMyListings, getFavorites, getConversations, getMessages, sendMessage, markSold, deleteListing } from "@/lib/market/user.functions";
 import { CustomerProfile } from "@/components/market/CustomerProfile";
 import { timeAgo } from "@/lib/market/shared";
@@ -81,23 +82,31 @@ function MyAds() {
   const sold = useMutation({ mutationFn: (id: string) => markSold({ data: { id } }), onSuccess: () => { toast.success("Marked as sold"); refresh(); }, onError: (e) => toast.error(e.message) });
   const del = useMutation({ mutationFn: (id: string) => deleteListing({ data: { id } }), onSuccess: () => { toast.success("Ad deleted"); refresh(); }, onError: (e) => toast.error(e.message) });
   if (q.isLoading) return <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />;
-  if (!q.data?.length) return <EmptyState title="You haven't posted any ads yet"><Link to="/post-ad" className="font-semibold text-primary">Post your first free ad</Link></EmptyState>;
+  if (!q.data?.length) return <EmptyState title="You haven't posted any ads yet"><Link to="/post-ad" className="font-semibold text-primary">Post your first ad from the app</Link></EmptyState>;
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <>
+      <div className="mb-6 flex flex-col gap-4 rounded-3xl border border-primary/20 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="font-semibold">Post or edit ads from the Kisan Vault app</p>
+          <p className="mt-1 text-sm text-muted-foreground">Download the free app to add a new ad or update an existing one.</p>
+        </div>
+        <AppDownloadButtons compact />
+      </div>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {q.data.map((l) => (
         <ListingCardView key={l.id} l={l} footer={
           <div className="space-y-2">
             <span className={cn("inline-block rounded-full px-2.5 py-1 text-xs font-semibold", statusStyle[l.status])}>{statusText[l.status]}</span>
             {l.status === "rejected" && l.reject_reason && <p className="text-xs text-destructive">Reason: {l.reject_reason}</p>}
             <div className="flex gap-3 text-xs font-semibold">
-              <Link to="/post-ad" search={{ edit: l.id }} className="flex items-center gap-1 text-primary"><Pencil className="h-3.5 w-3.5" /> Edit</Link>
               {l.status === "approved" && <button onClick={() => sold.mutate(l.id)} className="flex items-center gap-1 text-foreground/70"><CheckCircle2 className="h-3.5 w-3.5" /> Mark sold</button>}
               <button onClick={() => { if (confirm("Delete this ad permanently?")) del.mutate(l.id); }} className="ml-auto flex items-center gap-1 text-destructive"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
             </div>
           </div>
         } />
       ))}
-    </div>
+      </div>
+    </>
   );
 }
 
