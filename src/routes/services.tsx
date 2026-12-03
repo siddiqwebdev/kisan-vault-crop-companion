@@ -40,7 +40,7 @@ function Services() {
         <div className="mt-12 grid gap-6 md:grid-cols-2">
           {[{ img: jcbImg, title: "Rent machines with operators", sub: equip?.slug }, { img: harvesterImg, title: "Harvesting by the acre", sub: "services" }].map((x) => (
             <Link key={x.title} to="/listings" search={{ type: "rent", cat: x.sub }} className="group relative block overflow-hidden rounded-3xl">
-              <img src={x.img} alt="" className="aspect-[16/9] w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src={x.img} alt="" loading="lazy" decoding="async" className="aspect-[16/9] w-full object-cover transition-transform duration-700 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-forest via-forest/30 to-transparent" />
               <span className="absolute bottom-5 left-5 font-display text-2xl font-bold text-primary-foreground">{x.title}</span>
             </Link>

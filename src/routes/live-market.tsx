@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Heart, Loader2, MapPin, Phone, Search, Tag } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell } from "@/components/market/ui";
+import { LazyLoadMore } from "@/components/market/LazyLoadMore";
 import { kisanGetPosts } from "@/lib/kisan-api/market.functions";
 import { kisanToggleWishlist } from "@/lib/kisan-api/account.functions";
 import { useKisanSession } from "@/lib/kisan-api/session";
@@ -86,11 +87,12 @@ function LiveMarketPage() {
     else if (locationId && !ids("village").has(locationId)) setLocationId(0);
   }, [active.data, postType, categoryId, subCategoryId, stateId, districtId, cityId, locationId, validKey]);
 
-  const posts = useQuery({
+  const posts = useInfiniteQuery({
     queryKey: ["kisan-posts", postType, categoryId, subCategoryId, initial.country ?? 0, stateId, districtId, cityId, locationId, querySearch, kisanUser?.Cust_UID ?? 0],
+    initialPageParam: { cursor: 0, offset: 0 },
     retry: 0,
     staleTime: 60_000,
-    queryFn: () =>
+    queryFn: ({ pageParam }) =>
       kisanGetPosts({
         data: {
           customerId: kisanUser?.Cust_UID ?? 0,
@@ -104,12 +106,21 @@ function LiveMarketPage() {
           locationId,
           budget: 0,
           search: querySearch,
-          maxRecordId: 0,
+          maxRecordId: pageParam.cursor,
+          offset: pageParam.offset,
+          pageSize: 12,
         },
       }),
+    getNextPageParam: (lastPage) =>
+      lastPage.hasMore ? { cursor: lastPage.nextCursor, offset: lastPage.nextOffset } : undefined,
   });
 
-  const visiblePosts = posts.data ?? [];
+  const seenIds = new Set<number>();
+  const visiblePosts = (posts.data?.pages ?? []).flatMap((page) => page.items).filter((p) => {
+    if (seenIds.has(p.id)) return false;
+    seenIds.add(p.id);
+    return true;
+  });
 
   const wishlistMut = useMutation({
     mutationFn: (p: { postId: number; add: boolean }) => {
@@ -184,54 +195,62 @@ function LiveMarketPage() {
           ) : !visiblePosts.length ? (
             <p className="rounded-2xl border border-border bg-card p-10 text-center text-muted-foreground">No listings match these filters yet.</p>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {visiblePosts.map((p) => (
-                <article key={p.id} className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
-                    {p.images[0] ? (
-                      <img src={p.images[0]} alt={p.subServiceName || p.serviceName} loading="lazy" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-muted-foreground"><Tag className="h-10 w-10 opacity-40" /></div>
-                    )}
-                    <span className="absolute left-3 top-3 rounded-full bg-forest/90 px-3 py-1 text-xs font-semibold text-forest-foreground">
-                      {p.postType === "R" ? "For rent" : "For sale"}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={p.wishlist ? "Remove from wishlist" : "Save to wishlist"}
-                      onClick={() => {
-                        if (!kisanUser) { toast.info("Sign in with Mobile & PIN to save items to your wishlist."); return; }
-                        wishlistMut.mutate({ postId: p.id, add: !p.wishlist });
-                      }}
-                      className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm transition-transform hover:scale-105"
-                    >
-                      <Heart className={cn("h-4 w-4", p.wishlist && "fill-destructive text-destructive")} />
-                    </button>
-                  </div>
-                  <div className="flex flex-1 flex-col p-5">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-primary">{p.serviceName}{p.subServiceName ? ` · ${p.subServiceName}` : ""}</p>
-                    <h2 className="mt-1 line-clamp-2 text-lg font-semibold text-foreground">{p.shortDesc || p.subServiceName || p.serviceName}</h2>
-                    <p className="mt-2 text-lg font-bold text-primary">
-                      {p.callForPrice || !p.unitPrice ? "Call for price" : `₹${p.unitPrice.toLocaleString("en-IN")}${p.qtyType ? ` / ${p.qtyType}` : ""}`}
-                    </p>
-                    <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <MapPin className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">{[p.locationName, p.cityName].filter(Boolean).join(", ") || p.farmLocation || "India"}</span>
-                    </p>
-                    <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-4 mt-4">
-                      <Link to="/live-post/$id" params={{ id: String(p.id) }} className="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-forest">
-                        View details
-                      </Link>
-                      {p.mobile && (
-                        <a href={`tel:${p.mobile}`} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-                          <Phone className="h-3.5 w-3.5" /> Call
-                        </a>
+            <>
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {visiblePosts.map((p) => (
+                  <article key={p.id} className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+                      {p.images[0] ? (
+                        <img src={p.images[0]} alt={p.subServiceName || p.serviceName} loading="lazy" decoding="async" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-muted-foreground"><Tag className="h-10 w-10 opacity-40" /></div>
                       )}
+                      <span className="absolute left-3 top-3 rounded-full bg-forest/90 px-3 py-1 text-xs font-semibold text-forest-foreground">
+                        {p.postType === "R" ? "For rent" : "For sale"}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={p.wishlist ? "Remove from wishlist" : "Save to wishlist"}
+                        onClick={() => {
+                          if (!kisanUser) { toast.info("Sign in with Mobile & PIN to save items to your wishlist."); return; }
+                          wishlistMut.mutate({ postId: p.id, add: !p.wishlist });
+                        }}
+                        className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm transition-transform hover:scale-105"
+                      >
+                        <Heart className={cn("h-4 w-4", p.wishlist && "fill-destructive text-destructive")} />
+                      </button>
                     </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+                    <div className="flex flex-1 flex-col p-5">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-primary">{p.serviceName}{p.subServiceName ? ` · ${p.subServiceName}` : ""}</p>
+                      <h2 className="mt-1 line-clamp-2 text-lg font-semibold text-foreground">{p.shortDesc || p.subServiceName || p.serviceName}</h2>
+                      <p className="mt-2 text-lg font-bold text-primary">
+                        {p.callForPrice || !p.unitPrice ? "Call for price" : `₹${p.unitPrice.toLocaleString("en-IN")}${p.qtyType ? ` / ${p.qtyType}` : ""}`}
+                      </p>
+                      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <MapPin className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">{[p.locationName, p.cityName].filter(Boolean).join(", ") || p.farmLocation || "India"}</span>
+                      </p>
+                      <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-4 mt-4">
+                        <Link to="/live-post/$id" params={{ id: String(p.id) }} className="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-forest">
+                          View details
+                        </Link>
+                        {p.mobile && (
+                          <a href={`tel:${p.mobile}`} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+                            <Phone className="h-3.5 w-3.5" /> Call
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <LazyLoadMore
+                hasMore={Boolean(posts.hasNextPage)}
+                isLoading={posts.isFetchingNextPage}
+                onLoadMore={() => { void posts.fetchNextPage(); }}
+                label="Load more listings"
+              />
+            </>
           )}
         </div>
       </div>

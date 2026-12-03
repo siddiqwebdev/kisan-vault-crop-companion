@@ -8,13 +8,13 @@ import { MotionFx } from "@/components/home/MotionFx";
 import { taxonomyQuery } from "@/lib/market/hooks";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) =>
-    Promise.all([
-      context.queryClient.ensureQueryData(taxonomyQuery),
-      context.queryClient.ensureQueryData(latestQuery),
-      context.queryClient.ensureQueryData(countsQuery),
-      context.queryClient.ensureQueryData(kisanCategoriesQuery),
-    ]),
+  loader: async ({ context }) => {
+    // Stream below-the-fold data instead of blocking the initial hero render.
+    void context.queryClient.prefetchQuery(latestQuery);
+    void context.queryClient.prefetchQuery(countsQuery);
+    void context.queryClient.prefetchQuery(kisanCategoriesQuery);
+    await context.queryClient.ensureQueryData(taxonomyQuery);
+  },
   head: () => ({
     meta: [
       { title: "Kisan Vault — Buy, Rent & Sell Everything for Your Farm" },

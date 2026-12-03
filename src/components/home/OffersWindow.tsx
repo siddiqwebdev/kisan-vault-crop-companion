@@ -8,6 +8,7 @@ import { getOffers, searchOffers } from "@/lib/market/offers.functions";
 import { emptyOfferFilters, offerFiltersSchema, type OfferFilters } from "@/lib/market/offers";
 import { CategoryFields, SelectField } from "@/components/market/ui";
 import { LocationSummary } from "@/components/market/LocationPicker";
+import { LazyLoadMore, useProgressiveList } from "@/components/market/LazyLoadMore";
 import { useSavedLocation } from "@/lib/market/saved-location";
 import { taxonomyQuery } from "@/lib/market/hooks";
 import { activeSearchQuery } from "@/lib/kisan-api/search-hooks";
@@ -40,6 +41,7 @@ export function OffersWindow() {
   }, []);
   useEffect(() => { setResults(null); setError(false); }, [user?.id]);
   const shown = results ?? data;
+  const { visibleItems, hasMore, loadMore } = useProgressiveList(shown, 6, 6, results ? `filtered-${shown.length}` : "default");
   return <section id="offers" className="border-y border-border bg-secondary/40 py-16">
     <div className="mx-auto max-w-7xl px-5">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
@@ -71,14 +73,14 @@ export function OffersWindow() {
       <div aria-live="polite" aria-busy={busy}>
       {error && <p role="alert" className="mt-4 text-sm text-destructive">{t("offers.searchError")}</p>}
       {results && <p className="mt-4 text-sm text-muted-foreground">{t("offers.results")} · {shown.length}</p>}
-      {!shown.length ? <div className="py-12 text-center text-muted-foreground"><Tag className="mx-auto mb-3 h-7 w-7" /><p>{t(results ? "offers.noMatches" : "offers.empty")}</p></div> : <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((o) => <article key={o.id} className="overflow-hidden rounded-lg border border-border bg-card">
-          <div className="relative aspect-[16/10] bg-secondary">{o.image_url || o.listing?.image ? <img src={o.image_url || o.listing?.image || ""} alt={o.title} loading="lazy" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-primary"><Tag className="h-16 w-16" /></div>}{o.badge && <span className="absolute left-3 top-3 max-w-[calc(100%-24px)] rounded-md bg-accent px-3 py-1 text-sm font-semibold text-accent-foreground">{o.badge}</span>}</div>
+      {!shown.length ? <div className="py-12 text-center text-muted-foreground"><Tag className="mx-auto mb-3 h-7 w-7" /><p>{t(results ? "offers.noMatches" : "offers.empty")}</p></div> : <><div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {visibleItems.map((o) => <article key={o.id} className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="relative aspect-[16/10] bg-secondary">{o.image_url || o.listing?.image ? <img src={o.image_url || o.listing?.image || ""} alt={o.title} loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-primary"><Tag className="h-16 w-16" /></div>}{o.badge && <span className="absolute left-3 top-3 max-w-[calc(100%-24px)] rounded-md bg-accent px-3 py-1 text-sm font-semibold text-accent-foreground">{o.badge}</span>}</div>
           <div className="p-5"><p className="text-xs font-semibold text-primary">{t(o.listing_id ? "offers.listings" : "offers.promotions")}</p><h3 className="mt-2 text-xl font-semibold">{o.title}</h3>{o.description && <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">{o.description}</p>}{o.listing && <p className="mt-3 font-semibold text-primary">{formatPrice(o.listing.price, o.listing.price_unit)}</p>}{o.ends_at && <p className="mt-3 text-xs text-muted-foreground">{t("offers.until")} {new Date(o.ends_at).toLocaleDateString()}</p>}
             <Button asChild className="mt-5 w-full">{o.listing_id ? <Link to="/listings/$id" params={{ id: o.listing_id }}>{t("offers.view")}<ArrowUpRight /></Link> : <a href={o.link_url} target="_blank" rel="noopener noreferrer">{t("offers.view")}<ArrowUpRight /></a>}</Button>
           </div>
         </article>)}
-      </div>}
+      </div><LazyLoadMore hasMore={hasMore} onLoadMore={loadMore} label="Load more offers" /></>}
       </div>
     </div>
   </section>;

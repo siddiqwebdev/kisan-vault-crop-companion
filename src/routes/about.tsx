@@ -34,7 +34,7 @@ function About() {
             <p>Whether you want to sell your harvest, rent out a tractor, lease land or hire a sprayer, Kisan Vault puts you in touch with the right people — in your language.</p>
             <Link to="/post-ad" className="inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-forest">Post a free ad</Link>
           </div>
-          <img src={fieldImg} alt="Green farm fields" className="aspect-[4/3] w-full rounded-3xl object-cover shadow-lift" />
+          <img src={fieldImg} alt="Green farm fields" loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-3xl object-cover shadow-lift" />
         </div>
         <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {values.map(({ icon: I, title, text }) => (

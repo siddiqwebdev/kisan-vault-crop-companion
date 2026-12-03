@@ -124,6 +124,8 @@ export const kisanGetPosts = createServerFn({ method: "GET" })
       budget: z.number().min(0).default(0),
       search: z.string().max(100).default(""),
       maxRecordId: z.number().int().min(0).default(0),
+      offset: z.number().int().min(0).default(0),
+      pageSize: z.number().int().min(1).max(50).default(12),
     }),
   )
   .handler(async ({ data }) => {
@@ -147,25 +149,41 @@ export const kisanGetPosts = createServerFn({ method: "GET" })
         if (data.countryId && numericLocationId(country?.id ?? "") !== data.countryId) continue;
         allowedTowns.add(numericLocationId(loc.id));
       }
-      if (!allowedTowns.size) return [];
+      if (!allowedTowns.size) return { items: [], hasMore: false, nextCursor: 0, nextOffset: data.offset };
     }
     const rows: Record<string, unknown>[] = [];
+    let hasMore = false;
+    let nextCursor = 0;
+    let nextOffset = data.offset;
+
     if (data.postType === "B") {
       // The primary broad Buy request is known to return no rows or fail on
       // malformed records. Go straight to the isolated, working fallback rather
       // than making users wait for a request that cannot produce the listings.
-      const { getBuyPostsFallback } = await import("./buy-posts.server");
-      const fallback = await getBuyPostsFallback({ ...data, customerId: custId });
-      for (const row of fallback) {
-        if (!isActivePost(row["Availability_Status"])) continue;
-        if (allowedTowns && !allowedTowns.has(Number(row["City_Code"] ?? 0))) continue;
-        rows.push(row);
+      const { getBuyPostsPage } = await import("./buy-posts.server");
+      let scanOffset = data.offset;
+      let upstreamHasMore = true;
+      for (let step = 0; step < 5 && rows.length < data.pageSize && upstreamHasMore; step++) {
+        const page = await getBuyPostsPage(
+          { ...data, customerId: custId },
+          { offset: scanOffset, pageSize: data.pageSize },
+        );
+        for (const row of page.rows) {
+          if (!isActivePost(row["Availability_Status"])) continue;
+          if (allowedTowns && !allowedTowns.has(Number(row["City_Code"] ?? 0))) continue;
+          rows.push(row);
+        }
+        scanOffset = page.nextOffset;
+        upstreamHasMore = page.hasMore;
       }
+      hasMore = rows.length > data.pageSize || upstreamHasMore;
+      nextOffset = scanOffset;
     } else {
       const seen = new Set<number>();
       let cursor = data.maxRecordId;
-      const maxPages = needsAncestorFilter ? 8 : 1;
-      for (let pageIndex = 0; pageIndex < maxPages && rows.length < 50; pageIndex++) {
+      const maxPages = needsAncestorFilter ? 6 : 1;
+      let upstreamExhausted = true;
+      for (let pageIndex = 0; pageIndex < maxPages && rows.length <= data.pageSize; pageIndex++) {
         const res = await kisanRequest<Record<string, unknown>[]>("api/Transactions/GetPostsList", {
           query: {
             lCustomerId: custId,
@@ -184,7 +202,10 @@ export const kisanGetPosts = createServerFn({ method: "GET" })
         });
         const page = Array.isArray(res.Data) ? res.Data : [];
         const fresh = page.filter((r) => Number(r["Post_UID"]) > 0 && !seen.has(Number(r["Post_UID"])));
-        if (!fresh.length) break;
+        if (!fresh.length) {
+          upstreamExhausted = true;
+          break;
+        }
         for (const row of fresh) {
           const id = Number(row["Post_UID"]);
           seen.add(id);
@@ -192,14 +213,34 @@ export const kisanGetPosts = createServerFn({ method: "GET" })
           if (allowedTowns && !allowedTowns.has(Number(row["City_Code"] ?? 0))) continue;
           rows.push(row);
         }
-        if (page.length < 50) break;
+        upstreamExhausted = page.length < 50;
+        if (upstreamExhausted) break;
         const next = Math.min(...fresh.map((r) => Number(r["Post_UID"])));
-        if (cursor && next >= cursor) break;
+        if (cursor && next >= cursor) {
+          upstreamExhausted = true;
+          break;
+        }
         cursor = next;
       }
+      const pageRows = rows.slice(0, data.pageSize);
+      hasMore = rows.length > data.pageSize || !upstreamExhausted;
+      const lastId = pageRows.length ? Math.min(...pageRows.map((r) => Number(r["Post_UID"] ?? 0))) : 0;
+      nextCursor = lastId > 0 ? lastId : cursor;
+      void apiLocationId;
+      return {
+        items: pageRows.map((r) => mapPost(r, normalizeKisanImageUrl)),
+        hasMore,
+        nextCursor,
+        nextOffset: 0,
+      };
     }
     void apiLocationId;
-    return rows.slice(0, 50).map((r) => mapPost(r, normalizeKisanImageUrl));
+    return {
+      items: rows.slice(0, data.pageSize).map((r) => mapPost(r, normalizeKisanImageUrl)),
+      hasMore,
+      nextCursor,
+      nextOffset,
+    };
   });
 
 export const kisanGetPostDetail = createServerFn({ method: "GET" })

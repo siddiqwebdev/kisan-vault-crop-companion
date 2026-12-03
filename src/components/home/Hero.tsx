@@ -119,7 +119,7 @@ export function Hero() {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Buy");
   return (
     <section className="relative isolate min-h-[min(92vh,960px)] overflow-hidden bg-forest">
-      <img src={heroAsset.url} alt="Farmer using the KisanVault app beside his tractor in a green field" width={4320} height={2100} className="absolute inset-0 -z-20 h-[420px] w-full object-cover object-right-top sm:h-[600px] lg:h-full" />
+      <img src={heroAsset.url} alt="Farmer using the KisanVault app beside his tractor in a green field" width={4320} height={2100} fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 h-[420px] w-full object-cover object-right-top sm:h-[600px] lg:h-full" />
       <div className="absolute inset-0 -z-10 bg-hero-overlay" />
       <div className="mx-auto flex min-h-[min(92vh,960px)] max-w-7xl flex-col justify-end px-5 pb-14 pt-[350px] sm:pt-32">
         <div className="max-w-3xl animate-rise sm:max-w-[60%] lg:max-w-[64%]">

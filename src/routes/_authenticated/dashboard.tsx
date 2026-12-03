@@ -7,6 +7,7 @@ import { Loader2, Trash2, CheckCircle2, Send, MessageSquare, Tag, ArrowUpRight }
 import { toast } from "sonner";
 import { PageShell, ListingCardView, EmptyState } from "@/components/market/ui";
 import { AppDownloadButtons } from "@/components/market/AppDownloadButtons";
+import { LazyLoadMore, useProgressiveList } from "@/components/market/LazyLoadMore";
 import { getMyListings, getFavorites, getConversations, getMessages, sendMessage, markSold, deleteListing } from "@/lib/market/user.functions";
 import { CustomerProfile } from "@/components/market/CustomerProfile";
 import { timeAgo } from "@/lib/market/shared";
@@ -78,6 +79,7 @@ const statusText: Record<string, string> = { pending: "Waiting for review", appr
 function MyAds() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["my-listings"], queryFn: () => getMyListings() });
+  const { visibleItems, hasMore, loadMore } = useProgressiveList(q.data ?? [], 8, 8);
   const refresh = () => { qc.invalidateQueries({ queryKey: ["my-listings"] }); qc.invalidateQueries({ queryKey: ["latest"] }); };
   const sold = useMutation({ mutationFn: (id: string) => markSold({ data: { id } }), onSuccess: () => { toast.success("Marked as sold"); refresh(); }, onError: (e) => toast.error(e.message) });
   const del = useMutation({ mutationFn: (id: string) => deleteListing({ data: { id } }), onSuccess: () => { toast.success("Ad deleted"); refresh(); }, onError: (e) => toast.error(e.message) });
@@ -93,7 +95,7 @@ function MyAds() {
         <AppDownloadButtons compact />
       </div>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {q.data.map((l) => (
+      {visibleItems.map((l) => (
         <ListingCardView key={l.id} l={l} footer={
           <div className="space-y-2">
             <span className={cn("inline-block rounded-full px-2.5 py-1 text-xs font-semibold", statusStyle[l.status])}>{statusText[l.status]}</span>
@@ -106,15 +108,22 @@ function MyAds() {
         } />
       ))}
       </div>
+      <LazyLoadMore hasMore={hasMore} onLoadMore={loadMore} label="Load more ads" />
     </>
   );
 }
 
 function Saved() {
   const q = useQuery({ queryKey: ["favorites"], queryFn: () => getFavorites() });
+  const { visibleItems, hasMore, loadMore } = useProgressiveList(q.data ?? [], 8, 8);
   if (q.isLoading) return <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />;
   if (!q.data?.length) return <EmptyState title="No saved ads">Tap the heart on any ad to save it here.</EmptyState>;
-  return <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{q.data.map((l) => <ListingCardView key={l.id} l={l} />)}</div>;
+  return (
+    <>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{visibleItems.map((l) => <ListingCardView key={l.id} l={l} />)}</div>
+      <LazyLoadMore hasMore={hasMore} onLoadMore={loadMore} label="Load more saved ads" />
+    </>
+  );
 }
 
 function Messages() {

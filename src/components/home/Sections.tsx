@@ -9,6 +9,7 @@ import wheat from "@/assets/wheat.jpg";
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import { useLanguage } from "./LanguageProvider";
+import { useInView } from "@/components/market/LazyLoadMore";
 
 export function Promo() {
   const { t } = useLanguage();
@@ -21,7 +22,7 @@ export function Promo() {
           <p className="mt-3 text-lg opacity-90">{t("promo.desc")}</p>
           <Link to="/listings" search={{ type: "rent", cat: "equipment" }} className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition-transform hover:scale-105">{t("promo.claim")} <ArrowRight className="h-4 w-4" /></Link>
         </div>
-        <img src={jcb} alt="Yellow JCB backhoe loader" loading="lazy" width={1024} height={1024} className="pointer-events-none absolute -bottom-10 -right-10 w-72 opacity-40 sm:w-[26rem] sm:opacity-100" />
+        <img src={jcb} alt="Yellow JCB backhoe loader" loading="lazy" decoding="async" width={1024} height={1024} className="pointer-events-none absolute -bottom-10 -right-10 w-72 opacity-40 sm:w-[26rem] sm:opacity-100" />
       </div>
     </section>
   );
@@ -49,7 +50,7 @@ export function Ecosystem() {
         <div className="mt-9 grid gap-4 lg:grid-cols-[1fr_1.2fr]">
           <article className="group flex overflow-hidden rounded-lg bg-secondary text-secondary-foreground lg:flex-col">
             <div className="relative hidden w-2/5 shrink-0 overflow-hidden sm:block lg:aspect-[2/1] lg:w-full">
-              <img src={wheat} alt="Golden wheat crop ready for harvest" loading="lazy" width={1024} height={1024} className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
+              <img src={wheat} alt="Golden wheat crop ready for harvest" loading="lazy" decoding="async" width={1024} height={1024} className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
               <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-md bg-forest px-3 py-2 text-xs font-medium text-forest-foreground"><ShoppingBasket className="h-4 w-4" /> {t("eco.marketplace")}</span>
             </div>
             <div className="flex flex-1 flex-col items-start p-6 sm:p-7">
@@ -117,14 +118,17 @@ export function HowItWorks() {
 
 export function Testimonials() {
   const { t } = useLanguage();
+  const { ref, inView } = useInView("400px");
   const { data: videos = [] } = useQuery({
     queryKey: ["testimonial-videos"],
     queryFn: () => getTestimonialVideos(),
+    enabled: inView,
     staleTime: 5 * 60 * 1000,
   });
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState<string | null>(null);
   const n = videos.length;
+  if (!inView) return <section ref={ref} className="bg-secondary py-24" aria-hidden="true" />;
   if (n === 0) return null;
   const visible = [0, 1, 2].map((k) => videos[(i + k) % n]!);
   const go = (next: number) => {
@@ -132,7 +136,7 @@ export function Testimonials() {
     setI(((next % n) + n) % n);
   };
   return (
-    <section className="bg-secondary py-24">
+    <section ref={ref} className="bg-secondary py-24">
       <div className="mx-auto max-w-7xl px-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -167,6 +171,7 @@ export function Testimonials() {
                       src={`https://i.ytimg.com/vi/${v.youtube_id}/hqdefault.jpg`}
                       alt={v.title}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <span className="absolute inset-0 bg-forest/30 transition-colors group-hover:bg-forest/20" />
@@ -197,7 +202,7 @@ export function CtaBand() {
   const { t } = useLanguage();
   return (
     <section className="relative isolate overflow-hidden py-28">
-      <img src={field} alt="Farmers walking through green paddy fields at sunset" loading="lazy" width={1920} height={800} className="absolute inset-0 -z-20 h-full w-full object-cover" />
+      <img src={field} alt="Farmers walking through green paddy fields at sunset" loading="lazy" decoding="async" width={1920} height={800} className="absolute inset-0 -z-20 h-full w-full object-cover" />
       <div className="absolute inset-0 -z-10 bg-forest/60" />
       <div className="mx-auto max-w-4xl px-5 text-center text-forest-foreground">
         <h2 className="font-display text-4xl font-semibold sm:text-6xl">{t("cta.heading")}</h2>

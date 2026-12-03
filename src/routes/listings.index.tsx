@@ -2,9 +2,10 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
-import { keepPreviousData, queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { Lock, Search, SlidersHorizontal, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
+import { queryOptions, useInfiniteQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { Lock, Search, SlidersHorizontal, Loader2 } from "lucide-react";
 import { PageShell, ListingCardView, EmptyState, CategoryFields, LocationFields, type LocValue } from "@/components/market/ui";
+import { LazyLoadMore } from "@/components/market/LazyLoadMore";
 import { taxonomyQuery } from "@/lib/market/hooks";
 import { getActiveListingTargets } from "@/lib/market/public.functions";
 import { searchListings } from "@/lib/market/user.functions";
@@ -94,14 +95,19 @@ function Results() {
   const allowedSubs = new Set(byType.filter((t) => !selectedCatId || t.category_id === selectedCatId).map((t) => t.subcategory_id).filter((id): id is string => Boolean(id)));
   const locRows = byType.filter((t) => (!selectedCatId || t.category_id === selectedCatId) && (!selectedSubId || t.subcategory_id === selectedSubId));
   const allowedLocs = new Set(locRows.flatMap((t) => [t.country_id, t.state_id, t.district_id, t.town_id, t.village_id]).filter((id): id is string => Boolean(id)));
-  const res = useQuery({
-    queryKey: ["search", search],
-    queryFn: () => searchListings({ data: search }),
-    placeholderData: keepPreviousData,
+  const { page: _ignoredPage, ...searchFilters } = search;
+  const res = useInfiniteQuery({
+    queryKey: ["search", searchFilters],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => searchListings({ data: { ...searchFilters, page: pageParam } }),
+    getNextPageParam: (lastPage, allPages) => {
+      const loaded = allPages.reduce((sum, p) => sum + p.items.length, 0);
+      return loaded < lastPage.total && lastPage.items.length >= PAGE_SIZE ? allPages.length + 1 : undefined;
+    },
   });
   const set = (patch: Partial<typeof search>) => navigate({ search: (prev) => ({ ...prev, ...patch, page: undefined }) });
-  const page = search.page ?? 1;
-  const pages = Math.max(1, Math.ceil((res.data?.total ?? 0) / PAGE_SIZE));
+  const items = (res.data?.pages ?? []).flatMap((p) => p.items);
+  const total = res.data?.pages[0]?.total ?? 0;
   const u = (v: string) => v || undefined;
 
   return (
@@ -140,23 +146,22 @@ function Results() {
           <button onClick={() => setShowFilters((v) => !v)} className="flex items-center gap-1.5 rounded-full border border-border px-4 py-2.5 text-sm font-semibold lg:hidden"><SlidersHorizontal className="h-4 w-4" /> Filters</button>
         </div>
         <p className="mt-4 text-sm text-muted-foreground">
-          {res.isLoading ? "Searching…" : `${res.data?.total ?? 0} ads found`}
+          {res.isLoading ? "Searching…" : `${total} ads found`}
           {res.isFetching && !res.isLoading && <Loader2 className="ml-2 inline h-3.5 w-3.5 animate-spin" />}
         </p>
         {res.isError && <p className="mt-4 text-sm text-destructive">Search failed. Please try again.</p>}
         <div className="mt-4 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {res.data?.items.map((l) => <ListingCardView key={l.id} l={l} />)}
+          {items.map((l) => <ListingCardView key={l.id} l={l} />)}
         </div>
-        {res.data && !res.data.items.length && (
+        {res.data && !items.length && (
           <EmptyState title="No ads match your filters">Try a wider location or clear some filters.</EmptyState>
         )}
-        {pages > 1 && (
-          <div className="mt-10 flex items-center justify-center gap-3">
-            <button disabled={page <= 1} onClick={() => navigate({ search: (p) => ({ ...p, page: page - 1 }) })} className="grid h-10 w-10 place-items-center rounded-full border border-border disabled:opacity-40" aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></button>
-            <span className="text-sm font-semibold">Page {page} of {pages}</span>
-            <button disabled={page >= pages} onClick={() => navigate({ search: (p) => ({ ...p, page: page + 1 }) })} className="grid h-10 w-10 place-items-center rounded-full border border-border disabled:opacity-40" aria-label="Next page"><ChevronRight className="h-4 w-4" /></button>
-          </div>
-        )}
+        <LazyLoadMore
+          hasMore={Boolean(res.hasNextPage)}
+          isLoading={res.isFetchingNextPage}
+          onLoadMore={() => { void res.fetchNextPage(); }}
+          label="Load more ads"
+        />
       </div>
     </div>
   );

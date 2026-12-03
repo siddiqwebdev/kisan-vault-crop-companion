@@ -81,7 +81,7 @@ export function ListingCardView({ l, footer }: { l: Card; footer?: ReactNode }) 
       <Link to="/listings/$id" params={{ id: l.id }} className="block">
         <div className="relative aspect-[4/3] overflow-hidden bg-muted">
           {l.image ? (
-            <img src={l.image} alt={l.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+            <img src={l.image} alt={l.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
           ) : (
             <div className="grid h-full place-items-center text-muted-foreground"><ImageOff className="h-8 w-8" /></div>
           )}

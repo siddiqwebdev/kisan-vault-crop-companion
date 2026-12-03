@@ -88,7 +88,7 @@ function Ads() {
         <ul className="mt-6 space-y-3">
           {q.data.map((l) => (
             <li key={l.id} className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center">
-              {l.image && <img src={l.image} alt="" className="h-20 w-28 shrink-0 rounded-xl object-cover" />}
+              {l.image && <img src={l.image} alt="" loading="lazy" decoding="async" className="h-20 w-28 shrink-0 rounded-xl object-cover" />}
               <div className="min-w-0 flex-1">
                 <Link to="/listings/$id" params={{ id: l.id }} className="font-semibold hover:text-primary">{l.title}</Link>
                 <div className="text-sm text-primary">{formatPrice(l.price, l.price_unit)}</div>
@@ -229,7 +229,7 @@ function Videos() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {o.data.videos.map((v) => (
           <div key={v.id} className="overflow-hidden rounded-2xl border border-border bg-card">
-            <img src={`https://i.ytimg.com/vi/${v.youtube_id}/hqdefault.jpg`} alt="" className="aspect-video w-full object-cover" />
+            <img src={`https://i.ytimg.com/vi/${v.youtube_id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
             <div className="flex items-start justify-between gap-2 p-3 text-sm">
               <div><b>{v.title}</b><div className="text-xs text-muted-foreground">{v.speaker_name} · {v.speaker_role}</div></div>
               <DelBtn onDel={async () => { await adminDeleteVideo({ data: { id: v.id } }); qc.invalidateQueries({ queryKey: ["admin-overview"] }); }} />
