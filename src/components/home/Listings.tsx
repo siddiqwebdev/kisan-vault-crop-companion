@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { getLatestListings, getCategoryCounts } from "@/lib/market/public.functions";
 import { kisanGetCategories } from "@/lib/kisan-api/market.functions";
 import { ListingCardView, EmptyState } from "@/components/market/ui";
-import { LazyLoadMore, useInView, useProgressiveList } from "@/components/market/LazyLoadMore";
+import { LazyLoadMore, useProgressiveList } from "@/components/market/LazyLoadMore";
 import { useLanguage } from "./LanguageProvider";
 
 export const latestQuery = queryOptions({ queryKey: ["latest"], queryFn: () => getLatestListings({ data: { limit: 8 } }), staleTime: 60_000 });
@@ -25,8 +25,7 @@ export const kisanCategoriesQuery = queryOptions({
 
 export function Categories() {
   const { t } = useLanguage();
-  const { ref, inView } = useInView("400px");
-  const { data, isPending } = useQuery({ ...kisanCategoriesQuery, enabled: inView });
+  const { data, isPending } = useQuery(kisanCategoriesQuery);
   const categories = data?.categories ?? [];
   const { visibleItems, hasMore, loadMore } = useProgressiveList(categories, 6, 6);
   const countsById = new Map<number, { total: number; buy: number; rent: number }>();
@@ -38,7 +37,7 @@ export function Categories() {
     countsById.set(tc.Service_UID, cur);
   }
   return (
-    <section id="categories" ref={ref} className="mx-auto max-w-7xl px-5 py-20">
+    <section id="categories" className="mx-auto max-w-7xl px-5 py-20">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-leaf">{t("cat.eyebrow")}</p>
@@ -47,7 +46,7 @@ export function Categories() {
         <Link to="/live-market" search={{ type: "B" }} className="flex items-center gap-1 text-sm font-semibold text-primary transition-all hover:gap-2">{t("list.viewall")} <ArrowRight className="h-4 w-4" /></Link>
       </div>
       <div data-no-fx className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-        {(!inView || isPending) && !visibleItems.length ? (
+        {isPending && !visibleItems.length ? (
           Array.from({ length: 6 }).map((_, idx) => (
             <div key={idx} className="flex flex-col items-center rounded-3xl border border-border bg-card p-4">
               <div className="h-24 w-24 animate-pulse rounded-2xl bg-muted" />
@@ -105,13 +104,12 @@ const tabs = [
 export function Listings() {
   const [tab, setTab] = useState<(typeof tabs)[number]["en"]>("All");
   const { t } = useLanguage();
-  const { ref, inView } = useInView("400px");
-  const { data: listings = [], isPending } = useQuery({ ...latestQuery, enabled: inView });
+  const { data: listings = [], isPending } = useQuery(latestQuery);
   const current = tabs.find((x) => x.en === tab) ?? tabs[0];
   const shown = current.type ? listings.filter((l) => l.listing_type === current.type) : listings;
   const { visibleItems, hasMore, loadMore } = useProgressiveList(shown, 4, 4, tab);
   return (
-    <section id="latest" ref={ref} className="mx-auto max-w-7xl px-5 pb-20">
+    <section id="latest" className="mx-auto max-w-7xl px-5 pb-20">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-leaf">{t("list.eyebrow")}</p>
@@ -125,7 +123,7 @@ export function Listings() {
         ))}
       </div>
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {(!inView || isPending) && !visibleItems.length ? (
+        {isPending && !visibleItems.length ? (
           Array.from({ length: 4 }).map((_, idx) => (
             <div key={idx} className="overflow-hidden rounded-3xl border border-border bg-card">
               <div className="aspect-[4/3] w-full animate-pulse bg-muted" />
@@ -138,7 +136,7 @@ export function Listings() {
         ) : visibleItems.map((l) => <ListingCardView key={l.id} l={l} />)}
       </div>
       <LazyLoadMore hasMore={hasMore} onLoadMore={loadMore} label="Load more ads" />
-      {inView && !isPending && !shown.length && <div className="mt-8"><EmptyState title="No ads here yet">Be the first to post one.</EmptyState></div>}
+      {!isPending && !shown.length && <div className="mt-8"><EmptyState title="No ads here yet">Be the first to post one.</EmptyState></div>}
     </section>
   );
 }

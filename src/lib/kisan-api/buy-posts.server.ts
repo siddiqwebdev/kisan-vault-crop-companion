@@ -1,7 +1,8 @@
 import { kisanRequest } from "./client.server";
 
 const BUY_FALLBACK_BASE_URL = "https://kisanvault.com/Kisan_Vault_API_0226";
-const REQUEST_TIMEOUT_MS = 5_000;
+const MASTERS_TIMEOUT_MS = 10_000;
+const REQUEST_TIMEOUT_MS = 6_000;
 const CACHE_FRESH_MS = 60_000;
 const CACHE_STALE_MS = 5 * 60_000;
 const SUBCATEGORY_BATCH_SIZE = 4;
@@ -44,7 +45,7 @@ export function clearBuyPostsFallbackCache() {
 async function fetchActiveBuySubcategories(filters: BuyPostFilters): Promise<BuyPostRow[]> {
   const loadMasters = () => kisanRequest<BuyPostRow[]>("api/Transactions/GetMastersByActivePosts", {
     baseUrl: BUY_FALLBACK_BASE_URL,
-    timeoutMs: REQUEST_TIMEOUT_MS,
+    timeoutMs: MASTERS_TIMEOUT_MS,
     query: {
       sMasterType: "Sub_Service",
       lCustomerId: filters.customerId,
@@ -59,9 +60,23 @@ async function fetchActiveBuySubcategories(filters: BuyPostFilters): Promise<Buy
   try {
     masters = await loadMasters();
   } catch {
-    // The upstream occasionally misses a response. One bounded retry recovers a
-    // transient failure without restoring the old minute-long loading state.
-    masters = await loadMasters();
+    // Retry once on the fallback service, then fall back to the primary
+    // service's fast active-subcategory list if the fallback masters endpoint stalls.
+    try {
+      masters = await loadMasters();
+    } catch {
+      masters = await kisanRequest<BuyPostRow[]>("api/Transactions/GetMastersByActivePosts", {
+        timeoutMs: MASTERS_TIMEOUT_MS,
+        query: {
+          sMasterType: "Sub_Service",
+          lCustomerId: filters.customerId,
+          sPostType: "B",
+          lParentMasterId: 0,
+          lServiceId: 0,
+          lSubServiceId: 0,
+        },
+      });
+    }
   }
 
   return (Array.isArray(masters.Data) ? masters.Data : []).filter((sub) => {

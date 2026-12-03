@@ -1,20 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/home/Header";
 import { Hero } from "@/components/home/Hero";
-import { Categories, Listings, latestQuery, countsQuery, kisanCategoriesQuery } from "@/components/home/Listings";
+import { Categories, Listings } from "@/components/home/Listings";
 import { Promo, Ecosystem, HowItWorks, Testimonials, CtaBand } from "@/components/home/Sections";
 import { Footer } from "@/components/home/AppFooter";
 import { MotionFx } from "@/components/home/MotionFx";
 import { taxonomyQuery } from "@/lib/market/hooks";
 
 export const Route = createFileRoute("/")({
-  loader: async ({ context }) => {
-    // Stream below-the-fold data instead of blocking the initial hero render.
-    void context.queryClient.prefetchQuery(latestQuery);
-    void context.queryClient.prefetchQuery(countsQuery);
-    void context.queryClient.prefetchQuery(kisanCategoriesQuery);
-    await context.queryClient.ensureQueryData(taxonomyQuery);
-  },
+  // Only block SSR on taxonomy needed for the Hero search; below-the-fold
+  // sections lazy-load after hydration so the first screen renders fast.
+  loader: ({ context }) => context.queryClient.ensureQueryData(taxonomyQuery),
   head: () => ({
     meta: [
       { title: "Kisan Vault — Buy, Rent & Sell Everything for Your Farm" },
