@@ -24,7 +24,7 @@ describe("Buy listing fallback", () => {
     expect(mocks.request).toHaveBeenCalledTimes(4);
     expect(mocks.request.mock.calls[0]?.[1].baseUrl).toBe("https://kisanvault.com/Kisan_Vault_API_0226");
     expect(mocks.request.mock.calls[1]?.[1].baseUrl).toBe("https://kisanvault.com/Kisan_Vault_API_0226");
-    expect(mocks.request.mock.calls[1]?.[1].timeoutMs).toBe(6000);
+    expect(mocks.request.mock.calls[1]?.[1].timeoutMs).toBe(120_000);
   });
 
   it("requests only the selected category and subcategory", async () => {
