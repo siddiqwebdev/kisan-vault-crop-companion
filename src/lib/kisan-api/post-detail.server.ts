@@ -19,26 +19,35 @@ function asPostRecord(value: unknown): PostRecord | null {
 async function findPostInList(recordId: number, customerId: number): Promise<PostRecord | null> {
   // GetIndividualPost fails for some older rows containing null values. The list
   // endpoint returns those same rows, and this cursor puts the requested ID first.
-  for (const postType of ["R", "B"] as const) {
-    const res = await kisanRequest<PostRecord[]>("api/Transactions/GetPostsList", {
-      query: {
-        lCustomerId: customerId,
-        sPostType: postType,
-        lCategoryId: 0,
-        lSubCategoryId: 0,
-        lCityId: 0,
-        lLocationId: 0,
-        dBudgetValue: 0,
-        dDistanceInKms: 0,
-        sCategoryName: "",
-        sSubCategoryName: "",
-        lMaximumRecordId: recordId + 1,
-        sRequiredDate: "",
-      },
-    });
-    const rows = Array.isArray(res.Data) ? res.Data : [];
-    const match = rows.find((row) => Number(row["Post_UID"]) === recordId);
-    if (match) return match;
+  // Try both services and both listing types: a malformed response on one must not
+  // prevent another source from supplying the listing that was clicked.
+  for (const baseUrl of [undefined, DETAIL_FALLBACK_BASE_URL] as const) {
+    for (const postType of ["R", "B"] as const) {
+      try {
+        const res = await kisanRequest<PostRecord[]>("api/Transactions/GetPostsList", {
+          ...(baseUrl ? { baseUrl } : {}),
+          query: {
+            lCustomerId: customerId,
+            sPostType: postType,
+            lCategoryId: 0,
+            lSubCategoryId: 0,
+            lCityId: 0,
+            lLocationId: 0,
+            dBudgetValue: 0,
+            dDistanceInKms: 0,
+            sCategoryName: "",
+            sSubCategoryName: "",
+            lMaximumRecordId: recordId + 1,
+            sRequiredDate: "",
+          },
+        });
+        const rows = Array.isArray(res.Data) ? res.Data : [];
+        const match = rows.find((row) => Number(row["Post_UID"]) === recordId);
+        if (match) return match;
+      } catch {
+        // A broken list response should not stop the remaining sources.
+      }
+    }
   }
   return null;
 }

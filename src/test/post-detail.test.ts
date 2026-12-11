@@ -32,6 +32,26 @@ describe("Live listing detail fallback", () => {
     expect(options.query["lRecordId"]).toBe(14253);
   });
 
+  it("recovers a listing from the secondary feed when both detail responses are empty", async () => {
+    mocks.request
+      .mockResolvedValueOnce({ Status: 200, Data: null })
+      .mockResolvedValueOnce({ Status: 200, Data: null })
+      .mockResolvedValueOnce({ Status: 200, Data: [] })
+      .mockResolvedValueOnce({ Status: 200, Data: [] })
+      .mockResolvedValueOnce({ Status: 200, Data: [] })
+      .mockResolvedValueOnce({ Status: 200, Data: [{ Post_UID: 14405, Short_Desc: "Fresh okra available" }] });
+
+    const result = await getPostDetailRecord(14405, 63);
+
+    expect(result?.post["Short_Desc"]).toBe("Fresh okra available");
+    expect(mocks.request).toHaveBeenCalledTimes(6);
+    const [path, options] = mocks.request.mock.calls[5] as [string, { baseUrl: string; query: Record<string, string | number> }];
+    expect(path).toBe("api/Transactions/GetPostsList");
+    expect(options.baseUrl).toBe("https://kisanvault.com/Kisan_Vault_API_0226");
+    expect(options.query["sPostType"]).toBe("B");
+    expect(options.query["lMaximumRecordId"]).toBe(14406);
+  });
+
   it("recovers post 186 from the listing feed when both detail APIs report a null-field error", async () => {
     mocks.request
       .mockRejectedValueOnce(new Error("Kisan API detail failed (417): DBNull"))

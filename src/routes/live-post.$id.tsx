@@ -8,6 +8,7 @@ import { PhotoGallery } from "@/components/market/PhotoGallery";
 import { kisanGetPostDetail } from "@/lib/kisan-api/market.functions";
 import { kisanSendChatMessage, kisanToggleWishlist } from "@/lib/kisan-api/account.functions";
 import { useKisanSession } from "@/lib/kisan-api/session";
+import { findCachedKisanPost } from "@/lib/kisan-api/post-cache";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/live-post/$id")({
@@ -30,12 +31,17 @@ function LivePostDetailPage() {
   const kisanUser = useKisanSession();
   const qc = useQueryClient();
   const [msg, setMsg] = useState("");
+  const cachedPost = findCachedKisanPost([
+    ...qc.getQueriesData({ queryKey: ["kisan-posts"] }),
+    ...qc.getQueriesData({ queryKey: ["kisan-wishlist"] }),
+  ], recordId);
 
   const detail = useQuery({
     queryKey: ["kisan-post-detail", recordId, kisanUser?.Cust_UID ?? 0],
     queryFn: () => kisanGetPostDetail({ data: { recordId, customerId: kisanUser?.Cust_UID ?? 0 } }),
     enabled: Number.isInteger(recordId) && recordId > 0,
     retry: 1,
+    ...(cachedPost ? { initialData: { post: cachedPost, similar: [] } } : {}),
   });
 
   const wishlistMut = useMutation({
@@ -59,7 +65,7 @@ function LivePostDetailPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const post = detail.data?.post;
+  const post = detail.data?.post ?? cachedPost;
   return (
     <PageShell eyebrow={post?.serviceName || "Live Listing"} title={post?.subServiceName || post?.serviceName || "Listing details"} intro={post?.shortDesc || ""}>
       <div className="mx-auto max-w-7xl px-5 py-10">
@@ -67,9 +73,9 @@ function LivePostDetailPage() {
           <ArrowLeft className="h-4 w-4" /> Back to live listings
         </Link>
 
-        {detail.isPending ? (
+        {detail.isPending && !post ? (
           <div className="flex justify-center py-20"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>
-        ) : detail.isError ? (
+        ) : detail.isError && !post ? (
           <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive">
             <p className="font-medium">Could not load this listing right now.</p>
             <p className="mt-1 text-xs opacity-90">The listing service did not respond. Please retry, or go back and choose another listing.</p>
