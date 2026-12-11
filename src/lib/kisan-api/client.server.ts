@@ -19,7 +19,7 @@ type TokenCache = {
 
 const tokenCaches = new Map<string, TokenCache>();
 let defaultCustomerIdCache: number | null = null;
-const DEFAULT_TIMEOUT_MS = 10_000;
+const DEFAULT_TIMEOUT_MS = 120_000;
 
 async function fetchTextWithTimeout(url: string, init: RequestInit, timeoutMs = DEFAULT_TIMEOUT_MS) {
   const controller = new AbortController();

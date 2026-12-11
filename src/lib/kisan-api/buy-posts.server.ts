@@ -1,8 +1,8 @@
 import { kisanRequest } from "./client.server";
 
 const BUY_FALLBACK_BASE_URL = "https://kisanvault.com/Kisan_Vault_API_0226";
-const MASTERS_TIMEOUT_MS = 10_000;
-const REQUEST_TIMEOUT_MS = 6_000;
+const MASTERS_TIMEOUT_MS = 120_000;
+const REQUEST_TIMEOUT_MS = 120_000;
 const CACHE_FRESH_MS = 60_000;
 const CACHE_STALE_MS = 5 * 60_000;
 const SUBCATEGORY_BATCH_SIZE = 4;
