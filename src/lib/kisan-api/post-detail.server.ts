@@ -1,5 +1,7 @@
 import { kisanRequest } from "./client.server";
 
+const DETAIL_FALLBACK_BASE_URL = "https://kisanvault.com/Kisan_Vault_API_0226";
+
 type PostRecord = Record<string, unknown>;
 
 export interface PostDetailRecord {
@@ -43,19 +45,26 @@ async function findPostInList(recordId: number, customerId: number): Promise<Pos
 
 export async function getPostDetailRecord(recordId: number, customerId: number): Promise<PostDetailRecord | null> {
   let detailError: unknown = null;
-  try {
-    const res = await kisanRequest<PostRecord | PostRecord[]>("api/Transactions/GetIndividualPost", {
-      query: { lCustomerId: customerId, lRecordId: recordId },
-    });
-    const post = asPostRecord(res.Data);
-    if (post) {
-      const similar = Array.isArray(post["Similar_Posts"])
-        ? (post["Similar_Posts"] as PostRecord[])
-        : [];
-      return { post, similar };
+
+  // Some records exist only in the newer service. In other cases the primary
+  // endpoint reports "Data Found" with Data: null, so an empty result must also
+  // try the secondary service rather than showing a false "not found" message.
+  for (const baseUrl of [undefined, DETAIL_FALLBACK_BASE_URL] as const) {
+    try {
+      const res = await kisanRequest<PostRecord | PostRecord[]>("api/Transactions/GetIndividualPost", {
+        query: { lCustomerId: customerId, lRecordId: recordId },
+        ...(baseUrl ? { baseUrl } : {}),
+      });
+      const post = asPostRecord(res.Data);
+      if (post) {
+        const similar = Array.isArray(post["Similar_Posts"])
+          ? (post["Similar_Posts"] as PostRecord[])
+          : [];
+        return { post, similar };
+      }
+    } catch (error) {
+      detailError ??= error;
     }
-  } catch (error) {
-    detailError = error;
   }
 
   try {
